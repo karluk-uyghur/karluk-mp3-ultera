@@ -99,6 +99,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val allSongsCount: StateFlow<Int> = allSongs
+        .map { it.size }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     val filteredMusicSongs: StateFlow<List<Song>> = repo.filteredMusicSongsFlow
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -170,13 +175,9 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null to false)
 
     /**
-     * Isolated 500ms position/duration pair consumed ONLY by compact seek bar composables,
-     * preventing HomeDashboardScreen and NowPlayingScreen from recomposing on every tick.
+     * Isolated 500ms position/duration pair directly from PlaybackController (zero PlaybackState copies or queue scans).
      */
-    val playbackPositionFlow: StateFlow<Pair<Long, Long>> = playbackState
-        .map { it.positionMs to it.durationMs }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L to 0L)
+    val playbackPositionFlow: StateFlow<Pair<Long, Long>> = player.playbackPositionFlow
 
     /**
      * Playback state with positionMs normalized to 0L so Home/NowPlaying screens only recompose

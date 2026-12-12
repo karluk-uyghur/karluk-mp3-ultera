@@ -53,12 +53,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +86,7 @@ import androidx.navigation.toRoute
 import com.example.R
 import com.example.core.designsystem.KarlukBackground
 import com.example.core.designsystem.LocalKarlukTokens
+import com.example.core.designsystem.LocalSpectrumFlow
 import com.example.core.designsystem.MiniPlayerBar
 import com.example.core.designsystem.UyghurCulturalNavIcon
 import com.example.core.designsystem.UyghurNavIconType
@@ -285,9 +288,30 @@ fun KarlukNavHost(
     val isTopLevelRoute = currentDestination?.hasRoute<AppRoute.MainPager>() == true
     val isHomeRoute = isTopLevelRoute && pagerState.currentPage == 0
     val isNowPlayingRoute = currentDestination?.hasRoute<AppRoute.NowPlaying>() == true
+    val wantsVisualizer = isTopLevelRoute ||
+        isNowPlayingRoute ||
+        currentDestination?.hasRoute<AppRoute.Search>() == true ||
+        currentDestination?.hasRoute<AppRoute.Queue>() == true ||
+        currentDestination?.hasRoute<AppRoute.History>() == true ||
+        currentDestination?.hasRoute<AppRoute.AlbumDetail>() == true ||
+        currentDestination?.hasRoute<AppRoute.ArtistDetail>() == true ||
+        currentDestination?.hasRoute<AppRoute.FolderDetail>() == true ||
+        currentDestination?.hasRoute<AppRoute.PlaylistDetail>() == true
 
-    LaunchedEffect(isHomeRoute, isNowPlayingRoute) {
-        viewModel.setVisualizerActive(isHomeRoute || isNowPlayingRoute)
+    val latestWantsVisualizer by rememberUpdatedState(wantsVisualizer)
+    LaunchedEffect(wantsVisualizer) {
+        viewModel.setVisualizerActive(wantsVisualizer)
+    }
+    DisposableEffect(lifecycleOwner) {
+        val vizObserver = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.setVisualizerActive(latestWantsVisualizer)
+                Lifecycle.Event.ON_PAUSE -> viewModel.setVisualizerActive(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(vizObserver)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(vizObserver) }
     }
 
     fun navigateTopLevelPage(pageIndex: Int) {
@@ -307,7 +331,8 @@ fun KarlukNavHost(
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalSpectrumFlow provides viewModel.spectrumFlow) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 680.dp
 
         KarlukBackground {
@@ -518,7 +543,7 @@ fun KarlukNavHost(
 
                                 HorizontalPager(
                                     state = pagerState,
-                                    beyondViewportPageCount = 0,
+                                    beyondViewportPageCount = 1,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .testTag("main_horizontal_pager")
@@ -526,14 +551,14 @@ fun KarlukNavHost(
                                     when (page) {
                                         0 -> {
                                             val playbackState by viewModel.stablePlaybackState.collectAsStateWithLifecycle()
-                                            val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
+                                            val allSongsCount by viewModel.allSongsCount.collectAsStateWithLifecycle()
                                             val historySongs by viewModel.historySongs.collectAsStateWithLifecycle()
                                             val isNightMode = userSettings.themeAtmosphere != ThemeAtmosphere.SILVER_FROST
                                             HomeDashboardScreen(
                                                 playbackState = playbackState,
                                                 playbackPositionFlow = viewModel.playbackPositionFlow,
                                                 spectrumFlow = viewModel.spectrumFlow,
-                                                allSongsCount = allSongs.size,
+                                                allSongsCount = allSongsCount,
                                                 recentSongs = historySongs,
                                                 isHomeActive = isHomeRoute,
                                                 onOpenNowPlaying = { navController.navigate(AppRoute.NowPlaying) },
@@ -585,7 +610,7 @@ fun KarlukNavHost(
                                                 playlists = playlists,
                                                 historySongs = historySongs,
                                                 activeSongId = activeSongState.first,
-                                                isPlaying = activeSongState.second,
+                                                isPlaying = activeSongState.second && isTopLevelRoute && pagerState.currentPage == 1,
                                                 isScanning = isScanning,
                                                 hasAudioPermission = hasAudioPermission,
                                                 onRequestPermission = { permissionLauncher.launch(permissionsToRequest) },
@@ -624,7 +649,7 @@ fun KarlukNavHost(
                                                 favoriteSongs = favoriteSongs,
                                                 playlists = playlists,
                                                 activeSongId = activeSongState.first,
-                                                isPlaying = activeSongState.second,
+                                                isPlaying = activeSongState.second && isTopLevelRoute && pagerState.currentPage == 2,
                                                 onPlaySongs = { list, idx -> viewModel.playSongs(list, idx) },
                                                 onShuffleSongs = { list -> viewModel.shuffleAndPlay(list) },
                                                 onToggleFavorite = { viewModel.toggleFavorite(it) },
@@ -743,10 +768,11 @@ fun KarlukNavHost(
                             }
 
                             composable<AppRoute.Lyrics> {
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val playbackState by viewModel.stablePlaybackState.collectAsStateWithLifecycle()
                                 val currentLyrics by viewModel.currentLyrics.collectAsStateWithLifecycle()
                                 LyricsScreen(
                                     playbackState = playbackState,
+                                    playbackPositionFlow = viewModel.playbackPositionFlow,
                                     lyricsData = currentLyrics,
                                     onBack = { navController.popBackStack() },
                                     onSeekTo = { viewModel.seekTo(it) },
@@ -1057,6 +1083,7 @@ fun KarlukNavHost(
             UpdateDialogHost(viewModel = viewModel)
         }
     }
+    }
 }
 
 @Composable
@@ -1065,13 +1092,12 @@ private fun MiniPlayerBarHost(
     onOpenNowPlaying: () -> Unit,
     onOpenQueue: () -> Unit
 ) {
-    val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val playbackState by viewModel.stablePlaybackState.collectAsStateWithLifecycle()
     val activeSong = playbackState.currentSong ?: return
     MiniPlayerBar(
         song = activeSong,
         isPlaying = playbackState.isPlaying,
-        positionMs = playbackState.positionMs,
-        durationMs = playbackState.durationMs,
+        playbackPositionFlow = viewModel.playbackPositionFlow,
         onOpenNowPlaying = onOpenNowPlaying,
         onTogglePlayPause = { viewModel.togglePlayPause() },
         onNext = { viewModel.skipToNext() },

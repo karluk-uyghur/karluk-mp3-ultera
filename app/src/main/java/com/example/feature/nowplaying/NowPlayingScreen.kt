@@ -625,17 +625,20 @@ private fun NowPlayingSeekBarSection(
     enabled: Boolean,
     onSeekTo: (Long) -> Unit
 ) {
-    val tokens = LocalKarlukTokens.current
-    val posPair by playbackPositionFlow.collectAsStateWithLifecycle()
-    val positionMs = posPair.first
-    val durationMs = posPair.second
-    val safeDuration = durationMs.coerceAtLeast(1L)
+    val posState = playbackPositionFlow.collectAsStateWithLifecycle()
     var isSeeking by remember { mutableStateOf(false) }
     var seekFraction by remember { mutableFloatStateOf(0f) }
-    val liveFraction = (positionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
 
     HorsemanProgressBar(
-        value = if (isSeeking) seekFraction else liveFraction,
+        valueProvider = {
+            if (isSeeking) {
+                seekFraction
+            } else {
+                val (pos, dur) = posState.value
+                val safeDur = dur.coerceAtLeast(1L)
+                (pos.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
+            }
+        },
         isPlaying = isPlaying,
         enabled = enabled,
         onValueChange = {
@@ -644,25 +647,45 @@ private fun NowPlayingSeekBarSection(
         },
         onValueChangeFinished = {
             isSeeking = false
-            onSeekTo((seekFraction * safeDuration).toLong())
+            val safeDur = posState.value.second.coerceAtLeast(1L)
+            onSeekTo((seekFraction * safeDur).toLong())
         },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("now_playing_seek")
     )
 
+    NowPlayingSeekTimesRow(
+        posState = posState,
+        isSeeking = isSeeking,
+        seekFraction = seekFraction
+    )
+}
+
+@Composable
+private fun NowPlayingSeekTimesRow(
+    posState: androidx.compose.runtime.State<Pair<Long, Long>>,
+    isSeeking: Boolean,
+    seekFraction: Float
+) {
+    val tokens = LocalKarlukTokens.current
+    val (positionMs, durationMs) = posState.value
+    val safeDuration = durationMs.coerceAtLeast(1L)
+    val shownSec = (if (isSeeking) (seekFraction * safeDuration).toLong() else positionMs) / 1000L
+    val durSec = durationMs / 1000L
+    val shownText = remember(shownSec) { FormatUtils.formatDuration(shownSec * 1000L) }
+    val durText = remember(durSec) { FormatUtils.formatDuration(durSec * 1000L) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        val shownPos = if (isSeeking) (seekFraction * safeDuration).toLong() else positionMs
         Text(
-            FormatUtils.formatDuration(shownPos),
+            shownText,
             style = MaterialTheme.typography.labelMedium,
             color = tokens.textSecondary
         )
         Text(
-            FormatUtils.formatDuration(durationMs),
+            durText,
             style = MaterialTheme.typography.labelMedium,
             color = tokens.textSecondary
         )

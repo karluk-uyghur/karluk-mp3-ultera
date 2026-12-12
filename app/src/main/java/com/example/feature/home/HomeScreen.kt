@@ -1011,29 +1011,32 @@ private fun HomeSeekBarRow(
     enabled: Boolean,
     onSeekTo: (Long) -> Unit
 ) {
-    val tokens = LocalKarlukTokens.current
-    val posPair by playbackPositionFlow.collectAsStateWithLifecycle()
-    val positionMs = posPair.first
-    val durationMs = posPair.second
-    val duration = durationMs.coerceAtLeast(1L)
+    val posState = playbackPositionFlow.collectAsStateWithLifecycle()
     var isSeeking by remember { mutableStateOf(false) }
     var seekFraction by remember { mutableFloatStateOf(0f) }
-    val liveFraction = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-    val shownPos = if (isSeeking) (seekFraction * duration).toLong() else positionMs
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(
-            text = FormatUtils.formatDuration(shownPos),
-            style = MaterialTheme.typography.labelMedium,
-            color = tokens.textSecondary
+        HomeSeekTimeLabel(
+            posState = posState,
+            isSeeking = isSeeking,
+            seekFraction = seekFraction,
+            showTotal = false
         )
 
         HorsemanProgressBar(
-            value = if (isSeeking) seekFraction else liveFraction,
+            valueProvider = {
+                if (isSeeking) {
+                    seekFraction
+                } else {
+                    val (pos, dur) = posState.value
+                    val safeDur = dur.coerceAtLeast(1L)
+                    (pos.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
+                }
+            },
             isPlaying = isPlaying,
             enabled = enabled,
             onValueChange = {
@@ -1042,19 +1045,45 @@ private fun HomeSeekBarRow(
             },
             onValueChangeFinished = {
                 isSeeking = false
-                onSeekTo((seekFraction * duration).toLong())
+                val dur = posState.value.second.coerceAtLeast(1L)
+                onSeekTo((seekFraction * dur).toLong())
             },
             modifier = Modifier
                 .weight(1f)
                 .testTag("home_seek_slider")
         )
 
-        Text(
-            text = FormatUtils.formatDuration(durationMs),
-            style = MaterialTheme.typography.labelMedium,
-            color = tokens.textSecondary
+        HomeSeekTimeLabel(
+            posState = posState,
+            isSeeking = false,
+            seekFraction = 0f,
+            showTotal = true
         )
     }
+}
+
+@Composable
+private fun HomeSeekTimeLabel(
+    posState: androidx.compose.runtime.State<Pair<Long, Long>>,
+    isSeeking: Boolean,
+    seekFraction: Float,
+    showTotal: Boolean
+) {
+    val tokens = LocalKarlukTokens.current
+    val (posMs, durMs) = posState.value
+    val shownSec = if (showTotal) {
+        durMs / 1000L
+    } else if (isSeeking) {
+        ((seekFraction * durMs.coerceAtLeast(1L)).toLong()) / 1000L
+    } else {
+        posMs / 1000L
+    }
+    val text = remember(shownSec) { FormatUtils.formatDuration(shownSec * 1000L) }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = tokens.textSecondary
+    )
 }
 
 @Composable

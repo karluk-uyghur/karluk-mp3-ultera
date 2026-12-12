@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.common.FormatUtils
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.designsystem.EmptyStateCard
 import com.example.core.designsystem.GlassCard
 import com.example.core.designsystem.KarlukBackground
@@ -60,10 +61,12 @@ import com.example.core.designsystem.LocalKarlukTokens
 import com.example.domain.model.LrcParser
 import com.example.domain.model.LyricsData
 import com.example.domain.model.PlaybackState
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun LyricsScreen(
     playbackState: PlaybackState,
+    playbackPositionFlow: StateFlow<Pair<Long, Long>>,
     lyricsData: LyricsData?,
     onBack: () -> Unit,
     onSeekTo: (Long) -> Unit,
@@ -84,8 +87,9 @@ fun LyricsScreen(
 
     val listState = rememberLazyListState()
     val lines = lyricsData?.lines.orEmpty()
-    val activeIdx = remember(lines, playbackState.positionMs, lyricsData?.isSynced) {
-        if (lyricsData?.isSynced == true) LrcParser.findActiveLineIndex(lines, playbackState.positionMs) else -1
+    val posPair by playbackPositionFlow.collectAsStateWithLifecycle()
+    val activeIdx = remember(lines, posPair.first, lyricsData?.isSynced) {
+        if (lyricsData?.isSynced == true) LrcParser.findActiveLineIndex(lines, posPair.first) else -1
     }
 
     LaunchedEffect(activeIdx) {

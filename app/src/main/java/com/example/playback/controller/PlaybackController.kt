@@ -58,6 +58,9 @@ class PlaybackController(
     )
     val playbackState: StateFlow<PlaybackState> = _playbackState.asStateFlow()
 
+    private val _playbackPositionFlow = MutableStateFlow(0L to 0L)
+    val playbackPositionFlow: StateFlow<Pair<Long, Long>> = _playbackPositionFlow.asStateFlow()
+
     private val songMap = LinkedHashMap<Long, Song>()
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
 
@@ -286,6 +289,10 @@ class PlaybackController(
                 else -> RepeatModeOption.OFF
             }
 
+            val posMs = player.currentPosition.coerceAtLeast(0L)
+            val durMs = player.duration.takeIf { d -> d > 0 } ?: (currentSong?.duration ?: 0L)
+            _playbackPositionFlow.value = posMs to durMs
+
             _playbackState.update {
                 it.copy(
                     currentSong = currentSong,
@@ -293,8 +300,8 @@ class PlaybackController(
                     currentIndex = currentIdx,
                     status = status,
                     isPlaying = player.isPlaying,
-                    positionMs = player.currentPosition.coerceAtLeast(0L),
-                    durationMs = player.duration.takeIf { d -> d > 0 } ?: (currentSong?.duration ?: 0L),
+                    positionMs = posMs,
+                    durationMs = durMs,
                     shuffleEnabled = player.shuffleModeEnabled,
                     repeatMode = repeatOption,
                     playbackSpeed = player.playbackParameters.speed,
@@ -316,14 +323,10 @@ class PlaybackController(
                 }
                 if (player.isPlaying) {
                     val pos = player.currentPosition.coerceAtLeast(0L)
-                    val dur = player.duration.takeIf { d -> d > 0 } ?: _playbackState.value.durationMs
-                    if (pos != _playbackState.value.positionMs || dur != _playbackState.value.durationMs) {
-                        _playbackState.update {
-                            it.copy(
-                                positionMs = pos,
-                                durationMs = dur
-                            )
-                        }
+                    val dur = player.duration.takeIf { d -> d > 0 } ?: _playbackPositionFlow.value.second.takeIf { it > 0L } ?: _playbackState.value.durationMs
+                    val prev = _playbackPositionFlow.value
+                    if (pos != prev.first || dur != prev.second) {
+                        _playbackPositionFlow.value = pos to dur
                     }
                     ticks++
                     if (ticks % 16 == 0) {
@@ -379,6 +382,7 @@ class PlaybackController(
         val queueIds = songs.map { it.id }
 
         // Reflect selection immediately in state so UI doesn't flash empty while MediaController binds
+        _playbackPositionFlow.value = clampedStart to selected.duration
         _playbackState.update {
             it.copy(
                 currentSong = selected,
@@ -458,6 +462,8 @@ class PlaybackController(
             if (!ensureQueuePrepared(player)) return@withController
             val clamped = positionMs.coerceAtLeast(0L)
             player.seekTo(clamped)
+            val dur = player.duration.takeIf { d -> d > 0 } ?: _playbackPositionFlow.value.second.takeIf { it > 0L } ?: _playbackState.value.durationMs
+            _playbackPositionFlow.value = clamped to dur
             _playbackState.update { it.copy(positionMs = clamped) }
             val songId = player.currentMediaItem?.mediaId?.toLongOrNull()
                 ?: _playbackState.value.currentSong?.id
@@ -616,6 +622,7 @@ class PlaybackController(
             }
             val nextIndex = nextCurrent?.let { cur -> filteredQueue.indexOfFirst { it.id == cur.id } } ?: -1
             if (filteredQueue.isEmpty()) {
+                _playbackPositionFlow.value = 0L to 0L
                 state.copy(
                     currentSong = null,
                     queue = emptyList(),
