@@ -520,13 +520,13 @@ class MediaScanner(private val context: Context) {
                 pendingUpdates.add(id to resolved)
             }
             extractedCount++
-            if (pendingUpdates.size >= 6) {
+            if (pendingUpdates.size >= 20) {
                 onBatchReady(pendingUpdates.toList())
                 pendingUpdates.clear()
             }
             // Yield gently so foreground UI, Room reads, and audio decoding stay completely smooth
-            if (extractedCount % 4 == 0) {
-                delay(18L)
+            if (extractedCount % 3 == 0) {
+                delay(45L)
             } else {
                 yield()
             }

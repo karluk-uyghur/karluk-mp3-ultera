@@ -1833,7 +1833,7 @@ fun AppUpdateScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    KarlukLogoImage(size = 112.dp)
+                    KarlukLogoImage(size = 112.dp, animated = true)
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineSmall,

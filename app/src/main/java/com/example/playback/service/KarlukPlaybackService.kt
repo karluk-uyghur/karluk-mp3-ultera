@@ -71,6 +71,10 @@ class KarlukPlaybackService : MediaSessionService() {
                 RepeatModeOption.ONE -> Player.REPEAT_MODE_ONE
                 RepeatModeOption.OFF -> Player.REPEAT_MODE_OFF
             }
+            val savedSpeed = container.preferencesRepository.getPlaybackSpeedSync()
+            if (savedSpeed != 1.0f) {
+                player.setPlaybackParameters(androidx.media3.common.PlaybackParameters(savedSpeed))
+            }
         }
 
         player.addListener(object : Player.Listener {

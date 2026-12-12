@@ -9,22 +9,30 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaSessionService
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.common.KarlukLocalLogger
+import com.example.data.database.HistoryEntity
+import com.example.data.database.SongEntity
+import com.example.data.datastore.UserPreferencesRepository
+import com.example.domain.model.AccentOption
 import com.example.domain.model.AppLanguage
+import com.example.domain.model.ThemeAtmosphere
 import com.example.localization.LocaleHelper
 import com.example.playback.service.KarlukPlaybackService
 import com.example.ui.MainViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -365,6 +373,133 @@ class KarlukV2QualityAndSecurityTest {
 
             composeRule.onNodeWithTag("about_scroll_column").assertExists()
             assertTrue(composeRule.onAllNodesWithTag("about_qutadghu_card").fetchSemanticsNodes().isEmpty())
+        }
+    }
+
+    @Test
+    fun `settings changes persist reliably across fresh UserPreferencesRepository instances`() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
+        val writer = UserPreferencesRepository(app)
+
+        writer.setAutoScanOnStartup(false)
+        writer.setInitialScanCompleted(true)
+        writer.setReducedMotion(true)
+        writer.setLowPowerMode(true)
+        writer.setThemeAtmosphere(ThemeAtmosphere.MIDNIGHT_VIOLET)
+        writer.setAccentOption(AccentOption.EMERALD)
+        writer.setFontScale(1.18f)
+        writer.setGlassOpacity(0.75f)
+        writer.setPlaybackSpeed(1.25f)
+
+        // Simulate cold restart by reading from a brand-new repository instance
+        val reader = UserPreferencesRepository(app)
+        val syncSettings = reader.getInitialSettingsSync()
+        assertFalse(syncSettings.autoScanOnStartup)
+        assertTrue(syncSettings.reducedMotion)
+        assertTrue(syncSettings.lowPowerMode)
+        assertEquals(ThemeAtmosphere.MIDNIGHT_VIOLET, syncSettings.themeAtmosphere)
+        assertEquals(AccentOption.EMERALD, syncSettings.accentOption)
+        assertEquals(1.18f, syncSettings.fontScale, 0.01f)
+        assertEquals(0.75f, syncSettings.glassOpacity, 0.01f)
+        assertTrue(reader.hasCompletedInitialScanSync())
+        assertEquals(1.25f, reader.getPlaybackSpeedSync(), 0.01f)
+
+        val flowSettings = reader.userSettingsFlow.first()
+        assertFalse(flowSettings.autoScanOnStartup)
+        assertTrue(flowSettings.reducedMotion)
+        assertTrue(flowSettings.lowPowerMode)
+        assertEquals(ThemeAtmosphere.MIDNIGHT_VIOLET, flowSettings.themeAtmosphere)
+        assertEquals(AccentOption.EMERALD, flowSettings.accentOption)
+    }
+
+    @Test
+    fun `autoScanOnStartup disabled skips rescanning on subsequent launches after initial scan`() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        val prefs = app.container.preferencesRepository
+        prefs.setInitialScanCompleted(true)
+        prefs.setAutoScanOnStartup(false)
+
+        val vm = MainViewModel(app.container)
+        vm.onAppForegrounded()
+        vm.onAudioPermissionResumed(transitionedToGranted = false)
+        assertFalse(vm.isScanning.value)
+        assertFalse(prefs.getInitialSettingsSync().autoScanOnStartup)
+    }
+
+    @Test
+    fun `home recent square cards show max five items and long press trash deletes history only`() {
+        val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        val prefs = app.container.preferencesRepository
+        prefs.setOnboardingCompletedSync(true)
+        runBlocking {
+            prefs.setInitialScanCompleted(true)
+            prefs.setAutoScanOnStartup(false)
+
+            val dao = app.container.database.karlukDao()
+            val songs = (1L..7L).map { id ->
+                SongEntity(
+                    id = 9000L + id,
+                    title = "نەشىد $id",
+                    artist = "قارلۇق",
+                    album = "تاللانما",
+                    duration = 180_000L,
+                    uri = "content://media/external/audio/media/${9000L + id}",
+                    mimeType = "audio/mpeg",
+                    formatLabel = "MP3",
+                    artworkUri = null,
+                    fileSize = 2_000_000L,
+                    dateAdded = 1700000000L + id,
+                    trackNumber = id.toInt(),
+                    genre = null,
+                    folderPath = "/Music/Nasheed",
+                    folderName = "Nasheed",
+                    isSafTrack = false
+                )
+            }
+            dao.upsertSongs(songs)
+            songs.forEachIndexed { idx, s ->
+                dao.upsertHistory(
+                    HistoryEntity(
+                        songId = s.id,
+                        playCount = 1,
+                        lastPlayedAt = 2_000_000L + idx * 1000L
+                    )
+                )
+            }
+        }
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            composeRule.waitForIdle()
+            advancePastSplash("main_horizontal_pager")
+
+            // Scroll Home to the square Recently Played carousel
+            composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_recent_cards_row"))
+            composeRule.waitForIdle()
+
+            // Most recent 5 songs (9007..9003) are displayed; older songs (9002, 9001) are capped out
+            composeRule.onNodeWithTag("home_recent_card_9007").assertExists()
+            assertTrue(composeRule.onAllNodesWithTag("home_recent_card_9001").fetchSemanticsNodes().isEmpty())
+
+            // Long-press a square card to enter wiggle edit mode with trash & reorder controls
+            composeRule.onNodeWithTag("home_recent_card_9007").performTouchInput { longClick() }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag("home_recent_edit_done_btn").assertExists()
+            composeRule.onNodeWithTag("recent_card_trash_9007").assertExists().performClick()
+            composeRule.waitForIdle()
+
+            // Wait briefly for IO coroutine to remove only history row
+            runBlocking {
+                val dao = app.container.database.karlukDao()
+                repeat(20) {
+                    if (dao.getHistoryForSong(9007L) == null) return@repeat
+                    kotlinx.coroutines.delay(25)
+                }
+                assertTrue("Song must be removed from history", dao.getHistoryForSong(9007L) == null)
+                assertTrue("Song must NEVER be deleted from songs table", dao.getSongById(9007L) != null)
+            }
         }
     }
 }

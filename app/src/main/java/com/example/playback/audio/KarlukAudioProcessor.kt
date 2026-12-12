@@ -63,6 +63,9 @@ class KarlukAudioProcessor : BaseAudioProcessor() {
     val spectrumFlow: StateFlow<FloatArray> = _spectrumFlow.asStateFlow()
 
     @Volatile
+    var visualizerActive: Boolean = true
+
+    @Volatile
     var balance: Float = 0f // -1.0 (Left only) .. 0.0 (Center) .. +1.0 (Right only)
 
     @Volatile
@@ -374,132 +377,231 @@ class KarlukAudioProcessor : BaseAudioProcessor() {
         val applyLoudness = softwareLoudnessEnabled && softwareLoudnessGainMb > 0
         val loudnessLinear = if (applyLoudness) 10.0.pow(softwareLoudnessGainMb / 2000.0).toFloat() else 1f
         val needsSoftLimiter = applyEq || applyBass || applyVirt || applyLoudness
+        val needsDspProcessing = needsSoftLimiter || currentBalance != 0f
+        val shouldComputeSpectrum = visualizerActive || _spectrumFlow.subscriptionCount.value > 0
 
-        val readBuffer = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
-        var energySumSq = 0f
+        if (!needsDspProcessing) {
+            // Fast zero-overhead bulk copy path when hardware AudioEffects handle DSP (or EQ is flat)
+            val startPosBytes = inputBuffer.position()
+            outputBuffer.put(inputBuffer)
+            outputBuffer.flip()
 
-        if (channels == 2) {
-            for (frameIdx in 0 until frameCount) {
-                var left = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
-                var right = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+            if (!shouldComputeSpectrum) {
+                return
+            }
 
-                if (applyEq) {
-                    val lStates = eqStates[0]
-                    val rStates = eqStates[1]
-                    for (b in 0 until NUM_EQ_BANDS) {
-                        left = lStates[b].process(left, eqCoeffs[b])
-                        right = rStates[b].process(right, eqCoeffs[b])
+            // Audio-time cadence throttle BEFORE full PCM copy: ~22 Hz (~44ms).
+            // Probe up to 8 samples first so silent buffers still decay bars immediately with ~1-sample overhead on active audio.
+            framesSinceLastFftEmit += frameCount
+            val minFramesBetweenFft = (currentSampleRate * 0.044f).toInt().coerceAtLeast(FFT_SIZE)
+            if (hasEmittedFft && framesSinceLastFftEmit < minFramesBetweenFft) {
+                var hasAnyBar = false
+                for (b in 0 until BAND_COUNT) {
+                    if (smoothed[b] > 0f) {
+                        hasAnyBar = true
+                        break
                     }
                 }
+                if (!hasAnyBar) return
 
-                if (applyBass) {
-                    left = bassStates[0].process(left, bassCoeff)
-                    right = bassStates[1].process(right, bassCoeff)
+                val probeBuf = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+                val probeCount = frameCount.coerceAtMost(8)
+                val probeStepFrames = (frameCount / probeCount).coerceAtLeast(1)
+                var silentProbe = true
+                for (p in 0 until probeCount) {
+                    val pos = startPosBytes + p * probeStepFrames * channels * bytesPerSample
+                    val sample = if (isFloatPcm) probeBuf.getFloat(pos) else (probeBuf.getShort(pos) / 32768f)
+                    if (abs(sample) >= 0.002f) {
+                        silentProbe = false
+                        break
+                    }
                 }
+                if (!silentProbe) return
 
-                if (applyVirt) {
-                    val mid = 0.5f * (left + right)
-                    val side = 0.5f * (left - right)
-                    left = mid + side * virtWidth
-                    right = mid - side * virtWidth
+                var anyActive = false
+                val decayed = FloatArray(BAND_COUNT)
+                for (b in 0 until BAND_COUNT) {
+                    val v = smoothed[b] * 0.42f
+                    smoothed[b] = if (v < 0.005f) 0f else v
+                    decayed[b] = smoothed[b]
+                    if (decayed[b] > 0f) anyActive = true
                 }
+                rollingPeak = (rollingPeak * 0.94f).coerceAtLeast(0.18f)
+                _spectrumFlow.value = if (anyActive) decayed else ZERO_BANDS
+                return
+            }
+            framesSinceLastFftEmit = 0
+            hasEmittedFft = true
 
-                if (applyLoudness) {
-                    left *= loudnessLinear
-                    right *= loudnessLinear
-                }
+            // Sample only up to the last FFT_SIZE frames for spectrum analysis
+            val readBuffer = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+            val framesToRead = frameCount.coerceAtMost(FFT_SIZE)
+            val skipFrames = frameCount - framesToRead
+            readBuffer.position(startPosBytes + skipFrames * channels * bytesPerSample)
 
-                if (currentBalance != 0f) {
-                    left *= leftGain
-                    right *= rightGain
-                }
-
-                if (needsSoftLimiter) {
-                    if (abs(left) > 0.92f) left = tanh(left.toDouble()).toFloat()
-                    if (abs(right) > 0.92f) right = tanh(right.toDouble()).toFloat()
-                }
-
-                if (isFloatPcm) {
-                    outputBuffer.putFloat(left.coerceIn(-1f, 1f))
-                    outputBuffer.putFloat(right.coerceIn(-1f, 1f))
+            var energySumSq = 0f
+            val strideBytes = if (channels > 2) (channels - 2) * bytesPerSample else 0
+            for (f in 0 until framesToRead) {
+                val mono = if (channels >= 2) {
+                    val l = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+                    val r = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+                    if (strideBytes > 0) readBuffer.position(readBuffer.position() + strideBytes)
+                    0.5f * (l + r)
                 } else {
-                    val outL = (left * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                    val outR = (right * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                    outputBuffer.putShort(outL.toShort())
-                    outputBuffer.putShort(outR.toShort())
+                    if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
                 }
-
-                val mono = 0.5f * (left + right)
                 energySumSq += mono * mono
                 monoRing[ringWritePos] = mono
                 ringWritePos = (ringWritePos + 1) and (FFT_SIZE - 1)
                 if (ringFilledCount < FFT_SIZE) ringFilledCount++
             }
+
+            val bufferRms = sqrt(energySumSq / framesToRead.coerceAtLeast(1)).coerceIn(0f, 1f)
+            if (bufferRms < 0.002f) {
+                var anyActive = false
+                val decayed = FloatArray(BAND_COUNT)
+                for (b in 0 until BAND_COUNT) {
+                    val v = smoothed[b] * 0.42f
+                    smoothed[b] = if (v < 0.005f) 0f else v
+                    decayed[b] = smoothed[b]
+                    if (decayed[b] > 0f) anyActive = true
+                }
+                rollingPeak = (rollingPeak * 0.94f).coerceAtLeast(0.18f)
+                _spectrumFlow.value = if (anyActive) decayed else ZERO_BANDS
+                return
+            }
         } else {
-            for (i in 0 until totalSamples) {
-                var sample = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
-                val ch = i % channels
-                if (ch < MAX_CHANNELS) {
+            val readBuffer = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+            var energySumSq = 0f
+
+            if (channels == 2) {
+                for (frameIdx in 0 until frameCount) {
+                    var left = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+                    var right = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+
                     if (applyEq) {
-                        val states = eqStates[ch]
+                        val lStates = eqStates[0]
+                        val rStates = eqStates[1]
                         for (b in 0 until NUM_EQ_BANDS) {
-                            sample = states[b].process(sample, eqCoeffs[b])
+                            left = lStates[b].process(left, eqCoeffs[b])
+                            right = rStates[b].process(right, eqCoeffs[b])
                         }
                     }
+
                     if (applyBass) {
-                        sample = bassStates[ch].process(sample, bassCoeff)
+                        left = bassStates[0].process(left, bassCoeff)
+                        right = bassStates[1].process(right, bassCoeff)
+                    }
+
+                    if (applyVirt) {
+                        val mid = 0.5f * (left + right)
+                        val side = 0.5f * (left - right)
+                        left = mid + side * virtWidth
+                        right = mid - side * virtWidth
+                    }
+
+                    if (applyLoudness) {
+                        left *= loudnessLinear
+                        right *= loudnessLinear
+                    }
+
+                    if (currentBalance != 0f) {
+                        left *= leftGain
+                        right *= rightGain
+                    }
+
+                    if (needsSoftLimiter) {
+                        if (abs(left) > 0.92f) left = tanh(left.toDouble()).toFloat()
+                        if (abs(right) > 0.92f) right = tanh(right.toDouble()).toFloat()
+                    }
+
+                    if (isFloatPcm) {
+                        outputBuffer.putFloat(left.coerceIn(-1f, 1f))
+                        outputBuffer.putFloat(right.coerceIn(-1f, 1f))
+                    } else {
+                        val outL = (left * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                        val outR = (right * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                        outputBuffer.putShort(outL.toShort())
+                        outputBuffer.putShort(outR.toShort())
+                    }
+
+                    if (shouldComputeSpectrum) {
+                        val mono = 0.5f * (left + right)
+                        energySumSq += mono * mono
+                        monoRing[ringWritePos] = mono
+                        ringWritePos = (ringWritePos + 1) and (FFT_SIZE - 1)
+                        if (ringFilledCount < FFT_SIZE) ringFilledCount++
                     }
                 }
-                if (applyLoudness) {
-                    sample *= loudnessLinear
-                }
-                if (needsSoftLimiter && abs(sample) > 0.92f) {
-                    sample = tanh(sample.toDouble()).toFloat()
-                }
+            } else {
+                for (i in 0 until totalSamples) {
+                    var sample = if (isFloatPcm) readBuffer.float else (readBuffer.short / 32768f)
+                    val ch = i % channels
+                    if (ch < MAX_CHANNELS) {
+                        if (applyEq) {
+                            val states = eqStates[ch]
+                            for (b in 0 until NUM_EQ_BANDS) {
+                                sample = states[b].process(sample, eqCoeffs[b])
+                            }
+                        }
+                        if (applyBass) {
+                            sample = bassStates[ch].process(sample, bassCoeff)
+                        }
+                    }
+                    if (applyLoudness) {
+                        sample *= loudnessLinear
+                    }
+                    if (needsSoftLimiter && abs(sample) > 0.92f) {
+                        sample = tanh(sample.toDouble()).toFloat()
+                    }
 
-                if (isFloatPcm) {
-                    outputBuffer.putFloat(sample.coerceIn(-1f, 1f))
-                } else {
-                    val outSample = (sample * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                    outputBuffer.putShort(outSample.toShort())
-                }
+                    if (isFloatPcm) {
+                        outputBuffer.putFloat(sample.coerceIn(-1f, 1f))
+                    } else {
+                        val outSample = (sample * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                        outputBuffer.putShort(outSample.toShort())
+                    }
 
-                if (ch == 0) {
-                    energySumSq += sample * sample
-                    monoRing[ringWritePos] = sample
-                    ringWritePos = (ringWritePos + 1) and (FFT_SIZE - 1)
-                    if (ringFilledCount < FFT_SIZE) ringFilledCount++
+                    if (shouldComputeSpectrum && ch == 0) {
+                        energySumSq += sample * sample
+                        monoRing[ringWritePos] = sample
+                        ringWritePos = (ringWritePos + 1) and (FFT_SIZE - 1)
+                        if (ringFilledCount < FFT_SIZE) ringFilledCount++
+                    }
                 }
             }
-        }
 
-        inputBuffer.position(inputBuffer.limit())
-        outputBuffer.flip()
+            inputBuffer.position(inputBuffer.limit())
+            outputBuffer.flip()
 
-        val bufferRms = sqrt(energySumSq / frameCount).coerceIn(0f, 1f)
-        if (bufferRms < 0.002f) {
+            if (!shouldComputeSpectrum) {
+                return
+            }
+
+            val bufferRms = sqrt(energySumSq / frameCount).coerceIn(0f, 1f)
+            if (bufferRms < 0.002f) {
+                framesSinceLastFftEmit = 0
+                var anyActive = false
+                val decayed = FloatArray(BAND_COUNT)
+                for (b in 0 until BAND_COUNT) {
+                    val v = smoothed[b] * 0.42f
+                    smoothed[b] = if (v < 0.005f) 0f else v
+                    decayed[b] = smoothed[b]
+                    if (decayed[b] > 0f) anyActive = true
+                }
+                rollingPeak = (rollingPeak * 0.94f).coerceAtLeast(0.18f)
+                _spectrumFlow.value = if (anyActive) decayed else ZERO_BANDS
+                return
+            }
+
+            framesSinceLastFftEmit += frameCount
+            val minFramesBetweenFft = (currentSampleRate * 0.044f).toInt().coerceAtLeast(FFT_SIZE)
+            if (hasEmittedFft && framesSinceLastFftEmit < minFramesBetweenFft) {
+                return
+            }
             framesSinceLastFftEmit = 0
-            var anyActive = false
-            val decayed = FloatArray(BAND_COUNT)
-            for (b in 0 until BAND_COUNT) {
-                val v = smoothed[b] * 0.42f
-                smoothed[b] = if (v < 0.005f) 0f else v
-                decayed[b] = smoothed[b]
-                if (decayed[b] > 0f) anyActive = true
-            }
-            rollingPeak = (rollingPeak * 0.94f).coerceAtLeast(0.18f)
-            _spectrumFlow.value = if (anyActive) decayed else ZERO_BANDS
-            return
+            hasEmittedFft = true
         }
-
-        // Audio-time cadence throttle: run heavy 512-point FFT at most once per ~28ms of PCM (~35 Hz)
-        framesSinceLastFftEmit += frameCount
-        val minFramesBetweenFft = (currentSampleRate * 0.028f).toInt().coerceAtLeast(FFT_SIZE)
-        if (hasEmittedFft && framesSinceLastFftEmit < minFramesBetweenFft) {
-            return
-        }
-        framesSinceLastFftEmit = 0
-        hasEmittedFft = true
 
         // Load latest 512 samples in bit-reversed order with Hann window (zero-padded if ring not yet full)
         val activeLen = ringFilledCount.coerceAtMost(FFT_SIZE)

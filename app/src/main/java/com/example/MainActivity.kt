@@ -70,6 +70,11 @@ class MainActivity : ComponentActivity() {
         runCatching { viewModel.onAppForegrounded() }
     }
 
+    override fun onPause() {
+        super.onPause()
+        runCatching { viewModel.setVisualizerActive(false) }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

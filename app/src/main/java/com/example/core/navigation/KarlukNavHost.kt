@@ -284,6 +284,11 @@ fun KarlukNavHost(
     val currentDestination = navBackStackEntry?.destination
     val isTopLevelRoute = currentDestination?.hasRoute<AppRoute.MainPager>() == true
     val isHomeRoute = isTopLevelRoute && pagerState.currentPage == 0
+    val isNowPlayingRoute = currentDestination?.hasRoute<AppRoute.NowPlaying>() == true
+
+    LaunchedEffect(isHomeRoute, isNowPlayingRoute) {
+        viewModel.setVisualizerActive(isHomeRoute || isNowPlayingRoute)
+    }
 
     fun navigateTopLevelPage(pageIndex: Int) {
         val target = pageIndex.coerceIn(0, topLevelTabs.lastIndex)

@@ -1,13 +1,25 @@
 package com.example.feature.home
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,17 +29,25 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Search
@@ -35,7 +55,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -47,6 +67,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,8 +76,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -66,6 +93,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.R
 import com.example.core.common.FormatUtils
 import com.example.core.designsystem.DeleteConfirmDialog
@@ -77,7 +106,6 @@ import com.example.core.designsystem.IslamicBadgeStyle
 import com.example.core.designsystem.IslamicMotifIconBadge
 import com.example.core.designsystem.KarlukLogoImage
 import com.example.core.designsystem.LocalKarlukTokens
-import com.example.core.designsystem.SongRowItem
 import com.example.core.designsystem.SpectrumVisualizerCanvas
 import com.example.core.designsystem.SpinningVinylArtwork
 import com.example.core.designsystem.UyghurSkyBlue
@@ -92,6 +120,9 @@ private val HeroCardShape = RoundedCornerShape(28.dp)
 private val HeroVinylClickShape = RoundedCornerShape(20.dp)
 private val SpeedPillShape = RoundedCornerShape(10.dp)
 private val QuickCardShape = RoundedCornerShape(18.dp)
+private val RecentSquareCardShape = RoundedCornerShape(18.dp)
+private val RecentArtworkShape = RoundedCornerShape(14.dp)
+private val EditDonePillShape = RoundedCornerShape(14.dp)
 
 @Composable
 fun HomeDashboardScreen(
@@ -121,25 +152,37 @@ fun HomeDashboardScreen(
     onPlaySong: (List<Song>, Int) -> Unit,
     onRenameSong: (Long, String) -> Unit = { _, _ -> },
     onDeleteHeroSong: (Long) -> Unit = {},
-    @Suppress("UNUSED_PARAMETER") onDeleteRecentSong: (Long) -> Unit = {},
+    onDeleteRecentSong: (Long) -> Unit = {},
     @Suppress("UNUSED_PARAMETER") onClearRecentHistory: () -> Unit = {},
-    @Suppress("UNUSED_PARAMETER") onMoveRecentSong: (Long, Int) -> Unit = { _, _ -> },
-    @Suppress("UNUSED_PARAMETER") isHomeActive: Boolean = true
+    onMoveRecentSong: (Long, Int) -> Unit = { _, _ -> },
+    isHomeActive: Boolean = true
 ) {
     val tokens = LocalKarlukTokens.current
     val currentSong = playbackState.currentSong
-    val visibleRecents = remember(recentSongs) { recentSongs.take(8) }
+    val visibleRecents = remember(recentSongs) { recentSongs.take(5) }
     var renameTarget by remember { mutableStateOf<Song?>(null) }
     var deleteHeroTarget by remember { mutableStateOf<Song?>(null) }
-    var recentOptionsTarget by remember { mutableStateOf<Song?>(null) }
     var heroPencilMenuOpen by remember { mutableStateOf(false) }
     var speedMenuOpen by remember { mutableStateOf(false) }
+    var recentEditMode by remember { mutableStateOf(false) }
+
+    // Exit wiggle/edit mode cleanly if user navigates away or empties recent list
+    LaunchedEffect(visibleRecents.isEmpty(), isHomeActive) {
+        if (visibleRecents.isEmpty() || !isHomeActive) {
+            recentEditMode = false
+        }
+    }
+
+    BackHandler(enabled = recentEditMode) {
+        recentEditMode = false
+    }
 
     val isLight = tokens.isLightTheme
     val quickLibraryColor = if (isLight) Color(0xFF6B3FD6) else Color(0xFFA78BFA)
     val quickFavColor = if (isLight) Color(0xFFD92D52) else Color(0xFFFF5C8D)
     val quickEqColor = if (isLight) Color(0xFF0A8F6B) else Color(0xFF2EE6A6)
     val quickAddColor = if (isLight) Color(0xFF0077C8) else UyghurSkyBlue
+    val activeHeroMotion = playbackState.isPlaying && isHomeActive
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -147,7 +190,7 @@ fun HomeDashboardScreen(
                 .widthIn(max = 640.dp)
                 .fillMaxSize()
         ) {
-            // Fixed Top Brand Header with safe statusBarsPadding so it never clips when scrolled
+            // Fixed Top Brand Header with restored animated Karluk logo
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -155,7 +198,7 @@ fun HomeDashboardScreen(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                KarlukLogoImage(size = 44.dp, animated = false)
+                KarlukLogoImage(size = 44.dp, animated = isHomeActive)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -233,7 +276,7 @@ fun HomeDashboardScreen(
                             ) {
                                 SpinningVinylArtwork(
                                     artworkUri = currentSong?.artworkUri,
-                                    isPlaying = playbackState.isPlaying,
+                                    isPlaying = activeHeroMotion,
                                     size = 164.dp,
                                     customBackgroundUri = currentSong?.customBackgroundUri
                                 )
@@ -243,7 +286,7 @@ fun HomeDashboardScreen(
 
                             SpectrumVisualizerCanvas(
                                 spectrumFlow = spectrumFlow,
-                                isPlaying = playbackState.isPlaying,
+                                isPlaying = activeHeroMotion,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(64.dp)
@@ -374,7 +417,7 @@ fun HomeDashboardScreen(
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 HomeSeekBarRow(
                                     playbackPositionFlow = playbackPositionFlow,
-                                    isPlaying = playbackState.isPlaying,
+                                    isPlaying = activeHeroMotion,
                                     enabled = currentSong != null,
                                     onSeekTo = onSeekTo
                                 )
@@ -537,7 +580,7 @@ fun HomeDashboardScreen(
                     }
                 }
 
-                // Recently Played Nasheeds
+                // Recently Played Nasheeds — Up to 5 Square Cards with Long-Press Wiggle / Swap / History-Only Trash
                 if (visibleRecents.isNotEmpty()) {
                     item(key = "home_recent_header", contentType = "section_header") {
                         Row(
@@ -553,44 +596,68 @@ fun HomeDashboardScreen(
                                 color = tokens.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
-                            TextButton(
-                                onClick = onOpenHistory,
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("home_view_history_btn")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.History,
-                                    contentDescription = null,
-                                    tint = tokens.accentPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(R.string.home_quick_history),
-                                    color = tokens.accentPrimary
-                                )
+                            if (recentEditMode) {
+                                Surface(
+                                    onClick = { recentEditMode = false },
+                                    shape = EditDonePillShape,
+                                    color = tokens.accentPrimary.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, tokens.accentPrimary.copy(alpha = 0.75f)),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("home_recent_edit_done_btn")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = tokens.accentPrimary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.action_done),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = tokens.accentPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            } else {
+                                TextButton(
+                                    onClick = onOpenHistory,
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("home_view_history_btn")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.History,
+                                        contentDescription = null,
+                                        tint = tokens.accentPrimary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.home_quick_history),
+                                        color = tokens.accentPrimary
+                                    )
+                                }
                             }
                         }
                     }
 
-                    itemsIndexed(
-                        items = visibleRecents,
-                        key = { _, song -> "home_recent_${song.id}" },
-                        contentType = { _, _ -> "song_row" }
-                    ) { idx, song ->
-                        val active = currentSong?.id == song.id
-                        val rowClick = remember(visibleRecents, idx) { { onPlaySong(visibleRecents, idx) } }
-                        val favClick = remember(song.id) { { onToggleFavorite(song.id) } }
-                        val moreClick = remember(song) { { recentOptionsTarget = song } }
-                        SongRowItem(
-                            song = song,
-                            isCurrent = active,
-                            isPlaying = active && playbackState.isPlaying,
-                            onClick = rowClick,
-                            onToggleFavorite = favClick,
-                            onMoreClick = moreClick,
-                            modifier = Modifier.padding(horizontal = 16.dp)
+                    item(key = "home_recent_square_cards", contentType = "recent_square_row") {
+                        HomeRecentSquareCarousel(
+                            recentSongs = visibleRecents,
+                            currentSongId = currentSong?.id,
+                            isPlaying = playbackState.isPlaying,
+                            editMode = recentEditMode,
+                            onEnterEditMode = { recentEditMode = true },
+                            onPlayIndex = { idx -> onPlaySong(visibleRecents, idx) },
+                            onRemoveFromHistory = { songId -> onDeleteRecentSong(songId) },
+                            onMoveRecentSong = onMoveRecentSong
                         )
                     }
                 }
@@ -606,82 +673,6 @@ fun HomeDashboardScreen(
         )
     }
 
-    recentOptionsTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { recentOptionsTarget = null },
-            containerColor = tokens.glassSurfaceElevated,
-            title = {
-                Text(
-                    text = target.title,
-                    color = tokens.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            recentOptionsTarget = null
-                            renameTarget = target
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = null, tint = tokens.accentPrimary)
-                            Text(stringResource(R.string.action_rename), color = tokens.textPrimary)
-                        }
-                    }
-                    TextButton(
-                        onClick = {
-                            recentOptionsTarget = null
-                            onToggleFavorite(target.id)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (target.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                contentDescription = null,
-                                tint = if (target.isFavorite) MaterialTheme.colorScheme.error else tokens.accentPrimary
-                            )
-                            Text(stringResource(R.string.nav_favorites), color = tokens.textPrimary)
-                        }
-                    }
-                    TextButton(
-                        onClick = {
-                            recentOptionsTarget = null
-                            onDeleteRecentSong(target.id)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                            Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { recentOptionsTarget = null }) {
-                    Text(stringResource(R.string.action_cancel), color = tokens.accentPrimary)
-                }
-            }
-        )
-    }
-
     deleteHeroTarget?.let { target ->
         DeleteConfirmDialog(
             itemTitle = target.title,
@@ -691,6 +682,321 @@ fun HomeDashboardScreen(
             },
             onDismiss = { deleteHeroTarget = null }
         )
+    }
+}
+
+/**
+ * Horizontal carousel of up to 5 square Recently Played nasheed cards.
+ * Long-pressing any card activates wiggle/edit mode with a history-only trash button
+ * (never deletes files from the device) and swap/reorder arrows.
+ */
+@Composable
+private fun HomeRecentSquareCarousel(
+    recentSongs: List<Song>,
+    currentSongId: Long?,
+    isPlaying: Boolean,
+    editMode: Boolean,
+    onEnterEditMode: () -> Unit,
+    onPlayIndex: (Int) -> Unit,
+    onRemoveFromHistory: (Long) -> Unit,
+    onMoveRecentSong: (Long, Int) -> Unit
+) {
+    val tokens = LocalKarlukTokens.current
+    val haptic = LocalHapticFeedback.current
+
+    // Single shared GPU wiggle animation that runs ONLY while editMode is active (0% idle CPU)
+    val wiggleAngle: Float = if (editMode && !tokens.reducedMotion) {
+        val infinite = rememberInfiniteTransition(label = "recent_wiggle")
+        val anim by infinite.animateFloat(
+            initialValue = -2.35f,
+            targetValue = 2.35f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 145, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "recent_wiggle_deg"
+        )
+        anim
+    } else {
+        0f
+    }
+
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_recent_cards_row"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        itemsIndexed(
+            items = recentSongs,
+            key = { _, song -> "home_recent_sq_${song.id}" },
+            contentType = { _, _ -> "recent_square_card" }
+        ) { idx, song ->
+            val isActive = currentSongId == song.id
+            val cardWiggle = if (idx % 2 == 0) wiggleAngle else -wiggleAngle
+            RecentSquareSongCard(
+                song = song,
+                isActive = isActive,
+                isPlaying = isActive && isPlaying,
+                editMode = editMode,
+                wiggleDeg = cardWiggle,
+                canMovePrev = idx > 0,
+                canMoveNext = idx < recentSongs.lastIndex,
+                onTap = {
+                    if (!editMode) {
+                        onPlayIndex(idx)
+                    }
+                },
+                onLongPress = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onEnterEditMode()
+                },
+                onTrashFromHistory = { onRemoveFromHistory(song.id) },
+                onMovePrev = { onMoveRecentSong(song.id, -1) },
+                onMoveNext = { onMoveRecentSong(song.id, +1) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RecentSquareSongCard(
+    song: Song,
+    isActive: Boolean,
+    isPlaying: Boolean,
+    editMode: Boolean,
+    wiggleDeg: Float,
+    canMovePrev: Boolean,
+    canMoveNext: Boolean,
+    onTap: () -> Unit,
+    onLongPress: () -> Unit,
+    onTrashFromHistory: () -> Unit,
+    onMovePrev: () -> Unit,
+    onMoveNext: () -> Unit
+) {
+    val tokens = LocalKarlukTokens.current
+    val context = LocalContext.current
+    val resolvedArtwork = remember(song.customBackgroundUri, song.artworkUri) {
+        song.customBackgroundUri?.takeIf { it.isNotBlank() } ?: song.artworkUri
+    }
+    val artworkRequest = remember(resolvedArtwork, context) {
+        if (resolvedArtwork.isNullOrBlank()) null
+        else ImageRequest.Builder(context)
+            .data(resolvedArtwork)
+            .size(220)
+            .crossfade(false)
+            .build()
+    }
+    val formattedDuration = remember(song.duration) { FormatUtils.formatDuration(song.duration) }
+    val tileGradient = remember(tokens.accentSecondary, tokens.accentViolet, tokens.accentPrimary) {
+        Brush.linearGradient(
+            colors = listOf(
+                tokens.accentSecondary.copy(alpha = 0.85f),
+                tokens.accentViolet.copy(alpha = 0.85f),
+                tokens.accentPrimary.copy(alpha = 0.72f)
+            )
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .width(136.dp)
+            .graphicsLayer {
+                rotationZ = wiggleDeg
+            }
+            .testTag("home_recent_card_${song.id}")
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RecentSquareCardShape)
+                .combinedClickable(
+                    onClick = onTap,
+                    onLongClick = onLongPress
+                ),
+            shape = RecentSquareCardShape,
+            color = if (isActive || editMode) tokens.glassSurfaceElevated else tokens.glassSurface,
+            border = BorderStroke(
+                width = if (isActive || editMode) 1.25.dp else 0.9.dp,
+                color = when {
+                    editMode -> Color(0xFFFF6E8A).copy(alpha = 0.78f)
+                    isActive -> tokens.accentPrimary.copy(alpha = 0.88f)
+                    else -> tokens.glassBorder.copy(alpha = 0.72f)
+                }
+            ),
+            tonalElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                // Crisp 1:1 Square Artwork Area
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .clip(RecentArtworkShape)
+                        .background(tileGradient),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (artworkRequest != null) {
+                        AsyncImage(
+                            model = artworkRequest,
+                            contentDescription = song.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.MusicNote,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier.size(38.dp)
+                        )
+                    }
+
+                    // Bottom gradient scrim for crisp badge/control readability
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color(0x88040B1F)
+                                    )
+                                )
+                            )
+                    )
+
+                    // Format pill in top-start corner (hidden while edit buttons are shown to keep tile clean)
+                    if (!editMode) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(6.dp)
+                        ) {
+                            FormatBadge(formatLabel = song.formatLabel)
+                        }
+                    }
+
+                    // Live playing indicator pill
+                    if (isPlaying && !editMode) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp)
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(tokens.accentPrimary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.GraphicEq,
+                                contentDescription = null,
+                                tint = Color(0xFF031126),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+
+                    // Edit mode controls: History-only Trash badge + Swap/Move arrows
+                    if (editMode) {
+                        // Top-end Red Trash button (deletes ONLY from play history, never from phone storage)
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(4.dp)
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE53955))
+                                .border(1.2.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                                .clickable(onClick = onTrashFromHistory)
+                                .testTag("recent_card_trash_${song.id}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = stringResource(R.string.action_delete),
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        // Bottom Swap / Reorder control pill
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = 4.dp, vertical = 5.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xCC071535))
+                                .border(0.8.dp, tokens.accentPrimary.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 2.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .clickable(enabled = canMovePrev, onClick = onMovePrev)
+                                    .testTag("recent_card_move_prev_${song.id}"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                    contentDescription = "Move previous",
+                                    tint = if (canMovePrev) tokens.accentPrimary else Color.White.copy(alpha = 0.28f),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.SwapHoriz,
+                                contentDescription = null,
+                                tint = Color(0xFFFFD45A),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .clickable(enabled = canMoveNext, onClick = onMoveNext)
+                                    .testTag("recent_card_move_next_${song.id}"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = "Move next",
+                                    tint = if (canMoveNext) tokens.accentPrimary else Color.White.copy(alpha = 0.28f),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Title & duration beneath the square artwork
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isActive) tokens.accentPrimary else tokens.textPrimary,
+                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = formattedDuration,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = tokens.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 

@@ -309,10 +309,16 @@ fun ShareTargetDialog(
         onDismissRequest = onDismiss,
         containerColor = if (tokens.isLightTheme) Color.White else Color(0xFF0E2150),
         title = {
-            Text(
-                text = stringResource(R.string.share_choose_target_title),
-                color = tokens.textPrimary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                com.example.core.designsystem.KarlukLogoImage(size = 44.dp, animated = true)
+                Text(
+                    text = stringResource(R.string.share_choose_target_title),
+                    color = tokens.textPrimary
+                )
+            }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

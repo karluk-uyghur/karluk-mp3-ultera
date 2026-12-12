@@ -52,7 +52,8 @@ class PlaybackController(
     private val _playbackState = MutableStateFlow(
         PlaybackState(
             shuffleEnabled = preferencesRepository.getShuffleEnabledSync(),
-            repeatMode = preferencesRepository.getRepeatModeSync()
+            repeatMode = preferencesRepository.getRepeatModeSync(),
+            playbackSpeed = preferencesRepository.getPlaybackSpeedSync()
         )
     )
     val playbackState: StateFlow<PlaybackState> = _playbackState.asStateFlow()
@@ -136,6 +137,10 @@ class PlaybackController(
                     if (controller.mediaItemCount == 0) {
                         controller.shuffleModeEnabled = _playbackState.value.shuffleEnabled
                         controller.repeatMode = _playbackState.value.repeatMode.toPlayerRepeatMode()
+                        val savedSpeed = _playbackState.value.playbackSpeed
+                        if (savedSpeed != 1.0f) {
+                            controller.setPlaybackParameters(PlaybackParameters(savedSpeed))
+                        }
                     }
                     attachListener(controller)
                     val queued = pendingActions.toList()
@@ -322,7 +327,11 @@ class PlaybackController(
                     }
                     ticks++
                     if (ticks % 16 == 0) {
-                        persistCurrentPosition(player, saveQueue = false)
+                        // Lightweight async SharedPrefs mirror write only (zero DataStore/Flow churn while playing)
+                        val activeSongId = runCatching { player.currentMediaItem?.mediaId?.toLongOrNull() }.getOrNull()
+                        if (activeSongId != null) {
+                            preferencesRepository.saveLastPlaybackSync(activeSongId, pos, commit = false)
+                        }
                     }
                 }
                 delay(500L)
@@ -416,9 +425,13 @@ class PlaybackController(
                 return
             }
         }
+        val cur = _playbackState.value
+        val updatedCurrent = cur.currentSong?.let { songMap[it.id] ?: it }
+        val updatedQueue = cur.queue.map { songMap[it.id] ?: it }
+        if (updatedCurrent == cur.currentSong && updatedQueue == cur.queue) {
+            return
+        }
         _playbackState.update { state ->
-            val updatedCurrent = state.currentSong?.let { songMap[it.id] ?: it }
-            val updatedQueue = state.queue.map { songMap[it.id] ?: it }
             state.copy(currentSong = updatedCurrent, queue = updatedQueue)
         }
     }
@@ -529,6 +542,9 @@ class PlaybackController(
     fun setPlaybackSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.0f)
         _playbackState.update { it.copy(playbackSpeed = clamped) }
+        scope.launch(Dispatchers.IO) {
+            runCatching { preferencesRepository.setPlaybackSpeed(clamped) }
+        }
         withController { player ->
             player.setPlaybackParameters(PlaybackParameters(clamped))
         }

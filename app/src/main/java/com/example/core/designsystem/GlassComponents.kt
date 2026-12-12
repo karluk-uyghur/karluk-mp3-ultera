@@ -67,6 +67,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -663,8 +664,8 @@ fun SpectrumVisualizerCanvas(
         while (isActive) {
             var settled = false
             withFrameNanos { nanos ->
-                // Lightweight ~33fps normal / ~20fps low-power cap — smooth motion, minimal CPU/GPU load
-                val minFrameGapNs = if (tokens.lowPowerMode) 50_000_000L else 30_000_000L
+                // Lightweight ~26fps normal / ~18fps low-power cap — smooth motion, minimal CPU/GPU load
+                val minFrameGapNs = if (tokens.lowPowerMode) 55_000_000L else 38_000_000L
                 val dtSec = if (lastTickNanos == 0L) 0.032f else ((nanos - lastTickNanos) / 1_000_000_000f).coerceIn(0.01f, 0.08f)
                 if (lastTickNanos != 0L && (nanos - lastTickNanos) < minFrameGapNs) {
                     return@withFrameNanos
@@ -1065,7 +1066,7 @@ fun HorsemanProgressBar(
         var lastNanos = 0L
         while (isActive) {
             withFrameNanos { nanos ->
-                val minGap = if (tokens.lowPowerMode) 50_000_000L else 30_000_000L
+                val minGap = if (tokens.lowPowerMode) 55_000_000L else 38_000_000L
                 if (lastNanos != 0L && (nanos - lastNanos) < minGap) return@withFrameNanos
                 val dt = if (lastNanos == 0L) 0.032f else ((nanos - lastNanos) / 1_000_000_000f).coerceIn(0.01f, 0.08f)
                 lastNanos = nanos
@@ -1789,12 +1790,16 @@ fun MiniPlayerBar(
     val tokens = LocalKarlukTokens.current
     val progress = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
 
+    val resolvedMiniArtwork = remember(song.customBackgroundUri, song.artworkUri) {
+        song.customBackgroundUri?.takeIf { it.isNotBlank() } ?: song.artworkUri
+    }
+
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .testTag("mini_player_bar"),
-        shape = RoundedCornerShape(18.dp),
+        shape = CardShape18,
         highlighted = true,
         onClick = onOpenNowPlaying
     ) {
@@ -1806,7 +1811,7 @@ fun MiniPlayerBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SongArtworkThumb(
-                    artworkUri = song.customBackgroundUri?.takeIf { it.isNotBlank() } ?: song.artworkUri,
+                    artworkUri = resolvedMiniArtwork,
                     size = 44.dp
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -1977,18 +1982,21 @@ fun KarlukLogoImage(
         return
     }
 
+    val targetMaxDim = if (size <= 64.dp) 96 else 160
     var animatedLogoFailed by remember(context) { mutableStateOf(false) }
-    val animatedDrawable by produceState<Drawable?>(initialValue = null, context) {
+    val animatedDrawable by produceState<Drawable?>(initialValue = null, context, targetMaxDim) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             value = withContext(Dispatchers.IO) {
                 runCatching {
                     val source = ImageDecoder.createSource(context.resources, R.raw.karluk_logo_anim)
                     ImageDecoder.decodeDrawable(source) { decoder, info, _ ->
-                        val maxDim = if (size <= 64.dp) 128 else 192
                         val w = info.size.width
                         val h = info.size.height
-                        if (w > maxDim || h > maxDim) {
-                            val scale = minOf(maxDim.toFloat() / w.coerceAtLeast(1), maxDim.toFloat() / h.coerceAtLeast(1))
+                        if (w > targetMaxDim || h > targetMaxDim) {
+                            val scale = minOf(
+                                targetMaxDim.toFloat() / w.coerceAtLeast(1),
+                                targetMaxDim.toFloat() / h.coerceAtLeast(1)
+                            )
                             decoder.setTargetSize(
                                 (w * scale).toInt().coerceAtLeast(1),
                                 (h * scale).toInt().coerceAtLeast(1)
@@ -2006,6 +2014,13 @@ fun KarlukLogoImage(
 
     val resolvedDrawable = animatedDrawable
     if (resolvedDrawable != null && !animatedLogoFailed) {
+        DisposableEffect(resolvedDrawable) {
+            onDispose {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && resolvedDrawable is AnimatedImageDrawable) {
+                    runCatching { resolvedDrawable.stop() }
+                }
+            }
+        }
         AndroidView(
             factory = { ctx ->
                 ImageView(ctx).apply {

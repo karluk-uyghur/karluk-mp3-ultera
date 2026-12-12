@@ -65,6 +65,13 @@ interface KarlukDao {
     @Query("UPDATE songs SET artworkUri = :artworkUri WHERE id = :songId")
     suspend fun updateSongArtworkUri(songId: Long, artworkUri: String)
 
+    @Transaction
+    suspend fun updateSongArtworkBatch(updates: List<Pair<Long, String>>) {
+        for ((songId, artUri) in updates) {
+            updateSongArtworkUri(songId, artUri)
+        }
+    }
+
     // Favorites
     @Query("SELECT * FROM favorites ORDER BY addedAt DESC")
     fun observeFavorites(): Flow<List<FavoriteEntity>>

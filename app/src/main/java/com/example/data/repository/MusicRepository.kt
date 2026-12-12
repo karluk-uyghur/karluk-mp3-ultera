@@ -241,25 +241,39 @@ class MusicRepository(
         computeStorageStats(songs, safFolders.size)
     }.flowOn(Dispatchers.Default)
 
-    suspend fun rescanAllMedia(): Int {
+    suspend fun rescanAllMedia(): Int = withContext(Dispatchers.IO) {
+        val existingById = dao.getAllSongsOnce().associateBy { it.id }
         val approvedIds = dao.getUserApprovedSongIdsOnce().toHashSet()
         val mediaStoreSongs = mediaScanner.scanMediaStore().map { entity ->
-            if (entity.id in approvedIds) {
-                entity.copy(isFilteredMusic = false, isUserApprovedNasheed = true)
+            val existing = existingById[entity.id]
+            val preservedArt = entity.artworkUri ?: existing?.artworkUri
+            val resolved = if (entity.id in approvedIds) {
+                entity.copy(
+                    artworkUri = preservedArt,
+                    isFilteredMusic = false,
+                    isUserApprovedNasheed = true
+                )
             } else {
-                entity
+                entity.copy(artworkUri = preservedArt)
             }
+            resolved
         }
         if (mediaStoreSongs.isNotEmpty()) {
-            mediaStoreSongs.chunked(500).forEach { batch ->
-                dao.upsertSongs(batch)
+            // Only upsert genuinely new or changed rows so Room doesn't trigger full UI invalidation when nothing changed
+            val changedMediaSongs = mediaStoreSongs.filter { scanned -> existingById[scanned.id] != scanned }
+            if (changedMediaSongs.isNotEmpty()) {
+                changedMediaSongs.chunked(500).forEach { batch ->
+                    dao.upsertSongs(batch)
+                }
             }
             val validIds = mediaStoreSongs.asSequence().map { it.id }.toHashSet()
             val missingIds = dao.getMediaStoreSongIdsOnce().filter { it !in validIds }
-            missingIds.chunked(500).forEach { batch ->
-                dao.deleteMediaStoreSongsByIdsBatch(batch)
+            if (missingIds.isNotEmpty()) {
+                missingIds.chunked(500).forEach { batch ->
+                    dao.deleteMediaStoreSongsByIdsBatch(batch)
+                }
             }
-        } else {
+        } else if (existingById.values.any { !it.isSafTrack }) {
             dao.deleteAllMediaStoreSongs()
         }
 
@@ -272,22 +286,31 @@ class MusicRepository(
                 if (doc != null && doc.exists() && doc.canRead()) {
                     val result = mediaScanner.scanSafTree(uri, folder.displayName)
                     val resolvedSafSongs = result.songs.map { entity ->
+                        val existing = existingById[entity.id]
+                        val preservedArt = entity.artworkUri ?: existing?.artworkUri
                         if (entity.id in approvedIds) {
-                            entity.copy(isFilteredMusic = false, isUserApprovedNasheed = true)
+                            entity.copy(
+                                artworkUri = preservedArt,
+                                isFilteredMusic = false,
+                                isUserApprovedNasheed = true
+                            )
                         } else {
-                            entity
+                            entity.copy(artworkUri = preservedArt)
                         }
                     }
-                    if (resolvedSafSongs.isNotEmpty()) {
-                        resolvedSafSongs.chunked(500).forEach { batch ->
+                    val changedSafSongs = resolvedSafSongs.filter { scanned -> existingById[scanned.id] != scanned }
+                    if (changedSafSongs.isNotEmpty()) {
+                        changedSafSongs.chunked(500).forEach { batch ->
                             dao.upsertSongs(batch)
                         }
                     }
                     val validSafIds = resolvedSafSongs.asSequence().map { it.id }.toHashSet()
                     val missingSafIds = dao.getSafSongIdsInFolderOnce(folder.treeUri)
                         .filter { it !in validSafIds }
-                    missingSafIds.chunked(500).forEach { batch ->
-                        dao.deleteSafSongsByIdsBatch(folder.treeUri, batch)
+                    if (missingSafIds.isNotEmpty()) {
+                        missingSafIds.chunked(500).forEach { batch ->
+                            dao.deleteSafSongsByIdsBatch(folder.treeUri, batch)
+                        }
                     }
                     result.lyrics.forEach { dao.upsertLyrics(it) }
                 }
@@ -322,7 +345,7 @@ class MusicRepository(
         }
         val filteredNow = toMarkFiltered.toHashSet()
         val unfilteredNow = toUnmarkFiltered.toHashSet()
-        return remainingStored.count { song ->
+        remainingStored.count { song ->
             when {
                 song.id in filteredNow -> false
                 song.id in unfilteredNow -> true
@@ -333,6 +356,7 @@ class MusicRepository(
 
     /**
      * Background artwork pass run AFTER nasheeds are already displayed in the UI.
+     * Commits updates in single Room transactions so the UI never stutters.
      */
     suspend fun hydrateMissingArtworkInBackground() = withContext(Dispatchers.IO) {
         val missing = dao.getAllSongsOnce()
@@ -342,8 +366,8 @@ class MusicRepository(
             .toList()
         if (missing.isEmpty()) return@withContext
         mediaScanner.extractMissingArtworkForBatch(missing) { batch ->
-            batch.forEach { (songId, artUri) ->
-                dao.updateSongArtworkUri(songId, artUri)
+            if (batch.isNotEmpty()) {
+                dao.updateSongArtworkBatch(batch)
             }
         }
     }

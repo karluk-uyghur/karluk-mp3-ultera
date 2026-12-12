@@ -23,8 +23,10 @@ import com.example.domain.model.TextColorOption
 import com.example.domain.model.ThemeAtmosphere
 import com.example.domain.model.UserSettings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -58,6 +60,7 @@ class UserPreferencesRepository(private val context: Context) {
 
     private object Keys {
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_welcome_v3_done")
+        val INITIAL_SCAN_DONE = booleanPreferencesKey("initial_scan_done")
         val LANGUAGE = stringPreferencesKey("language")
         val THEME_ATMOSPHERE = stringPreferencesKey("theme_atmosphere")
         val ACCENT_OPTION = stringPreferencesKey("accent_option")
@@ -76,6 +79,7 @@ class UserPreferencesRepository(private val context: Context) {
         val CUSTOM_BACKGROUND_URI = stringPreferencesKey("custom_background_uri")
         val SHUFFLE_ENABLED = booleanPreferencesKey("shuffle_enabled")
         val REPEAT_MODE = stringPreferencesKey("repeat_mode")
+        val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val LIBRARY_SORT_OPTION = stringPreferencesKey("library_sort_option")
 
         val EQ_ENABLED = booleanPreferencesKey("eq_enabled")
@@ -101,6 +105,9 @@ class UserPreferencesRepository(private val context: Context) {
 
     private fun safeMirrorFloat(key: String, default: Float): Float =
         runCatching { localeMirrorPrefs.getFloat(key, default) }.getOrDefault(default)
+
+    private fun safeMirrorInt(key: String, default: Int): Int =
+        runCatching { localeMirrorPrefs.getInt(key, default) }.getOrDefault(default)
 
     val userSettingsFlow: Flow<UserSettings> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -137,8 +144,10 @@ class UserPreferencesRepository(private val context: Context) {
                     ?: safeMirrorLong("custom_text_color_argb", 0L),
                 fontScale = (prefs[Keys.FONT_SCALE] ?: safeMirrorFloat("font_scale", 1.0f)).coerceIn(0.85f, 1.40f),
                 glassOpacity = (prefs[Keys.GLASS_OPACITY] ?: safeMirrorFloat("glass_opacity", 0.14f)).coerceIn(0.00f, 0.85f),
-                reducedMotion = prefs[Keys.REDUCED_MOTION] ?: false,
-                lowPowerMode = prefs[Keys.LOW_POWER_MODE] ?: false,
+                reducedMotion = prefs[Keys.REDUCED_MOTION]
+                    ?: safeMirrorBool("reduced_motion", false),
+                lowPowerMode = prefs[Keys.LOW_POWER_MODE]
+                    ?: safeMirrorBool("low_power_mode", false),
                 resumePlaybackOnLaunch = prefs[Keys.RESUME_PLAYBACK]
                     ?: safeMirrorBool("resume_playback", true),
                 gaplessPlayback = prefs[Keys.GAPLESS_PLAYBACK]
@@ -163,31 +172,35 @@ class UserPreferencesRepository(private val context: Context) {
                 )
             )
         }
+        .distinctUntilChanged()
         .catch { emit(getInitialSettingsSync()) }
 
     val equalizerPrefsFlow: Flow<SavedEqualizerPrefs> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { prefs ->
-            val rawBands = prefs[Keys.EQ_BANDS].orEmpty()
+            val rawBands = prefs[Keys.EQ_BANDS] ?: safeMirrorString("eq_bands", "").orEmpty()
             val parsedBands = if (rawBands.isBlank()) {
                 emptyList()
             } else {
                 rawBands.split(",").mapNotNull { it.trim().toShortOrNull() }
             }
-            val presetId = prefs[Keys.EQ_PRESET] ?: EqualizerPreset.FLAT.id
+            val presetId = prefs[Keys.EQ_PRESET]
+                ?: safeMirrorString("eq_preset", EqualizerPreset.FLAT.id)
+                ?: EqualizerPreset.FLAT.id
             SavedEqualizerPrefs(
-                enabled = prefs[Keys.EQ_ENABLED] ?: false,
+                enabled = prefs[Keys.EQ_ENABLED] ?: safeMirrorBool("eq_enabled", false),
                 preset = EqualizerPreset.entries.firstOrNull { it.id == presetId } ?: EqualizerPreset.FLAT,
                 bandLevels = parsedBands,
-                bassBoostEnabled = prefs[Keys.BASS_ENABLED] ?: false,
-                bassBoostStrength = prefs[Keys.BASS_STRENGTH] ?: 0,
-                virtualizerEnabled = prefs[Keys.VIRT_ENABLED] ?: false,
-                virtualizerStrength = prefs[Keys.VIRT_STRENGTH] ?: 0,
-                loudnessEnabled = prefs[Keys.LOUD_ENABLED] ?: false,
-                loudnessGainMb = prefs[Keys.LOUD_GAIN] ?: 0,
-                balance = prefs[Keys.BALANCE] ?: 0f
+                bassBoostEnabled = prefs[Keys.BASS_ENABLED] ?: safeMirrorBool("bass_enabled", false),
+                bassBoostStrength = prefs[Keys.BASS_STRENGTH] ?: safeMirrorInt("bass_strength", 0),
+                virtualizerEnabled = prefs[Keys.VIRT_ENABLED] ?: safeMirrorBool("virt_enabled", false),
+                virtualizerStrength = prefs[Keys.VIRT_STRENGTH] ?: safeMirrorInt("virt_strength", 0),
+                loudnessEnabled = prefs[Keys.LOUD_ENABLED] ?: safeMirrorBool("loud_enabled", false),
+                loudnessGainMb = prefs[Keys.LOUD_GAIN] ?: safeMirrorInt("loud_gain", 0),
+                balance = prefs[Keys.BALANCE] ?: safeMirrorFloat("balance", 0f)
             )
         }
+        .distinctUntilChanged()
         .catch { emit(SavedEqualizerPrefs()) }
 
     fun getSavedLanguageSync(): AppLanguage {
@@ -197,12 +210,19 @@ class UserPreferencesRepository(private val context: Context) {
 
     fun getOnboardingCompletedSync(): Boolean = safeMirrorBool("onboarding_welcome_v3_done", false)
 
+    fun hasCompletedInitialScanSync(): Boolean = safeMirrorBool("initial_scan_done", false)
+
+    fun getAutoScanOnStartupSync(): Boolean = safeMirrorBool("auto_scan", true)
+
     fun getShuffleEnabledSync(): Boolean = safeMirrorBool("shuffle_enabled", false)
 
     fun getRepeatModeSync(): RepeatModeOption {
         val raw = safeMirrorString("repeat_mode", RepeatModeOption.OFF.name) ?: RepeatModeOption.OFF.name
         return RepeatModeOption.fromName(raw)
     }
+
+    fun getPlaybackSpeedSync(): Float =
+        safeMirrorFloat("playback_speed", 1.0f).coerceIn(0.5f, 2.0f)
 
     fun getLibrarySortOptionSync(): SortOption {
         val raw = safeMirrorString("library_sort_option", SortOption.TITLE.name) ?: SortOption.TITLE.name
@@ -234,22 +254,24 @@ class UserPreferencesRepository(private val context: Context) {
                 onboardingCompleted = getOnboardingCompletedSync(),
                 language = getSavedLanguageSync(),
                 themeAtmosphere = ThemeAtmosphere.fromId(
-                    localeMirrorPrefs.getString("theme_atmosphere", ThemeAtmosphere.DEEP_NAVY.id)
+                    safeMirrorString("theme_atmosphere", ThemeAtmosphere.DEEP_NAVY.id)
                         ?: ThemeAtmosphere.DEEP_NAVY.id
                 ),
                 accentOption = AccentOption.fromId(
-                    localeMirrorPrefs.getString("accent_option", AccentOption.CYAN.id) ?: AccentOption.CYAN.id
+                    safeMirrorString("accent_option", AccentOption.CYAN.id) ?: AccentOption.CYAN.id
                 ),
                 textColorOption = getTextColorOptionSync(),
                 customTextColorArgb = getCustomTextColorArgbSync(),
                 fontScale = safeMirrorFloat("font_scale", 1.0f).coerceIn(0.85f, 1.40f),
                 glassOpacity = safeMirrorFloat("glass_opacity", 0.14f).coerceIn(0.00f, 0.85f),
+                reducedMotion = safeMirrorBool("reduced_motion", false),
+                lowPowerMode = safeMirrorBool("low_power_mode", false),
                 resumePlaybackOnLaunch = getResumePlaybackSync(),
-                gaplessPlayback = localeMirrorPrefs.getBoolean("gapless_playback", true),
-                autoScanOnStartup = localeMirrorPrefs.getBoolean("auto_scan", true),
+                gaplessPlayback = safeMirrorBool("gapless_playback", true),
+                autoScanOnStartup = getAutoScanOnStartupSync(),
                 lastSongId = getLastSongIdSync(),
                 lastPositionMs = getLastPositionMsSync(),
-                customBackgroundUri = localeMirrorPrefs.getString("custom_background_uri", null)?.takeIf { it.isNotBlank() },
+                customBackgroundUri = safeMirrorString("custom_background_uri", null)?.takeIf { it.isNotBlank() },
                 shuffleEnabled = getShuffleEnabledSync(),
                 repeatMode = getRepeatModeSync(),
                 librarySortOption = getLibrarySortOptionSync()
@@ -257,9 +279,29 @@ class UserPreferencesRepository(private val context: Context) {
         }.getOrElse { UserSettings() }
     }
 
+    /**
+     * Persists both SharedPreferences mirror and DataStore inside NonCancellable + IO
+     * so UI thread is never blocked and rapid app closure never drops user settings.
+     */
+    private suspend fun persistSetting(
+        mirrorEdit: (android.content.SharedPreferences.Editor) -> Unit,
+        dataStoreEdit: (MutablePreferences) -> Unit
+    ) {
+        withContext(NonCancellable + Dispatchers.IO) {
+            runCatching {
+                localeMirrorPrefs.edit().apply(mirrorEdit).commit()
+            }
+            runCatching {
+                context.dataStore.edit { dataStoreEdit(it) }
+            }
+        }
+    }
+
     private suspend fun safeEdit(transform: (MutablePreferences) -> Unit) {
-        runCatching {
-            context.dataStore.edit { transform(it) }
+        withContext(NonCancellable + Dispatchers.IO) {
+            runCatching {
+                context.dataStore.edit { transform(it) }
+            }
         }
     }
 
@@ -267,96 +309,147 @@ class UserPreferencesRepository(private val context: Context) {
         runCatching { localeMirrorPrefs.edit().putBoolean("onboarding_welcome_v3_done", completed).apply() }
     }
 
+    fun setInitialScanCompletedSync(completed: Boolean) {
+        runCatching { localeMirrorPrefs.edit().putBoolean("initial_scan_done", completed).apply() }
+    }
+
+    suspend fun setInitialScanCompleted(completed: Boolean) {
+        persistSetting(
+            mirrorEdit = { it.putBoolean("initial_scan_done", completed) },
+            dataStoreEdit = { it[Keys.INITIAL_SCAN_DONE] = completed }
+        )
+    }
+
     suspend fun setLanguage(language: AppLanguage) {
-        runCatching { localeMirrorPrefs.edit().putString("lang_code", language.code).commit() }
-        safeEdit { it[Keys.LANGUAGE] = language.code }
+        persistSetting(
+            mirrorEdit = { it.putString("lang_code", language.code) },
+            dataStoreEdit = { it[Keys.LANGUAGE] = language.code }
+        )
     }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
-        setOnboardingCompletedSync(completed)
-        safeEdit { it[Keys.ONBOARDING_DONE] = completed }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("onboarding_welcome_v3_done", completed) },
+            dataStoreEdit = { it[Keys.ONBOARDING_DONE] = completed }
+        )
     }
 
     suspend fun setThemeAtmosphere(atmosphere: ThemeAtmosphere) {
-        runCatching { localeMirrorPrefs.edit().putString("theme_atmosphere", atmosphere.id).apply() }
-        safeEdit { it[Keys.THEME_ATMOSPHERE] = atmosphere.id }
+        persistSetting(
+            mirrorEdit = { it.putString("theme_atmosphere", atmosphere.id) },
+            dataStoreEdit = { it[Keys.THEME_ATMOSPHERE] = atmosphere.id }
+        )
     }
 
     suspend fun setAccentOption(accent: AccentOption) {
-        runCatching { localeMirrorPrefs.edit().putString("accent_option", accent.id).apply() }
-        safeEdit { it[Keys.ACCENT_OPTION] = accent.id }
+        persistSetting(
+            mirrorEdit = { it.putString("accent_option", accent.id) },
+            dataStoreEdit = { it[Keys.ACCENT_OPTION] = accent.id }
+        )
     }
 
     suspend fun setTextColorOption(option: TextColorOption) {
-        runCatching {
-            localeMirrorPrefs.edit()
-                .putString("text_color_option", option.id)
-                .putLong("custom_text_color_argb", 0L)
-                .apply()
-        }
-        safeEdit {
-            it[Keys.TEXT_COLOR_OPTION] = option.id
-            it[Keys.CUSTOM_TEXT_COLOR_ARGB] = 0L
-        }
+        persistSetting(
+            mirrorEdit = {
+                it.putString("text_color_option", option.id)
+                it.putLong("custom_text_color_argb", 0L)
+            },
+            dataStoreEdit = {
+                it[Keys.TEXT_COLOR_OPTION] = option.id
+                it[Keys.CUSTOM_TEXT_COLOR_ARGB] = 0L
+            }
+        )
     }
 
     suspend fun setCustomTextColorArgb(argb: Long) {
-        runCatching { localeMirrorPrefs.edit().putLong("custom_text_color_argb", argb).apply() }
-        safeEdit { it[Keys.CUSTOM_TEXT_COLOR_ARGB] = argb }
+        persistSetting(
+            mirrorEdit = { it.putLong("custom_text_color_argb", argb) },
+            dataStoreEdit = { it[Keys.CUSTOM_TEXT_COLOR_ARGB] = argb }
+        )
     }
 
     suspend fun setFontScale(scale: Float) {
         val clamped = scale.coerceIn(0.85f, 1.40f)
-        runCatching { localeMirrorPrefs.edit().putFloat("font_scale", clamped).apply() }
-        safeEdit { it[Keys.FONT_SCALE] = clamped }
+        persistSetting(
+            mirrorEdit = { it.putFloat("font_scale", clamped) },
+            dataStoreEdit = { it[Keys.FONT_SCALE] = clamped }
+        )
     }
 
     suspend fun setGlassOpacity(opacity: Float) {
         val clamped = opacity.coerceIn(0.00f, 0.85f)
-        runCatching { localeMirrorPrefs.edit().putFloat("glass_opacity", clamped).apply() }
-        safeEdit { it[Keys.GLASS_OPACITY] = clamped }
+        persistSetting(
+            mirrorEdit = { it.putFloat("glass_opacity", clamped) },
+            dataStoreEdit = { it[Keys.GLASS_OPACITY] = clamped }
+        )
     }
 
     suspend fun setReducedMotion(reduced: Boolean) {
-        safeEdit { it[Keys.REDUCED_MOTION] = reduced }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("reduced_motion", reduced) },
+            dataStoreEdit = { it[Keys.REDUCED_MOTION] = reduced }
+        )
     }
 
     suspend fun setLowPowerMode(lowPower: Boolean) {
-        safeEdit { it[Keys.LOW_POWER_MODE] = lowPower }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("low_power_mode", lowPower) },
+            dataStoreEdit = { it[Keys.LOW_POWER_MODE] = lowPower }
+        )
     }
 
     suspend fun setResumePlayback(resume: Boolean) {
-        runCatching { localeMirrorPrefs.edit().putBoolean("resume_playback", resume).apply() }
-        safeEdit { it[Keys.RESUME_PLAYBACK] = resume }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("resume_playback", resume) },
+            dataStoreEdit = { it[Keys.RESUME_PLAYBACK] = resume }
+        )
     }
 
     suspend fun setGaplessPlayback(gapless: Boolean) {
-        runCatching { localeMirrorPrefs.edit().putBoolean("gapless_playback", gapless).apply() }
-        safeEdit { it[Keys.GAPLESS_PLAYBACK] = gapless }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("gapless_playback", gapless) },
+            dataStoreEdit = { it[Keys.GAPLESS_PLAYBACK] = gapless }
+        )
     }
 
     suspend fun setAutoScanOnStartup(autoScan: Boolean) {
-        runCatching { localeMirrorPrefs.edit().putBoolean("auto_scan", autoScan).apply() }
-        safeEdit { it[Keys.AUTO_SCAN] = autoScan }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("auto_scan", autoScan) },
+            dataStoreEdit = { it[Keys.AUTO_SCAN] = autoScan }
+        )
     }
 
     suspend fun setShuffleEnabled(enabled: Boolean) {
-        runCatching { localeMirrorPrefs.edit().putBoolean("shuffle_enabled", enabled).apply() }
-        safeEdit { it[Keys.SHUFFLE_ENABLED] = enabled }
+        persistSetting(
+            mirrorEdit = { it.putBoolean("shuffle_enabled", enabled) },
+            dataStoreEdit = { it[Keys.SHUFFLE_ENABLED] = enabled }
+        )
     }
 
     suspend fun setRepeatMode(mode: RepeatModeOption) {
-        runCatching { localeMirrorPrefs.edit().putString("repeat_mode", mode.name).apply() }
-        safeEdit { it[Keys.REPEAT_MODE] = mode.name }
+        persistSetting(
+            mirrorEdit = { it.putString("repeat_mode", mode.name) },
+            dataStoreEdit = { it[Keys.REPEAT_MODE] = mode.name }
+        )
+    }
+
+    suspend fun setPlaybackSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.0f)
+        persistSetting(
+            mirrorEdit = { it.putFloat("playback_speed", clamped) },
+            dataStoreEdit = { it[Keys.PLAYBACK_SPEED] = clamped }
+        )
     }
 
     fun setLibrarySortOptionSync(option: SortOption) {
-        runCatching { localeMirrorPrefs.edit().putString("library_sort_option", option.name).commit() }
+        runCatching { localeMirrorPrefs.edit().putString("library_sort_option", option.name).apply() }
     }
 
     suspend fun setLibrarySortOption(option: SortOption) {
-        setLibrarySortOptionSync(option)
-        safeEdit { it[Keys.LIBRARY_SORT_OPTION] = option.name }
+        persistSetting(
+            mirrorEdit = { it.putString("library_sort_option", option.name) },
+            dataStoreEdit = { it[Keys.LIBRARY_SORT_OPTION] = option.name }
+        )
     }
 
     suspend fun saveCustomBackgroundFromUri(sourceUri: Uri): String? = withContext(Dispatchers.IO) {
@@ -381,7 +474,7 @@ class UserPreferencesRepository(private val context: Context) {
             }
         }
         val savedUri = Uri.fromFile(destFile).toString()
-        runCatching { localeMirrorPrefs.edit().putString("custom_background_uri", savedUri).apply() }
+        runCatching { localeMirrorPrefs.edit().putString("custom_background_uri", savedUri).commit() }
         safeEdit { it[Keys.CUSTOM_BACKGROUND_URI] = savedUri }
         savedUri
     }
@@ -391,7 +484,7 @@ class UserPreferencesRepository(private val context: Context) {
         if (bgDir.exists()) {
             bgDir.listFiles()?.forEach { it.delete() }
         }
-        runCatching { localeMirrorPrefs.edit().remove("custom_background_uri").apply() }
+        runCatching { localeMirrorPrefs.edit().remove("custom_background_uri").commit() }
         safeEdit { it.remove(Keys.CUSTOM_BACKGROUND_URI) }
     }
 
@@ -444,10 +537,25 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     suspend fun saveEqualizerPrefs(prefs: SavedEqualizerPrefs) {
+        val bandsStr = prefs.bandLevels.joinToString(",")
+        runCatching {
+            localeMirrorPrefs.edit()
+                .putBoolean("eq_enabled", prefs.enabled)
+                .putString("eq_preset", prefs.preset.id)
+                .putString("eq_bands", bandsStr)
+                .putBoolean("bass_enabled", prefs.bassBoostEnabled)
+                .putInt("bass_strength", prefs.bassBoostStrength)
+                .putBoolean("virt_enabled", prefs.virtualizerEnabled)
+                .putInt("virt_strength", prefs.virtualizerStrength)
+                .putBoolean("loud_enabled", prefs.loudnessEnabled)
+                .putInt("loud_gain", prefs.loudnessGainMb)
+                .putFloat("balance", prefs.balance)
+                .commit()
+        }
         safeEdit {
             it[Keys.EQ_ENABLED] = prefs.enabled
             it[Keys.EQ_PRESET] = prefs.preset.id
-            it[Keys.EQ_BANDS] = prefs.bandLevels.joinToString(",")
+            it[Keys.EQ_BANDS] = bandsStr
             it[Keys.BASS_ENABLED] = prefs.bassBoostEnabled
             it[Keys.BASS_STRENGTH] = prefs.bassBoostStrength
             it[Keys.VIRT_ENABLED] = prefs.virtualizerEnabled

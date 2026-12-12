@@ -241,12 +241,17 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     private var initialSetupDone = false
     private var lastForegroundScanMs = 0L
+    private var lastHydratedTrackCount = -1
     private var mediaObserverDebounceJob: Job? = null
     private var artworkHydrationJob: Job? = null
     @Volatile
     private var pendingScanAfterCurrent = false
     @Volatile
     private var pendingScanSilent = true
+
+    fun setVisualizerActive(active: Boolean) {
+        audioProcessor.visualizerActive = active
+    }
 
     private val mediaStoreObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
@@ -293,14 +298,16 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             effects.applySavedPrefs(saved)
         }
 
-        // Restore last played Nasheed and run startup scan when permission or onboarding allows
+        // Restore last played Nasheed and run startup scan ONLY on first launch or when Auto-Scan is enabled
         launchSafe {
             if (initialSetupDone) return@launchSafe
             initialSetupDone = true
             val settings = prefs.userSettingsFlow.first()
             restoreLastPlaybackIfNeeded(settings)
-            val shouldAutoScan = settings.autoScanOnStartup && (settings.onboardingCompleted || hasAudioPermission())
-            if (shouldAutoScan) {
+            val initialScanDone = prefs.hasCompletedInitialScanSync()
+            val canAccessMedia = settings.onboardingCompleted || hasAudioPermission()
+            val shouldScanOnLaunch = canAccessMedia && (!initialScanDone || settings.autoScanOnStartup)
+            if (shouldScanOnLaunch) {
                 lastForegroundScanMs = System.currentTimeMillis()
                 runScanInternal(silent = true)
                 restoreLastPlaybackIfNeeded(settings)
@@ -308,7 +315,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             // Keep encrypted-at-rest snapshot synchronized well after cold startup settles
             launchSafe(Dispatchers.IO) {
                 _vaultEncryptedReady.value = container.cryptoVault.hasEncryptedSnapshot()
-                delay(3_500L)
+                delay(5_000L)
                 if (sovereignty.syncEncryptedVaultSnapshot()) {
                     _vaultEncryptedReady.value = true
                 }
@@ -330,10 +337,12 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun scheduleAutoScanFromObserver() {
         val settings = userSettings.value
-        if (!settings.autoScanOnStartup || (!settings.onboardingCompleted && !hasAudioPermission())) return
+        val autoScanAllowed = prefs.getAutoScanOnStartupSync() && settings.autoScanOnStartup
+        if (!autoScanAllowed || (!settings.onboardingCompleted && !hasAudioPermission())) return
         mediaObserverDebounceJob?.cancel()
         mediaObserverDebounceJob = launchSafe {
-            delay(1200L)
+            delay(3_500L)
+            if (!prefs.getAutoScanOnStartupSync() || !userSettings.value.autoScanOnStartup) return@launchSafe
             lastForegroundScanMs = System.currentTimeMillis()
             runScanInternal(silent = true)
         }
@@ -342,9 +351,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun onAppForegrounded() {
         runCatching { player.connect() }
         val settings = userSettings.value
-        if (!settings.autoScanOnStartup || (!settings.onboardingCompleted && !hasAudioPermission())) return
+        val autoScanAllowed = prefs.getAutoScanOnStartupSync() && settings.autoScanOnStartup
+        if (!autoScanAllowed || (!settings.onboardingCompleted && !hasAudioPermission())) return
         val now = System.currentTimeMillis()
-        if (now - lastForegroundScanMs < 4000L) return
+        // Never re-scan aggressively on every resume; wait at least 60s between background foreground checks
+        if (now - lastForegroundScanMs < 60_000L) return
         lastForegroundScanMs = now
         launchSafe {
             runScanInternal(silent = true)
@@ -418,6 +429,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun onAudioPermissionGranted() {
+        if (prefs.hasCompletedInitialScanSync() && !prefs.getAutoScanOnStartupSync()) return
         lastForegroundScanMs = System.currentTimeMillis()
         launchSafe {
             runScanInternal(silent = false)
@@ -426,20 +438,25 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun onAudioPermissionResumed(transitionedToGranted: Boolean) {
         val now = System.currentTimeMillis()
+        val firstScanNeeded = !prefs.hasCompletedInitialScanSync()
+        val autoScanAllowed = prefs.getAutoScanOnStartupSync() && userSettings.value.autoScanOnStartup
         if (transitionedToGranted) {
+            if (!firstScanNeeded && !autoScanAllowed) return
             if (_isScanning.value || now - lastForegroundScanMs < 1500L) return
             lastForegroundScanMs = now
             launchSafe { runScanInternal(silent = false) }
-        } else if (allSongs.value.isEmpty() && userSettings.value.autoScanOnStartup && now - lastForegroundScanMs >= 2000L) {
+        } else if (allSongs.value.isEmpty() && (firstScanNeeded || autoScanAllowed) && now - lastForegroundScanMs >= 3000L) {
             lastForegroundScanMs = now
             launchSafe { runScanInternal(silent = true) }
         }
     }
 
-    private fun scheduleArtworkHydration() {
+    private fun scheduleArtworkHydration(trackCount: Int) {
+        if (trackCount <= 0 || trackCount == lastHydratedTrackCount) return
+        lastHydratedTrackCount = trackCount
         artworkHydrationJob?.cancel()
         artworkHydrationJob = launchSafe(Dispatchers.IO) {
-            delay(450L)
+            delay(1_200L)
             repo.hydrateMissingArtworkInBackground()
         }
     }
@@ -452,10 +469,15 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         }
         _isScanning.value = true
         var currentSilent = silent
+        var finalCount = 0
         try {
             while (true) {
                 pendingScanAfterCurrent = false
                 val count = repo.rescanAllMedia()
+                finalCount = count
+                if (hasAudioPermission() || count > 0) {
+                    prefs.setInitialScanCompleted(true)
+                }
                 if (!currentSilent) {
                     val localizedCtx = LocaleHelper.wrapContext(container.appContext, userSettings.value.language)
                     _events.tryEmit(localizedCtx.getString(R.string.home_tracks_count, count))
@@ -464,7 +486,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 currentSilent = pendingScanSilent
                 pendingScanSilent = true
             }
-            scheduleArtworkHydration()
+            scheduleArtworkHydration(finalCount)
         } catch (_: Throwable) {
         } finally {
             _isScanning.value = false

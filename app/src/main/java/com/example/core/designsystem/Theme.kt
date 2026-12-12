@@ -151,7 +151,17 @@ fun KarlukTheme(
 ) {
     val isLight = settings.themeAtmosphere == ThemeAtmosphere.SILVER_FROST
 
-    val tokens = remember(settings) {
+    val tokens = remember(
+        settings.themeAtmosphere,
+        settings.accentOption,
+        settings.textColorOption,
+        settings.customTextColorArgb,
+        settings.fontScale,
+        settings.glassOpacity,
+        settings.reducedMotion,
+        settings.lowPowerMode,
+        settings.customBackgroundUri
+    ) {
         val accentColor = when (settings.accentOption) {
             AccentOption.CYAN -> Color(0xFF00D4FF)
             AccentOption.ROYAL_BLUE -> Color(0xFF2D7DFF)
