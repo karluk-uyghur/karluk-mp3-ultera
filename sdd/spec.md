@@ -1,91 +1,100 @@
-# System & Technical Specification (SPEC) — Karluk MP3 Pro v2.0.0
+# سىستېما ۋە تېخنىكىلىق ئۆلچەم ھۆججىتى (SPEC) — قارلۇق MP3 Pro (v2.0.0)
 
-**Version**: 2.0.0 (`versionCode = 6`)  
-**Tech Stack**: Kotlin, Jetpack Compose, Material Design 3, Media3 ExoPlayer, Room SQLite, Jetpack DataStore, Android Keystore (AES-256-GCM), Navigation Compose (`@Serializable`)
+**نەشرى**: 2.0.0 (`versionCode = 6`)  
+**تېخنىكا قۇرۇلمىسى**: Kotlin، Jetpack Compose، Material Design 3، Media3 ExoPlayer، Room SQLite، Jetpack DataStore، Android Keystore (AES-256-GCM)، Navigation Compose (`@Serializable`)
 
 ---
 
-## 1. System Architecture
+## 1. سىستېما قۇرۇلمىسى (ئارخىتېكتۇرا)
 
 ```text
-+------------------------------------------------------------------------+
-|               UI Layer (Jetpack Compose + Material 3)                  |
-|  Splash -> Onboarding (Permissions) -> 6-Tab MainPager                 |
-|  (Home | Nasheeds | Id Kah | Favorites | Add | Settings)               |
-|  + NowPlaying | Qutadghu Reader | ThemeStudio | AppUpdate |            |
-|    DataSovereignty | About (Auto-Scroll)                               |
-+-----------------------------------+------------------------------------+
-                                    | StateFlow & Events
-                                    v
-+------------------------------------------------------------------------+
-|        Lazy AppContainer & MainViewModel (Fast Cold Startup)           |
-|  PlaybackController + AudioEffectsManager + HalalAudioFilterAgent      |
-+------------------+--------------------------------+--------------------+
-                   |                                |
-                   v                                v
-+----------------------------------+  +----------------------------------+
-|     Offline Data Layer           |  |  Sovereignty & Security Layer    |
-|  Room (Songs/Playlists/Trash)    |  |  KarlukCryptoVault (AES-256-GCM) |
-|  DataStore + LocaleMirror Prefs  |  |  DataSovereigntyManager          |
-|  QutadghuBilikRepository (58ch   |  |   (JSON / Markdown / SQLite SAF) |
-|   incl. POLITICS_STATECRAFT)     |  |  KarlukLocalLogger (Redacted)    |
-+----------------------------------+  +----------------------------------+
++---------------------------------------------------------------------------+
+|               كۆرۈنۈش قاتلىمى (Jetpack Compose + Material 3)              |
+|  قوزغىلىش (Splash) -> ئىجازەت (Onboarding) -> 5 بەتلىك ئاساسىي بەت        |
+|  (باش بەت | نەشىدلەر | ياقتۇرغانلار | قوشۇش | تەڭشەكلەر)                  |
+|  + تولۇق قويغۇچ | ئاۋاز تەڭشىگۈچ | كۆرۈنۈش ستۇدىيەسى | يېڭىلاش مەركىزى | |
+|    سانلىق مەلۇمات ئىگىلىك ھوقۇقى | قارلۇق ھەققىدە (ئاپتوماتىك سىيرىلىش)   |
++------------------------------------+--------------------------------------+
+                                     | StateFlow ۋە ھادىسىلەر (Events)
+                                     v
++---------------------------------------------------------------------------+
+|        ھۇرۇن قوزغىلىدىغان AppContainer ۋە MainViewModel (تېز ئېچىلىش)    |
+|  PlaybackController (ئايرىم playbackPositionFlow) + AudioEffectsManager   |
+|  + KarlukAudioProcessor (512 نۇقتىلىق FFT) + HalalAudioFilterAgent        |
++-------------------+-----------------------------------+-------------------+
+                    |                                   |
+                    v                                   v
++-----------------------------------+  +------------------------------------+
+|       تورسىز سانلىق مەلۇمات       |  |    ئىگىلىك ھوقۇق ۋە بىخەتەرلىك    |
+|  Room (نەشىد/تىزىملىك/تارىخ/ئەخلەت)|  |  KarlukCryptoVault (AES-256-GCM)   |
+|  DataStore + تېز SharedPrefs ئەينەك|  |  DataSovereigntyManager            |
+|  MediaScanner (ئىزچىل/تىز ئىزدەش) |  |   (JSON / Markdown / SQLite SAF)   |
+|  AudioContentFilter (ھالال سۈزگۈچ)|  |  KarlukLocalLogger (مەخپىيەتلىك)   |
++-----------------------------------+  +------------------------------------+
 ```
 
 ---
 
-## 2. Navigation & Top-Level Layout Specification
+## 2. يېتەكلىگۈچ ۋە بەت قۇرۇلمىسى ئۆلچىمى
 
-### 2.1 Six-Tab Center-Anchored Uyghur Cultural Navigation Shell
-| Page Index | Route Key / Tab ID | Label (Uyghur) | Custom Compose Canvas Cultural Icon |
+### 2.1 بەش بەتلىك ئۇيغۇر مىللىي ئاستىنقى يېتەكلىگۈچ (5-Tab MainPager)
+| بەت نومۇرى | بەت بەلگىسى (`testTag`) | ئۇيغۇرچە نامى | خاس Compose Canvas مىللىي سىنبەلگىسى |
 |---|---|---|---|
-| `0` | `nav_home` | باش بەت | Uyghur pointed-arch courtyard portal (`UyghurNavIconType.HOME`) |
-| `1` | `nav_library` | نەشىدلەر | Crescent & pure vocal waves in Uyghur arch — zero instruments (`UyghurNavIconType.NASHEEDS`) |
-| `2` | `nav_idkah` | **ھېيتگاھ** | **Glowing Gold-Blue Id Kah Mosque Emblem (`IdKahMosqueEmblem`)** |
-| `3` | `nav_favorites` | ياقتۇرغانلار | Uyghur tulip/pomegranate heart with Atlas diamond (`UyghurNavIconType.FAVORITES`) |
-| `4` | `nav_add_files` | قوشۇش | 8-point Karluk Rub-el-Hizb star with centered plus (`UyghurNavIconType.ADD`) |
-| `5` | `nav_settings` | تەڭشەكلەر | 8-petal Uyghur girih rosette wheel (`UyghurNavIconType.SETTINGS`) |
+| `0` | `nav_home` | باش بەت | ئۇيغۇر ئاركىلىق دەرۋازا شەكلى (`UyghurNavIconType.HOME`) |
+| `1` | `nav_library` | نەشىدلەر | مۇزىكا چالغۇسىز ھىلال ئاي ۋە ساپ ئاۋاز دولقۇنى (`UyghurNavIconType.NASHEEDS`) |
+| `2` | `nav_favorites` | ياقتۇرغانلار | ئەتلىس نەقىشلىك ئۇيغۇر لالە-ئانار يۈرەك (`UyghurNavIconType.FAVORITES`) |
+| `3` | `nav_add_files` | قوشۇش | 8 بۇلۇڭلۇق قارلۇق يۇلتۇزى ۋە قوشۇش بەلگىسى (`UyghurNavIconType.ADD`) |
+| `4` | `nav_settings` | تەڭشەكلەر | 8 بەرگلىك ئۇيغۇر گىرىھ گۈل چاقى (`UyghurNavIconType.SETTINGS`) |
 
-- `Splash -> Onboarding` enforces audio & notification permission prompts whenever `!onboardingCompleted || (!hasAudioPermission && safFolders.isEmpty())`.
-- Phone (`maxWidth < 680.dp`) renders a frosted M3 `NavigationBar`; Tablet/Expanded (`maxWidth >= 680.dp`) renders `NavigationRail`, both using identical cultural Canvas icons and `48.dp` minimum touch targets.
+- **ئىجازەت ئېقىمى**: `Splash -> Onboarding` باسقۇچىدا تۇنجى ئېچىلغاندا ياكى ئاۋاز ئىجازىتى يوق بولغاندا (`!onboardingCompleted || (!hasAudioPermission && safFolders.isEmpty())`) ئىجازەت سوراش بېتى چىقىدۇ.
+- **ماسلىشىشچان كۆرۈنۈش**: يانفوندا (`maxWidth < 680.dp`) ئاستىنقى `NavigationBar`، تاختا كومپيۇتېر ياكى كەڭ ئېكراندا (`maxWidth >= 680.dp`) يان تەرەپ `NavigationRail` كۆرۈنىدۇ؛ بارلىق كۇنۇپكىلارنىڭ بېسىش رايونى `48.dp` دىن كىچىك بولمايدۇ.
+- **راۋان بەت ئالماشتۇرۇش**: `HorizontalPager` دا `beyondViewportPageCount = 1` تەڭشەلگەن بولۇپ، باش بەت بىلەن نەشىدلەر بېتى ئارىسىدا سۈرگەندە قېتىش يۈز بەرمەيدۇ؛ كۆرۈنمىگەن بەتلەردىكى جانلىق ھەرىكەتلەر ئاپتوماتىك توختىتىلىپ CPU سەرپىياتى نۆلگە چۈشۈرۈلىدۇ.
 
 ---
 
-## 3. Feature Specifications
+## 3. ئىقتىدارلارنىڭ تېخنىكىلىق ئۆلچىمى
 
-### 3.1 Focused Home Dashboard & 5-Second Qutadghu Carousel
-- `HomeDashboardScreen` displays strictly the brand header, **Nasheed Hero Player Card**, and **Qutadghu Bilik Excerpts Carousel** (no quick-access tiles grid, no recently played list).
-- Carousel auto-advances every **`5_000L` ms** when `!carouselPaused && !tokens.reducedMotion && !tokens.lowPowerMode`, with Prev/Next/Pause buttons and full custom text color & background propagation.
+### 3.1 باش بەت (`HomeDashboardScreen`)
+- **ئۈستىنقى باشلىق**: 44dp لىق ھەرىكەتچان `KarlukLogoImage` (GPU قاتتىق دېتال قاتلىمى `LAYER_TYPE_HARDWARE` ۋە 72px كىچىكلىتىلگەن چوڭلۇق بىلەن)، جەمئىي نەشىد سانى (`allSongsCount`)، ئىزدەش ۋە تەڭشەك كۇنۇپكىسى.
+- **مەركىزىي قويغۇچ كارتىسى**:
+  - `SpinningVinylArtwork`: نەشىد قويۇلغاندا ~30fps سىلىق ئايلىنىدۇ (`graphicsLayer` ئىچىدە GPU ئايلاندۇرۇش)، توختىغاندا 0% CPU ئىشلىتىدۇ.
+  - `SpectrumVisualizerCanvas`: 23 تۈۋرۈكلۈك رېئال FFT ئاۋاز چاستوتىسى كۆرسەتكۈچى؛ نەشىد قويۇلغاندا رېئال قۇشقاچ قانات قېقىپ ئۇچىدۇ، توختىتىلغان ھامان ئەڭ ئېگىز بالداق ئۈستىگە قونۇپ تىرناقلىرى بىلەن تۇتۇپ، قاناتلىرىنى يىغىپ ئولتۇرىدۇ.
+  - `HorsemanProgressBar`: 2D رېئال تورۇق ئات ۋە ئەگرى قىلىچ تۇتقان چەۋەنداز؛ قويۇلغاندا چاپىدۇ، توختىتىلغان ھامان دەرھال تۆت تۇياق بىلەن تىك توختاپ قىلىچىنى سىلىقلىق بىلەن پەسكە چۈشۈرىدۇ (`animateFloatAsState` 220ms).
+- **4 تېز كىرىش كارتىسى**: ئىسلامىي-مىللىي نەقىشلىك `IslamicMotifIconBadge` بىلەن `نەشىد تىزىملىكى`، `ياقتۇرغانلار`، `ئاۋاز تەڭشىگۈچ` ۋە `ھۆججەت قوشۇش`.
+- **5 دانە تۆت چاسە يېقىندا قويۇلغانلار (`RecentSquareCard`)**:
+  - ئەڭ يېقىنقى 5 نەشىدنى تۆت چاسە كارتا ھالىتىدە كۆرسىتىدۇ.
+  - بېسىپ تۇرغاندا (`combinedClickable.onLongClick`) تەھرىرلەش/لىغىرلاش ھالىتىگە كىرىدۇ؛ ئىشلەتكۈچى سول-ئوڭغا يۆتكىيەلەيدۇ (`moveRecentSong`) ياكى قىزىل ئەخلەت چېلىكى كۇنۇپكىسى بىلەن پەقەت تارىختىنلا ئۆچۈرەلەيدۇ (`removeSongFromHistory`)، تېلېفوندىكى ھۆججەت ئۆچۈرۈلمەيدۇ.
 
-### 3.2 Pure Nasheeds Library (`LibraryScreen`)
-- Exposes exclusively Nasheed browsing (All Nasheeds, Albums, Artists, Folders, Playlists, Recent, Format filters, Sort options, Multi-Select, and Filtered Music inspection).
-- Contains zero Qutadghu Books mode switcher; books are accessed exclusively through **Id Kah (`ھېيتگاھ`)** and Home excerpts.
+### 3.2 نەشىدلەر بېتى (`LibraryScreen`) ۋە كىچىك ئاۋاز بالداقلىرى (`MiniSpectrumBarsOverlay`)
+- `FastScrollNasheedList` ئىچىدە `LazyColumn` ئۆلچەملىك ئاچقۇچ (`key = song.id`) ۋە `contentType` بىلەن ئىشلەيدۇ؛ ئوڭ تەرەپتىكى تارتىش بالدىقى (`RightDraggableScrollbar`) ئورۇننى پەقەت Layout باسقۇچىدا (`.offset { ... }`) ھېسابلاپ، سىيرىغاندا قايتا سىزىلىشنى نۆلگە چۈشۈرىدۇ.
+- `LocalSpectrumFlow` ئارقىلىق ھازىر قويۇلۇۋاتقان نەشىدنىڭ `SongArtworkThumb` ۋە `MiniPlayerBar` سۈرىتى ئۈستىدە 5 بالداقلىق كىچىك جانلىق ئاۋاز چاستوتىسى كۆرسەتكۈچى (`MiniSpectrumBarsOverlay`) ئىشلەيدۇ.
 
-### 3.3 Id Kah & Qutadghu Bilik (*ئۇيغۇرلارنىڭ داستانى*) + Appearance Sync
-- Consistently labels *Qutadghu Bilik* as **ئۇيغۇرلارنىڭ داستانى** (Uyghur Epic) across all 4 locales and all 58 sections across 3 works.
-- Adds `MoralPillar.POLITICS_STATECRAFT` (*سىياسىي ۋە دۆلەتچىلىك*) and `QutadghuBilikRepository.getStatecraftSections()` highlighting governance, law, diplomacy, and leadership chapters across all 3 works.
-- `KarlukDesignTokens` exposes `hasCustomTextColor` and `fontScale`; `IdKahWisdomScreen`, `QutadghuComponents`, `QutadghuLibraryContent`, `BookDetailScreen`, and `ChapterReaderScreen` dynamically honor user font scaling, custom gallery/theme backgrounds, glass transparency, and custom text colors.
+### 3.3 قېتىپ قالماسلىق ۋە راۋانلىق ئارخىتېكتۇرىسى
+- **ئايرىلغان قويۇش ۋاقتى ئېقىمى (`playbackPositionFlow`)**: `PlaybackController` ھەر 500ms دا پەقەت `_playbackPositionFlow` نىلا يېڭىلايدۇ، پۈتۈن `PlaybackState` ۋە قويۇش نۆۋىتى تىزىملىكىنى قايتا كۆچۈرمەيدۇ.
+- **سىزىش باسقۇچىدىكى ئىلگىرىلەش (Draw-Phase Progress)**: `HorsemanProgressBar` (`valueProvider`) ۋە `MiniPlayerProgressLine` (`drawBehind`) قويۇش ۋاقتىنى پەقەت سىزىش باسقۇچىدا ئوقۇيدۇ، `drawWithCache` غەملەكلىرى قايتا ياسالمايدۇ ۋە `MiniPlayerBar` قايتا سىزىلمايدۇ.
+- **ئۇخلايدىغان كادر دەۋرىيلىكى**: بارلىق جانلىق سىزىش دەۋرىيلىكلىرى (`SpectrumVisualizerCanvas`، `HorsemanProgressBar`، `MiniSpectrumBarsOverlay`، `SpinningVinylArtwork`) رامكا ئارىلىقىدا `delay(...)` بىلەن ئارام ئالىدۇ؛ 90Hz/120Hz ئېكرانلاردا ئارتۇق Choreographer ئويغىنىشىنى ~80% ئازايتىدۇ.
+- **رېئال 512 نۇقتىلىق FFT (`KarlukAudioProcessor`)**: ExoPlayer ئاۋاز تۇرۇبىسىدا نۆل ئەخلەت (Zero-Allocation) Radix-2 FFT ھېسابلاپ، 16 لوگارىفىملىق چاستوتا بەلبېغىنى ~22Hz سۈرئەتتە تەمىنلەيدۇ؛ كۆرسەتكۈچ كۆرۈنمىگەندە (`visualizerActive = false`) بىۋاسىتە تېز كۆچۈرۈش يولىدىن ئۆتىدۇ.
 
-### 3.4 About Karluk Auto-Scroll & Dedicated App Update Center
-- `AboutScreen` (`AppRoute.About`) smoothly auto-scrolls upward (`scrollBy(1.15f)` per 16ms frame after 500ms settle) on open, pauses cleanly on drag or top-bar toggle (`about_autoscroll_toggle_btn`) or Reduced Motion, and contains zero update controls.
-- `AppUpdateScreen` (`AppRoute.AppUpdate`) opened from Settings' `settings_updates_row` handles manual version verification (`app_update_check_btn`) and Telegram / Plus Messenger channel launch (`app_update_download_btn`) with zero automatic background network traffic.
+### 3.4 تەڭشەكلەرنىڭ چىداملىق ساقلىنىشى ۋە سىكانىرلاش كونترولى
+- `UserPreferencesRepository` بارلىق تەڭشەكلەرنى DataStore بىلەن بىرگە تېز `SharedPreferences` ئەينىكىگە (`karluk_settings_mirror_v1`) ماس قەدەمدە ساقلايدۇ؛ ئەپ قايتا ئېچىلغاندا `getInitialSettingsSync()` بىلەن دەرھال ئەسلى تەڭشەكنى ئوقۇپ چىقىدۇ، ئەسلىگە قايتىپ كېتىش ياكى چاقناش يۈز بەرمەيدۇ.
+- `autoScanOnStartup` تاقالغاندا، `MainViewModel` قوزغىلىش ياكى `ON_RESUME` ۋاقتىدا ئاپتوماتىك سىكانىرلاشنى قاتتىق توسىدۇ (پەقەت ئىشلەتكۈچى ئۆزى «قايتا سىكانىرلاش» نى باسقاندىلا سىكانىرلايدۇ).
 
-### 3.5 Halal Audio Filter Agent (`HalalAudioFilterAgent`)
-- Dedicated rule-based classification agent returning `HalalFilterDecision(isBlocked, category, matchedToken)`:
-  - **Strict Blockers**: Beatbox variants (`beatbox`, `بىتبوكىس`, `بىبوكىس`, `بيتبوكس`, `bitboks`), DJ/Remix/EDM/Club, Karaoke/Instrumental/Backing Track, musical instruments, and explicit music/song titles across UG/AR/TR/EN.
-  - **Protection Shield**: Protects pure vocal Nasheeds (`نەشىد`, `ناشىد`, `نشيد`, `nasheed`, `ilahi`, `مۇزىكىسىز`), Quran recitations (`قۇرئان`, `تىلاۋەت`, `سۈرە`), and spoken audio Dawah/lectures (`ئاۋازلىق دەۋەت`, `دەۋەت`, `دەرس`, `خۇتبە`, `پەتىۋا`, `ئۇستاز`) so lectures discussing rulings on music/instruments are never false-positively blocked.
+### 3.5 ھالال ئاۋاز سۈزگۈچ ۋاكالەتچىسى (`HalalAudioFilterAgent`)
+- ھەر بىر ئاۋاز ھۆججىتىنى تەكشۈرۈپ `HalalFilterDecision(isBlocked, category, matchedToken)` قايتۇرىدۇ:
+  - **قاتتىق توسۇش**: بىتبوكىس (`beatbox`، `بىتبوكىس`، `بىبوكىس`، `بيتبوكس`، `bitboks`)، DJ/Remix/EDM، كارائوكې/چالغۇ مۇزىكىسى ۋە مۇزىكا-ناخشا بەلگىلىرىنى ئايرىيدۇ.
+  - **قوغداش قالقىنى**: ساپ نەشىد (`نەشىد`، `ناشىد`، `نشيد`، `nasheed`، `ilahi`، `مۇزىكىسىز`)، قۇرئان (`قۇرئان`، `تىلاۋەت`، `سۈرە`) ۋە ئاۋازلىق دەۋەتلەرنى (`ئاۋازلىق دەۋەت`، `دەۋەت`، `دەرس`، `خۇتبە`، `پەتىۋا`، `ئۇستاز`) خاتا چىقىرىۋېتىشتىن ساقلايدۇ.
 
-### 3.6 Data Sovereignty, Encryption at Rest & Clean Uninstall
-- **`KarlukCryptoVault`**: AES-256-GCM authenticated encryption (`AndroidKeyStore` alias `karluk_vault_aes256_gcm_v1`, 12-byte IV, 128-bit GCM tag, canonical path confinement, and zero-overwrite file shredding + key deletion).
+### 3.6 سانلىق مەلۇمات ئىگىلىك ھوقۇقى، مەخپىيلەشتۈرۈش ۋە پاكىز تازىلاش
+- **`KarlukCryptoVault`**: Android Keystore ئارقىلىق AES-256-GCM مەخپىيلەشتۈرۈش (`karluk_vault_aes256_gcm_v1`، 12 بايتلىق IV، 128 بىتلىق دەلىللەش بەلگىسى، يول بىخەتەرلىكى ۋە نۆل بايت بىلەن ئۆچۈرۈپ يوقىتىش).
 - **`DataSovereigntyManager`**:
-  - **JSON Export/Import**: Full portable schema (`karluk_mp3_pro_sovereignty_v1`), bounded import (`<= 5 MB`), range clamping, and automatic vault sync.
-  - **Markdown Export**: Clean human-readable portable document of preferences, Qutadghu progress, favorites, playlists, and search history.
-  - **SQLite Export/Import**: WAL checkpoint (`PRAGMA wal_checkpoint(FULL)`) before export; strict 16-byte `"SQLite format 3\u0000"` header verification and `<= 50 MB` size cap on import.
-  - **Clean Uninstall Wipe**: Zero-shreds encrypted vault, deletes Keystore key, clears Room history/search/trash, DataStore progress, artwork cache, custom backgrounds, and local logs without touching external user audio files.
+  - **JSON چىقىرىش/كىرگۈزۈش**: ئۆلچەملىك `karluk_mp3_pro_sovereignty_v1` قۇرۇلمىسى، ئەڭ چوڭ ھۆججەت چەكلىمىسى `<= 5 MB` ۋە قىممەت بىخەتەرلىك تەكشۈرۈشى.
+  - **Markdown چىقىرىش**: ئوقۇشقا قولايلىق زاپاس ھۆججەت چىقىرىش.
+  - **SQLite چىقىرىش/كىرگۈزۈش**: چىقىرىشتىن بۇرۇن `PRAGMA wal_checkpoint(FULL)` ئىجرا قىلىنىدۇ؛ كىرگۈزگەندە 16 بايتلىق `"SQLite format 3\u0000"` بېشى ۋە `<= 50 MB` چەكلىمىسى قاتتىق تەكشۈرۈلىدۇ.
+  - **پاكىز تازىلاش**: مەخپىي ساندۇقنى بۇزۇپ ئۆچۈرىدۇ، Keystore ئاچقۇچىنى، Room تارىخ/ئىزدەش/ئەخلەت ساندۇقىنى، DataStore قىممەتلىرىنى، سۈرەت غەملىكىنى ۋە خاتىرىلەرنى تازىلايدۇ؛ سىرتقى نەشىد ھۆججەتلىرىگە تەگمەيدۇ.
 
 ---
 
-## 4. Security, Privacy & SBOM Guarantees
-- **Manifest Permissions**: Strictly minimal (`READ_MEDIA_AUDIO` / maxSdk32 `READ_EXTERNAL_STORAGE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`, `WAKE_LOCK`, `INTERNET` strictly for user-initiated manual update checks). SAF export/import requires zero extra permissions.
-- **Fast Startup**: `KarlukMp3ProApp` performs zero eager DB/disk/network work in `onCreate()`; `AppContainer` initializes components lazily on demand.
-- **Pinned Dependencies & Integrity**: Managed via `gradle/libs.versions.toml` with zero Play-blocked SDKs, zero Chinese endpoints, and automated CycloneDX-Lite SBOM generation.
+## 4. بىخەتەرلىك ۋە ئىجازەت كاپالىتى
+- **ئەڭ ئاز ئىجازەت**: پەقەت `READ_MEDIA_AUDIO` (ئاندىرويىد 12 ۋە ئۇنىڭدىن تۆۋەن نەشرلەردە `READ_EXTERNAL_STORAGE`)، `FOREGROUND_SERVICE`، `FOREGROUND_SERVICE_MEDIA_PLAYBACK`، `POST_NOTIFICATIONS`، `WAKE_LOCK` ۋە پەقەت ئىشلەتكۈچى ئۆزى باسقاندىلا ئىشلىتىلىدىغان يېڭىلاش تەكشۈرۈشى ئۈچۈن `INTERNET`. SAF ھۆججەت تاللاش قوشۇمچە ئىجازەت تەلەپ قىلمايدۇ.
+- **تېز قوزغىلىش**: `KarlukMp3ProApp.onCreate()` دا ئېغىر ساندان، دىسكا ياكى تور مەشغۇلاتى يوق؛ بارلىق بۆلەكلەر ئېھتىياجغا قاراپ ھۇرۇن قوزغىلىدۇ.
+- **مۇقىم كۇتۇپخانىلار**: بارلىق كۇتۇپخانا نەشرلىرى `gradle/libs.versions.toml` دا تۇراقلاشتۇرۇلغان بولۇپ، ئېلان ياكى ئىز قوغلاش SDK لىرى يوق.

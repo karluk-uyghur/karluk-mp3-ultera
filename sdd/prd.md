@@ -1,51 +1,75 @@
-# Product Requirements Document (PRD) — Karluk MP3 Pro v2.0.0
+# مەھسۇلات تەلەپ ھۆججىتى (PRD) — قارلۇق MP3 Pro (v2.0.0)
 
-**Document Version**: 2.0.0  
-**Application ID**: `com.aistudio.karlukmp3pro.zfrklk`  
-**Release Target**: `v2.0.0` (`versionCode = 6`)
-
----
-
-## 1. Executive Summary
-**Karluk MP3 Pro** (`قارلۇق MP3`) is an offline-first, privacy-respecting Android Nasheed audio player and Uyghur heritage companion featuring Yusuf Khass Hajib's *Qutadghu Bilik* (**ئۇيغۇرلارنىڭ داستانى** — Uyghur Epic). Version **2.0.0** delivers a clean focused Home screen (Nasheed player + 5-second rotating *Qutadghu Bilik* excerpts), a pure Nasheeds library separated from books, five distinct Uyghur national/cultural bottom navigation icons alongside the centered glowing **Id Kah (`ھېيتگاھ`)** emblem, political and statecraft (*سىياسىي ۋە دۆلەتچىلىك*) coverage in *Qutadghu Bilik*, unified appearance propagation (font scale, background, text color) across Id Kah and Chapter Reader, auto-scrolling **About Karluk**, a dedicated **App Update Center** screen, a strengthened Sharia-compliant **Halal Audio Filter Agent** (blocking music, songs, instruments, DJ, and beatbox while preserving Nasheeds, Quran, and spoken audio Dawah), fast lazy cold startup, and full **Data Sovereignty** (JSON/Markdown/SQLite export & restore, AES-256-GCM encryption at rest, and zero-overwrite Clean Uninstall).
+**ھۆججەت نەشرى**: 2.0.0  
+**ئەپ كىملىكى (Application ID)**: `com.aistudio.karlukmp3pro.zfrklk`  
+**تارقىتىش نىشانى**: `v2.0.0` (`versionCode = 6`)
 
 ---
 
-## 2. Target Audience & Personas
-- **Daily Nasheed Listener (Uyghur RTL Primary)**: Expects fast startup, zero-lag offline playback across MP3, OPUS, AAC, M4A, FLAC, WAV, and OGG, real-time audio spectrum response, dedicated Sharia filtering against DJ/beatbox/music/instruments without blocking Nasheeds or spoken audio Dawah, and intuitive RTL navigation.
-- **Uyghur Heritage & Statecraft Reader**: Explores Yusuf Khass Hajib's *Qutadghu Bilik* (**ئۇيغۇرلارنىڭ داستانى**) — including moral wisdom, justice, family education, and political/statecraft governance (*سىياسىي ۋە دۆلەتچىلىك*) — offline without distractions, with full custom font, background, and text color synchronization inside Id Kah.
-- **Privacy & Data Sovereignty User**: Demands zero background network connections, zero telemetry/tracking, zero Chinese SDKs/APIs/models, full local asset independence, AES-256-GCM encryption at rest, open-format backup/restore (JSON, Markdown, SQLite), and Clean Uninstall shredding.
+## 1. ئومۇمىي قىسقىچە مەزمۇن
+**قارلۇق MP3 Pro** (`Karluk MP3 Pro`) تورغا تايانمايدىغان (Offline-First)، شەخسىي مەخپىيەتلىككە تولۇق ھۆرمەت قىلىدىغان، تېز ۋە راۋان ئىشلەيدىغان ئاندىرويىد نەشىد قويغۇچ ئەپىدۇر. 2.0.0 نەشرىدە تۆۋەندىكى يادرولۇق ئىقتىدارلار مۇكەممەللەشتۈرۈلدى:
+- ھەرىكەتچان قارلۇق لوگوسى، ئايلانما پىلاستىنكا، ئاۋاز چاستوتىسىغا ماسلىشىدىغان **ھەقىقىي قۇشقاچ كۆرۈنۈشى** ۋە **ئات چاپتۇرۇپ قىلىچ تۇتقان چەۋەنداز ئىلگىرىلەش بالدىقى** بىرلەشتۈرۈلگەن باش بەت؛
+- ئۇزۇن بېسىپ لىغىرلىتىپ تەرتىپ ئالماشتۇرغىلى ۋە تارىختىن ئۆچۈرگىلى بولىدىغان (تېلېفوندىكى ھۆججەتنى ئۆچۈرمەيدىغان) 5 دانە تۆت چاسە **يېقىندا قويۇلغانلار** كارتىسى؛
+- ئۇيغۇر مىللىي ۋە ئىسلامىي نەقىشلىك 5 تۈرلۈك ئاستىنقى يېتەكلىگۈچ سىنبەلگىسى (`باش بەت`، `نەشىدلەر`، `ياقتۇرغانلار`، `قوشۇش`، `تەڭشەكلەر`)؛
+- نەشىد تىزىملىكى ۋە كىچىك قويغۇچتا ھازىر قويۇلۇۋاتقان نەشىد ئۈستىدە كىچىك ئاۋاز چاستوتىسى بالداقلىرىنىڭ جانلىق ئوينىشى؛
+- مۇزىكا، چالغۇ، دىجېي (DJ) ۋە بىتبوكىسنى قاتتىق توسۇپ، ساپ نەشىد، قۇرئان تىلاۋىتى ۋە ئاۋازلىق دەۋەتلەرنى قوغدايدىغان **ھالال ئاۋاز سۈزگۈچ ۋاكالەتچىسى**؛
+- قوزغالغاندا ئاپتوماتىك سىكانىرلاش تەڭشىكىگە قاتتىق بويسۇنۇش ۋە بارلىق تەڭشەكلەرنىڭ ئەپ قايتا ئېچىلغاندا ئۆزگەرمەي ساقلىنىشى؛
+- قېتىپ قالمايدىغان، يېنىك ۋە راۋان سىيرىلىش ئىقتىدارى؛
+- ئۆزلۈكىدىن يۇقىرىغا سىيرىلىدىغان **قارلۇق ھەققىدە** بېتى، مەخسۇس **ئەپ يېڭىلاش مەركىزى**، **كۆرۈنۈش ستۇدىيەسى** ۋە تولۇق **سانلىق مەلۇمات ئىگىلىك ھوقۇقى** (JSON/Markdown/SQLite چىقىرىش-كىرگۈزۈش، AES-256-GCM مەخپىيلەشتۈرۈش ۋە پاكىز تازىلاش).
 
 ---
 
-## 3. Core Requirements (v2.0.0)
+## 2. نىشانلىق ئىشلەتكۈچىلەر
+- **كۈندىلىك نەشىد ئاڭلىغۇچىلار (ئۇيغۇرچە ئوڭدىن سولغا RTL)**: تېز قوزغىلىش، قېتىپ قالماي راۋان ئىشلەش، MP3، OPUS، AAC، M4A، FLAC، WAV ۋە OGG قاتارلىق بارلىق ئاۋاز شەكىللىرىنى تورغا تايانماي قويۇش، جانلىق ئاۋاز چاستوتىسى ۋە نەشىد/قۇرئان/ئاۋازلىق دەۋەتكە زىيان يەتكۈزمەيدىغان شەرئىي سۈزگۈچ تەلەپ قىلىدۇ.
+- **كۆرۈنۈش ۋە ئاۋاز سۈپىتىگە ئەھمىيەت بەرگۈچىلەر**: 5 بەلباغلىق ئاۋاز تەڭشىگۈچ (Equalizer)، باس كۈچەيتكۈچ، 3D ئاۋاز، ئوڭ-سول تەڭپۇڭلۇق، شۇنداقلا خەت چوڭلۇقى، خەت رەڭگى، ئارقا تەگلىك ۋە ئەينەك سۈزۈكلۈكىنى ئەركىن تەڭشەش ئىقتىدارىغا ئېھتىياجلىق.
+- **مەخپىيەتلىك ۋە سانلىق مەلۇمات ئىگىلىك ھوقۇقىنى قوغلىشىدىغانلار**: ئارقا سۇپىدا تورغا ئۇلانماسلىق، ئىز قوغلاش ياكى ئېلان بولماسلىق، بارلىق بايلىقلارنىڭ پۈتۈنلەي تېلېفون ئىچىدە مۇستەقىل ئىشلىشى، AES-256-GCM مەخپىيلەشتۈرۈش، ئوچۇق شەكىلدە زاپاسلاش/ئەسلىگە كەلتۈرۈش ۋە پاكىز تازىلاپ ئۆچۈرۈشنى تەلەپ قىلىدۇ.
 
-### 3.1 Functional Requirements
-1. **Qutadghu Bilik Uyghur Epic Designation & Statecraft Content**:
-   - Consistently designates *Qutadghu Bilik* as **ئۇيغۇرلارنىڭ داستانى** (Uyghur Epic; localized across UG/EN/TR/AR) and never labels it as a philosophical work/novel.
-   - Integrates political and statecraft governance (`MoralPillar.POLITICS_STATECRAFT` / *سىياسىي ۋە دۆلەتچىلىك*) across all 3 works (58 sections) with filter chips in Id Kah and Qutadghu Library.
-2. **Focused Home Dashboard & 5-Second Excerpt Rotation**:
-   - Displays exclusively the **Nasheed Hero Player Card** and the **Qutadghu Bilik Excerpts Carousel** (omitting quick-access grids and recently played/favorites strips).
-   - Auto-rotates excerpts smoothly every **5 seconds (`5_000L` ms)** with pause/resume, prev/next, Reduced Motion awareness, and full theme/text-color/background adherence.
-3. **Pure Nasheeds Tab (`نەشىدلەر`)**:
-   - Removes the Books/Library mode switcher from `LibraryScreen` so the Nasheeds list is strictly dedicated to Nasheeds; all *Qutadghu Bilik* works live cleanly under the centered **Id Kah (`ھېيتگاھ`)** tab and Home excerpts card.
-4. **Distinct Uyghur National/Cultural Bottom Navigation Icons**:
-   - Custom Compose Canvas icons for **Home** (Uyghur pointed-arch sanctuary portal), **Nasheeds** (crescent & pure vocal waves inside an Uyghur arch — strictly zero musical instruments), **Id Kah** (centered glowing gold-blue Mosque facade), **Favorites** (Uyghur tulip/pomegranate heart with Atlas diamond), **Add** (8-point Karluk Rub-el-Hizb star with plus), and **Settings** (8-petal Uyghur girih rosette wheel).
-5. **Unified Appearance Inside Id Kah (`ھېيتگاھ`)**:
-   - App-wide font scale (`0.85f`–`1.40f`), custom gallery/theme background, glass opacity, and text color (preset or custom color wheel) apply dynamically across Id Kah, Qutadghu Library, Book Detail, and Chapter Reader.
-6. **Auto-Scrolling About Screen & Dedicated App Update Center**:
-   - **About Karluk (`قارلۇق ھەققىدە`)** automatically scrolls smoothly upward on open (pauses on user touch/drag, toggleable via top-bar control, respects Reduced Motion) and omits all update controls.
-   - **App Update Center (`AppRoute.AppUpdate`)** provides a dedicated update destination opened from Settings (`settings_updates_row`) with zero automatic background networking and explicit Telegram / Plus Messenger channel actions.
-7. **Post-Intro Permission Prompt Preservation**:
-   - Preserves the `Splash -> Onboarding` audio/notification permission prompt flow for first-time and unpermitted launches.
-8. **Halal Audio Filter Agent (`HalalAudioFilterAgent`)**:
-   - Strictly blocks music, songs, musical instruments, DJ remixes, EDM, karaoke, instrumental tracks, and beatbox (`beatbox`, `بىتبوكىس`, `بىبوكىس`, `بيتبوكس`, `bitboks`) while protecting pure vocal Nasheeds, Quran recitations, and spoken audio Dawah (`ئاۋازلىق دەۋەت`, even when discussing Islamic rulings on music/instruments).
-9. **Data Sovereignty, Encryption at Rest & Clean Uninstall**:
-   - **Open-Format Export/Import**: Users can export/import personal settings, bookmarks, playlists, favorites, and search history in **JSON**, **Markdown** (export), and **SQLite (`.db`)** via Android SAF (`CreateDocument` / `OpenDocument`) with zero extra storage permissions.
-   - **AES-256-GCM Encryption at Rest (`KarlukCryptoVault`)**: Protects sensitive local snapshots via Android Keystore AES-256-GCM with authenticated integrity checks and path confinement.
-   - **Clean Uninstall / Wipe**: Zero-overwrites encrypted vault files, deletes Keystore master key, clears Room history/search/trash, DataStore progress, artwork cache, and local logs while keeping external user audio files intact.
+---
 
-### 3.2 Non-Functional, Security & Compliance Requirements
-- **Fast Startup & Smooth Responsiveness**: Lazy thread-safe dependency initialization in `AppContainer` with zero eager DB/disk/network work in `Application.onCreate()`.
-- **Zero Background Network & Zero Chinese Tech/Endpoints**: Zero automatic HTTP calls on startup/idle; zero Chinese APIs, SDKs, CDNs, AI models, ads, or telemetry.
-- **Google Play Creator Program Compliance**: Minimal manifest permissions, Photo Picker & SAF, minimum `48.dp` touch targets, `enableEdgeToEdge()`, and full RTL mirroring for Uyghur & Arabic.
+## 3. يادرولۇق تەلەپلەر (v2.0.0)
+
+### 3.1 ئىقتىدار تەلەپلىرى
+1. **باش بەت قۇرۇلمىسى ۋە ھەرىكەتچان ئېلېمېنتلار**:
+   - ئۈستىنقى قىسمىدا ھەرىكەتچان **قارلۇق لوگوسى**، ئەپ نامى، جەمئىي نەشىد سانى، ئىزدەش ۋە تەڭشەك كۇنۇپكىلىرى كۆرۈنىدۇ.
+   - مەركىزىي قويغۇچ كارتىسىدا ئايلانما پىلاستىنكا، ئاۋاز چاستوتىسى كۆرسەتكۈچى، نەشىد نامى، ئۆزگەرتىش/ئۆچۈرۈش قەلەم تىزىملىكى، قويۇش سۈرئىتى (`0.5x`–`2.0x`)، چەۋەنداز ئىلگىرىلەش بالدىقى ۋە قويۇش-تەكرارلاش-ئارىلاشتۇرۇش كۇنۇپكىلىرى بولىدۇ.
+   - 4 تېز كىرىش كۇنۇپكىسى (`نەشىد تىزىملىكى`، `ياقتۇرغانلار`، `ئاۋاز تەڭشىگۈچ`، `ھۆججەت قوشۇش`) كۆرۈنىدۇ.
+   - ئاستىنقى قىسمىدا 5 دانە تۆت چاسە شەكىللىك **يېقىندا قويۇلغانلار** كارتىسى توغرىسىغا تىزىلىدۇ؛ كارتىنى بېسىپ تۇرغاندا لىغىرلاش (تەھرىرلەش) ھالىتىگە كىرىپ، سول-ئوڭغا يۆتكەپ ئورۇن ئالماشتۇرغىلى ياكى ئەخلەت چېلىكى بەلگىسى بىلەن پەقەت قويۇش تارىخىدىنلا ئۆچۈرگىلى بولىدۇ (تېلېفوندىكى ئەسلى نەشىد ھۆججىتىگە تەگمەيدۇ).
+
+2. **ئەمەلىي قۇشقاچ ۋە قىلىچ تۇتقان چەۋەنداز ھەرىكىتى**:
+   - **قۇشقاچ (`SpectrumVisualizerCanvas`)**: نەشىد قويۇلۇۋاتقاندا قانات قېقىپ ئاۋاز چاستوتىسى بالداقلىرى ئۈستىدە ئۇچىدۇ؛ نەشىد توختىتىلغان ھامان ئەڭ ئېگىز ئاۋاز بالدىقىنىڭ ئۈستىگە قونۇپ، قاناتلىرىنى يىغىپ ئولتۇرىدۇ.
+   - **چەۋەنداز ۋە ئات (`HorsemanProgressBar`)**: نەشىد قويۇلۇۋاتقاندا ئات رېئال چاپتۇرۇپ، چەۋەنداز نەقىشلىك ئەگرى قىلىچىنى يۇقىرى كۆتۈرۈپ ماڭىدۇ؛ نەشىد توختىتىلغان ھامان ئات دەرھال تۆت پۇتى بىلەن يەرگە تىرەپ توختايدۇ، چەۋەنداز قىلىچىنى سىلىقلىق بىلەن پەسكە چۈشۈرۈپ تۇرىدۇ.
+
+3. **ساپ نەشىدلەر بېتى ۋە كىچىك ئاۋاز چاستوتىسى بالداقلىرى**:
+   - بارلىق نەشىدلەر، ئالبوملار، ئورۇندىغۇچىلار، ھۆججەت قىسقۇچلىرى، قويۇش تىزىملىكلىرى ۋە يېقىندا قويۇلغانلارنى باشقۇرىدۇ؛ سول تەرەپتە ھەرپ تېز يېتەكلىگۈچى، ئوڭ تەرەپتە تارتىپ سىيرىش بالدىقى بولىدۇ.
+   - ھازىر قويۇلۇۋاتقان نەشىدنىڭ تىزىملىكتىكى سۈرىتى ۋە كىچىك قويغۇچ (`MiniPlayerBar`) سۈرىتى ئۈستىدە ئاۋاز چاستوتىسىغا ئەگىشىپ ئۆزگىرىدىغان كىچىك 5 بالداقلىق رەڭلىك ئاۋاز كۆرسەتكۈچى كۆرۈنىدۇ.
+
+4. **5 تۈرلۈك ئۇيغۇر مىللىي ۋە ئىسلامىي يېتەكلىگۈچ سىنبەلگىسى**:
+   - `باش بەت` (ئۇيغۇر ئاركىلىق دەرۋازا)، `نەشىدلەر` (مۇزىكا چالغۇسىز ھىلال ئاي ۋە ساپ ئاۋاز دولقۇنى)، `ياقتۇرغانلار` (ئۇيغۇر لالە/ئانار يۈرەك نەقىشى)، `قوشۇش` (8 بۇلۇڭلۇق قارلۇق يۇلتۇزى ۋە قوشۇش بەلگىسى)، `تەڭشەكلەر` (8 بەرگلىك ئىسلامىي گىرىھ گۈل چاقى) سىنبەلگىلىرى چالغۇسىز، رەڭلىك ۋە مىللىي شەكىلدە لايىھەلەنگەن.
+
+5. **سىكانىرلاش قائىدىسى ۋە تەڭشەكلەرنىڭ مۇقىم ساقلىنىشى**:
+   - ئەپ تۇنجى قېتىم قوزغىلىپ ئىجازەت ئالغاندا نەشىدلەرنى تېز سىكانىرلاپ تىزىدۇ.
+   - ئىشلەتكۈچى تەڭشەكتىن **قوزغالغاندا ئاپتوماتىك سىكانىرلاش** كۇنۇپكىسىنى تاقىۋەتكەندىن كېيىن، ئەپ قايتا ئېچىلغاندا ھەرگىز ئۆزلۈكىدىن قايتا سىكانىرلىمايدۇ.
+   - بارلىق تەڭشەكلەر (تىل، كۆرۈنۈش، رەڭ، خەت چوڭلۇقى، ئاۋاز تەڭشىگۈچ، تىزىش تەرتىپى، سىكانىرلاش تەڭشىكى قاتارلىقلار) دەرھال ۋە مەڭگۈلۈك ساقلىنىدۇ؛ ئىشلەتكۈچى ئۆزى ئۆزگەرتمىگىچە ئەپنى قايتا ئاچقاندىمۇ ئەسلىگە قايتىپ كەتمەيدۇ.
+
+6. **تەگلىك ۋە كۆرۈنۈش ستۇدىيەسى (`ThemeStudioScreen`)**:
+   - ئەپ تەگلىكىنى ئالماشتۇرۇش، ئەينەك سۈزۈكلۈكى، تېما رەڭگى، خەت چوڭلۇقى (`0.85x`–`1.40x`) ۋە خەت رەڭگىنى تەڭشەش پۈتۈنلەي **كۆرۈنۈش ستۇدىيەسى** ئىچىدە مەركەزلەشتۈرۈلگەن بولۇپ، پۈتۈن ئەپكە بىردەك تەسىر كۆرسىتىدۇ.
+
+7. **ئۆزلۈكىدىن سىيرىلىدىغان «قارلۇق ھەققىدە» ۋە «ئەپ يېڭىلاش مەركىزى»**:
+   - **قارلۇق ھەققىدە (`AboutScreen`)**: ئېچىلغاندا ئۆزلۈكىدىن سىلىق يۇقىرىغا سىيرىلىدۇ (بارماق بىلەن تۇتقاندا توختايدۇ، ئۈستىنقى كۇنۇپكا بىلەن ئاچقىلى-تاقىغىلى بولىدۇ)، شۇنداقلا ھەرىكەتچان قارلۇق لوگوسى بىلەن ئەپ ھەمبەھىرلەش ئىقتىدارىنى ئۆز ئىچىگە ئالىدۇ.
+   - **ئەپ يېڭىلاش مەركىزى (`AppUpdateScreen`)**: تەڭشەكلەردىن ئېچىلىدۇ؛ ئارقا سۇپىدا ئاپتوماتىك تورغا ئۇلانمايدۇ، پەقەت ئىشلەتكۈچى باسقاندىلا نەشر تەكشۈرىدۇ ۋە Telegram / Plus Messenger قانىلىغا ئۇلايدۇ.
+
+8. **ھالال ئاۋاز سۈزگۈچ ۋاكالەتچىسى (`HalalAudioFilterAgent`)**:
+   - مۇزىكا، ناخشا، چالغۇ ئەسۋابلىرى، DJ، Remix، EDM، كارائوكې، چالغۇ مۇزىكىسى ۋە بىتبوكىس (`beatbox`، `بىتبوكىس`، `بىبوكىس`، `بيتبوكس`، `bitboks`) لارنى قاتتىق ئايرىپ چىقىرىدۇ.
+   - ساپ ئاۋازلىق نەشىدلەر، قۇرئان تىلاۋىتى ۋە ئاۋازلىق دەۋەتلەرنى (`ئاۋازلىق دەۋەت`، `دەرس`، `خۇتبە`، `پەتىۋا` — ھەتتا دەۋەت ئىچىدە مۇزىكا ھۆكمى بايان قىلىنغان بولسىمۇ) خاتا توسۇپ قېلىشتىن تولۇق قوغدايدۇ.
+
+9. **سانلىق مەلۇمات ئىگىلىك ھوقۇقى، مەخپىيلەشتۈرۈش ۋە پاكىز تازىلاش**:
+   - **ئوچۇق شەكىلدە چىقىرىش/كىرگۈزۈش**: تەڭشەكلەر، ياقتۇرغانلار، قويۇش تىزىملىكلىرى ۋە ئىزدەش تارىخىنى **JSON**، **Markdown** (چىقىرىش) ۋە **SQLite (`.db`)** شەكلىدە Android SAF ئارقىلىق قوشۇمچە ئىجازەت تەلەپ قىلماي زاپاسلىغىلى ۋە ئەسلىگە كەلتۈرگىلى بولىدۇ.
+   - **AES-256-GCM مەخپىيلەشتۈرۈش (`KarlukCryptoVault`)**: Android Keystore ئارقىلىق يەرلىك مەخپىي ساندۇقنى AES-256-GCM بىلەن مەخپىيلەپ قوغدايدۇ.
+   - **پاكىز تازىلاش**: مەخپىي ھۆججەتلەرنى نۆل بايت بىلەن ئۆچۈرۈپ بۇزۇۋېتىدۇ، Keystore ئاچقۇچىنى، Room تارىخ/ئىزدەش/ئەخلەت ساندۇقىنى، DataStore قىممەتلىرىنى ۋە غەملەكلەرنى پاكىز تازىلايدۇ، بىراق ئىشلەتكۈچىنىڭ تېلېفوندىكى ئەسلى نەشىد ھۆججەتلىرىگە ھەرگىز تەگمەيدۇ.
+
+---
+
+### 3.2 ئىقتىداردىن باشقا (سۈرئەت، بىخەتەرلىك ۋە ماسلىشىشچانلىق) تەلەپلىرى
+- **تېز قوزغىلىش ۋە قېتىپ قالماسلىق**: `AppContainer` دىكى بارلىق بۆلەكلەر ھۇرۇن (Lazy) ئۇسۇلدا قوزغىلىدۇ؛ قويۇش ۋاقتىنى يېڭىلاش ئاساسىي ھالەتتىن ئايرىۋېتىلگەن بولۇپ، تىزىملىك سىيرىغاندا ياكى نەشىد قويغاندا قايتا سىزىلىش (Recomposition) ۋە كادر چۈشۈپ كېتىش بولمايدۇ.
+- **نۆل ئارقا سۇپا تور ئالاقىسى**: ئېچىلغاندا ياكى بوش تۇرغاندا ھېچقانداق مۇلازىمېتىرغا ئۇلانمايدۇ؛ ئېلان، ئىز قوغلىغۇچ ياكى بىگەپ SDK لار پۈتۈنلەي يوق.
+- **Google Play سىياسىتىگە تولۇق ماسلىشىش**: ئەڭ ئاز زۆرۈر ئىجازەت، Android Photo Picker ۋە SAF ئىشلىتىش، ئەڭ كىچىك `48.dp` بېسىش رايونى، `enableEdgeToEdge()` تولۇق ئېكران كۆرۈنۈشى ۋە ئۇيغۇرچە/ئەرەبچە تولۇق RTL ئەينەك ماسلىشىشى كاپالەتلەندۈرۈلگەن.

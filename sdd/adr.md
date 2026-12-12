@@ -1,39 +1,50 @@
-# Architecture Decision Records (ADR) — Karluk MP3 Pro v2.0.0
+# ئارخىتېكتۇرا قارار خاتىرىلىرى (ADR) — قارلۇق MP3 Pro (v2.0.0)
 
-## ADR-001: Six-Tab Uyghur Cultural Navigation Shell Centered on Id Kah
-- **Status**: Accepted
-- **Context**: The app needed a dedicated bottom-bar destination (`ھېيتگاھ`) for *Qutadghu Bilik* (**ئۇيغۇرلارنىڭ داستانى**) alongside five distinct Uyghur national/cultural icons for Home, Nasheeds, Favorites, Add, and Settings—while keeping Nasheeds strictly free of musical instrument imagery and removing the Books switcher from `LibraryScreen`.
-- **Decision**: Render 5 bespoke Compose Canvas cultural motifs (`UyghurCulturalNavIcon`: pointed-arch portal, instrument-free crescent+vocal waves arch, Uyghur tulip heart, 8-point Karluk star, 8-petal girih rosette) framing the centered glowing `IdKahMosqueEmblem` across both `NavigationBar` and `NavigationRail`. Remove `libraryMode` / Books from `LibraryScreen`.
-- **Consequences**: Strong cultural identity, zero instrument symbolism, clean separation of Nasheeds and Books, and consistent `48.dp` touch targets.
-
----
-
-## ADR-002: Dedicated App Update Center & Auto-Scrolling About Screen
-- **Status**: Accepted
-- **Context**: Embedding update controls inside `AboutScreen` mixed informational credits with version management, and users requested automatic upward scrolling on `AboutScreen` plus a dedicated update location without background network calls.
-- **Decision**: Isolate app updates into `AppRoute.AppUpdate` / `AppUpdateScreen` opened from Settings (`settings_updates_row`) with strictly manual checks and Telegram/Plus Messenger chooser. Convert `AboutScreen` into an auto-scrolling showcase (`scrollBy` with drag-pause, top-bar toggle, and Reduced Motion guard) free of update cards.
-- **Consequences**: Zero unsolicited network activity, cleaner UX separation, and accessible auto-scroll control.
+## ADR-001: بەش بەتلىك ئۇيغۇر مىللىي يېتەكلىگۈچ ۋە ساپ نەشىد قويغۇچ قۇرۇلمىسى
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: ئەپنىڭ يادرولۇق ۋەزىپىسى تېز، يېنىك ۋە ساپ ئىسلامىي نەشىد قويغۇچ بولغاچقا، ئارتۇق كىتاب بۆلۈملىرىنى چىقىرىۋېتىپ، بارلىق ئاستىنقى يېتەكلىگۈچ ۋە تەڭشەك سىنبەلگىلىرىنى مۇزىكا چالغۇسىز، ئۇيغۇر مىللىي ۋە ئىسلامىي نەقىشلىك رەڭلىك شەكىلگە ئۆزگەرتىش زۆرۈر بولدى.
+- **قارار**: `KarlukNavHost` تا 5 بەتلىك قۇرۇلما (`باش بەت`، `نەشىدلەر`، `ياقتۇرغانلار`، `قوشۇش`، `تەڭشەكلەر`) نى بېكىتىپ، `UyghurCulturalNavIcon` ۋە `IslamicMotifIconBadge` ئارقىلىق خاس Compose Canvas سىنبەلگىلىرىنى سىزىش؛ تەگلىك ئالماشتۇرۇشنى پۈتۈنلەي **كۆرۈنۈش ستۇدىيەسى** گە يۆتكەش؛ باش بەتنى ھەرىكەتچان قارلۇق لوگوسى، مەركىزىي قويغۇچ، 4 تېز كۇنۇپكا ۋە 5 دانە تۆت چاسە يېقىندا قويۇلغانلار كارتىسى بىلەن ئەسلى ساپ ھالىتىدە ساقلاش.
+- **نەتىجە**: ئەپ كۆرۈنەرلىك يېنىكلىدى، مىللىي-ئىسلامىي ئۇسلۇب بىردەك گەۋدىلەندى، چالغۇ سىمۋوللىرى پۈتۈنلەي يوقىتىلدى ۋە بارلىق كۇنۇپكىلاردا `48.dp` قولايلىق بېسىش ئۆلچىمى كاپالەتلەندۈرۈلدى.
 
 ---
 
-## ADR-003: Dedicated Sharia-Compliant Halal Audio Filter Agent
-- **Status**: Accepted
-- **Context**: Generic keyword blacklists risk either leaking beatbox/DJ/instrumental audio or false-positively blocking spoken audio Dawah (`ئاۋازلىق دەۋەت`) that discusses Islamic rulings on music.
-- **Decision**: Introduce `HalalAudioFilterAgent` returning structured `HalalFilterDecision` categories. Enforce strict unconditional blocking for Beatbox (`beatbox`, `بىتبوكىس`, `بىبوكىس`, `بيتبوكس`, `bitboks`) and DJ/Remix markers while shielding pure vocal Nasheeds, Quran recitations, and spoken audio Dawah/lectures from music/instrument keyword false positives.
-- **Consequences**: High Sharia compliance precision with zero false positives on Nasheeds, Quran, and audio Dawah.
+## ADR-002: ئايرىلغان قويۇش ۋاقتى ئېقىمى، ئۇخلايدىغان كادر دەۋرىيلىكى ۋە قېتىپ قالماسلىق
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: ھەر 500ms دا `PlaybackState` نى كۆچۈرۈپ يېڭىلاش، 90Hz/120Hz ئېكرانلاردا `withFrameNanos` نىڭ ئۈزلۈكسىز ئويغىنىشى ۋە `MiniPlayerBar` / `HorsemanProgressBar` نىڭ ھەر 500ms دا قايتا سىزىلىشى يانفوندا ئىنچىكە قىتىش ۋە سىلكىنىش پەيدا قىلغان.
+- **قارار**:
+  1. `PlaybackController` دا قويۇش ۋاقتى ئۈچۈن مەخسۇس `playbackPositionFlow` ئېقىمىنى ئايرىپ، 500ms لىق يېڭىلىنىشتا پۈتۈن قويۇش نۆۋىتىنى قايتا كۆچۈرمەسلىك ۋە سېلىشتۇرماسلىق.
+  2. `HorsemanProgressBar` ۋە `MiniPlayerProgressLine` دا ئىلگىرىلەشنى پەقەت سىزىش باسقۇچىدا (`onDrawBehind` / `drawBehind`) ئوقۇپ، `drawWithCache` ۋە `MiniPlayerBar` قايتا سىزىلىشىنى نۆلگە چۈشۈرۈش.
+  3. بارلىق جانلىق كۆرۈنۈشلەر (`SpectrumVisualizerCanvas`، `HorsemanProgressBar`، `MiniSpectrumBarsOverlay`، `SpinningVinylArtwork`) دە كادر ئارىلىقىدا `delay(...)` ئىشلىتىپ، `KarlukLogoImage` غا GPU قاتتىق دېتال قاتلىمى (`LAYER_TYPE_HARDWARE`) بېرىش ۋە `HorizontalPager` دا `beyondViewportPageCount = 1` قىلىش.
+- **نەتىجە**: ئاساسىي لىنىيە (Main Thread) ئويغىنىشى ~80% ئازايدى، تىزىملىك سىيرىش ۋە بەت ئالماشتۇرۇش راۋانلاشتى، شۇنىڭ بىلەن بىرگە قۇشقاچ، چەۋەنداز، پىلاستىنكا، كىچىك ئاۋاز بالداقلىرى ۋە ھەرىكەتچان لوگو تولۇق ساقلاپ قېلىندى.
 
 ---
 
-## ADR-004: Data Sovereignty (JSON/Markdown/SQLite) & AES-256-GCM Encryption at Rest
-- **Status**: Accepted
-- **Context**: Users require complete ownership of their data across devices in open formats plus local encryption at rest and clean-uninstall shredding without granting broad storage permissions.
-- **Decision**: Implement `KarlukCryptoVault` (Android Keystore AES-256-GCM authenticated encryption + zero-overwrite shredding) and `DataSovereigntyManager` using Android SAF (`CreateDocument`/`OpenDocument`) for JSON, Markdown, and WAL-checkpointed SQLite export/import with strict file-size and magic-header validation.
-- **Consequences**: True vendor-free portability, verified encryption at rest, zero extra permissions, and verifiable clean-uninstall data destruction.
+## ADR-003: مەخسۇس ئەپ يېڭىلاش مەركىزى ۋە ئۆزلۈكىدىن سىيرىلىدىغان «قارلۇق ھەققىدە» بېتى
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: يېڭىلاش كۇنۇپكىلىرىنى «قارلۇق ھەققىدە» بېتىگە ئارىلاشتۇرۇپ قويۇش ئەپ تونۇشتۇرۇشى بىلەن نەشر باشقۇرۇشنى قالايمىقانلاشتۇرغان؛ شۇنداقلا ئىشلەتكۈچىلەر ئارقا سۇپىدا تور ئىشلەتمەيدىغان ئايرىم يېڭىلاش مەركىزى ۋە ئاپتوماتىك سىيرىلىدىغان «قارلۇق ھەققىدە» بېتىنى تەلەپ قىلغان.
+- **قارار**: يېڭىلاش ئىقتىدارىنى تەڭشەكلەردىن ئېچىلىدىغان مەخسۇس `AppRoute.AppUpdate` / `AppUpdateScreen` غا ئايرىش (پەقەت قولدا تەكشۈرۈش ۋە Telegram/Plus Messenger تاللاش). `AboutScreen` نى بولسا بارماق تەگكەندە توختايدىغان، كۇنۇپكا بىلەن باشقۇرغىلى بولىدىغان ئاپتوماتىك سىيرىلىش بېتى قىلىپ ياساش.
+- **نەتىجە**: ئارقا سۇپىدا ئىختىيارسىز تور ئالاقىسى نۆل بولدى، كۆرۈنۈش ئېنىق ئايرىلدى.
 
 ---
 
-## ADR-005: Lazy Startup Initialization & Unified Appearance Tokens
-- **Status**: Accepted
-- **Context**: Eager initialization in `Application.onCreate()` slows cold start, and hardcoded accent colors inside Id Kah previously overrode user-selected custom text colors and backgrounds.
-- **Decision**: Convert `AppContainer` dependencies to thread-safe `by lazy` properties with zero eager work in `KarlukMp3ProApp.onCreate()`. Expose `hasCustomTextColor` and `fontScale` on `KarlukDesignTokens` and consume them across Home, Id Kah, Qutadghu Library, Book Detail, and Chapter Reader.
-- **Consequences**: Fast cold launch, smooth responsiveness, and 100% consistent visual customization everywhere in the app.
+## ADR-004: شەرئىي ھالال ئاۋاز سۈزگۈچ ۋاكالەتچىسى (`HalalAudioFilterAgent`)
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: ئاددىي سۆز تىزىملىكى بىلەن سۈزگەندە يا بىتبوكىس/DJ/چالغۇلار ئۆتۈپ كېتىدۇ، ياكى مۇزىكىنىڭ ھۆكمىنى چۈشەندۈرگەن ئاۋازلىق دەۋەتلەر خاتا توسۇلۇپ قالىدۇ.
+- **قارار**: قۇرۇلمىلىق `HalalFilterDecision` قايتۇرىدىغان `HalalAudioFilterAgent` قۇرۇپ، بىتبوكىس (`beatbox`، `بىتبوكىس`، `بىبوكىس`، `بيتبوكس`، `bitboks`) ۋە DJ/Remix/چالغۇلارنى قاتتىق توسۇش، شۇنىڭ بىلەن بىرگە ساپ نەشىد، قۇرئان تىلاۋىتى ۋە ئاۋازلىق دەۋەتلەرنى قوغداش قالقىنى بىلەن ساقلاش.
+- **نەتىجە**: نەشىد، قۇرئان ۋە دەۋەتلەرنى خاتا توسماي تۇرۇپ يۇقىرى ئېنىقلىقتا شەرئىي سۈزۈش ئىشقا ئاشتى.
+
+---
+
+## ADR-005: سانلىق مەلۇمات ئىگىلىك ھوقۇقى (JSON/Markdown/SQLite) ۋە AES-256-GCM مەخپىيلەشتۈرۈش
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: ئىشلەتكۈچىلەر كەڭ ساقلاش ئىجازىتى بەرمەي تۇرۇپلا ئۆز سانلىق مەلۇماتلىرىنى ئوچۇق شەكىلدە زاپاسلاش، يەرلىكتە مەخپىيلەپ ساقلاش ۋە لازىم بولغاندا ئىز قالدۇرماي پاكىز ئۆچۈرۈشنى تەلەپ قىلىدۇ.
+- **قارار**: `KarlukCryptoVault` (Android Keystore AES-256-GCM + نۆل بايت بىلەن بۇزۇپ ئۆچۈرۈش) ۋە Android SAF (`CreateDocument`/`OpenDocument`) ئاساسىدىكى `DataSovereigntyManager` نى قۇرۇپ، JSON، Markdown ۋە WAL تەكشۈرۈلگەن SQLite چىقىرىش-كىرگۈزۈشنى چوڭلۇق ۋە ھۆججەت بېشى بىخەتەرلىك تەكشۈرۈشى بىلەن ئىشقا ئاشۇرۇش.
+- **نەتىجە**: مۇلازىمېتىرغا بېقىنمايدىغان ھەقىقىي سانلىق مەلۇمات ئەركىنلىكى، دەلىللەنگەن مەخپىيلەشتۈرۈش ۋە قوشۇمچە ئىجازەتسىز پاكىز تازىلاش ئىشقا ئاشتى.
+
+---
+
+## ADR-006: چىداملىق تەڭشەك ئەينىكى، ھۇرۇن قوزغىلىش ۋە سىكانىرلاش ئىنتىزامى
+- **ھالىتى**: قوبۇل قىلىندى
+- **ئارقا كۆرۈنۈش**: DataStore ئاسىنخرون ئوقۇلغۇچە باشلانغۇچ قىممەتلەرنىڭ قىسقا ۋاقىت چاقناپ تەڭشەكلەرنى ئەسلىگە قايتۇرۇۋېتىشى ۋە ئىشلەتكۈچى ئاپتوماتىك سىكانىرلاشنى تاقىغان تۇرۇقلۇق ئەپ قايتا ئېچىلغاندا يەنە سىكانىرلاپ كېتىشى ئىشلەتكۈچى تەجرىبىسىنى بۇزغان.
+- **قارار**: `AppContainer` بۆلەكلىرىنى بىخەتەر `by lazy` قىلىپ ئۆزگەرتىش؛ `UserPreferencesRepository` دا DataStore بىلەن بىرگە ماس قەدەملىك `SharedPreferences` ئەينىكى تۇتۇپ، ئەپ قوزغالغاندا دەرھال ھەقىقىي ساقلانغان تەڭشەكنى ئوقۇش؛ `autoScanOnStartup == false` بولغاندا قوزغىلىش ۋە قايتىپ كىرىش سىكانىرلىشىنى قاتتىق توسۇش.
+- **نەتىجە**: ئەپ تېز قوزغىلىدۇ، ئىشلەتكۈچى ئۆزگەرتكەن ھەرقانداق تەڭشەك مەڭگۈلۈك ساقلىنىدۇ، سىكانىرلاش تەڭشىكى 100% توغرا ئىجرا قىلىنىدۇ.
