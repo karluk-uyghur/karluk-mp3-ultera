@@ -349,4 +349,14 @@
     <string name="err_friendly_permission">Gerekli ses veya depolama izni eksik</string>
     <string name="err_friendly_network">Şu anda ağ bağlantısı yok</string>
     <string name="err_friendly_generic">İşlem tamamlanamadı, lütfen tekrar deneyin</string>
+
+    <!-- Harici Bildirim ve Ana Ekran Aracı -->
+    <string name="notif_favorite_add">Favorilere Ekle</string>
+    <string name="notif_favorite_remove">Favorilerden Çıkar</string>
+    <string name="notif_shuffle">Karıştır</string>
+    <string name="notif_repeat">Tekrarla</string>
+    <string name="notif_previous">Önceki</string>
+    <string name="notif_next">Sonraki</string>
+    <string name="widget_karluk_title">Karluk Oynatıcı</string>
+    <string name="widget_karluk_description">Süvari ve Serçe tasarımlı cam Neşid oynatıcı aracı</string>
 </resources>

@@ -18,6 +18,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.core.common.KarlukLocalLogger
 import com.example.localization.LocaleHelper
+import com.example.playback.external.ExternalMediaMetadataHelper
 import com.example.data.database.ExcludedFolderEntity
 import com.example.data.database.SafFolderEntity
 import com.example.data.database.TrashItemEntity
@@ -55,6 +56,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -284,13 +286,24 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
 
-        // Keep player queue metadata (like favorite heart state) synced with Room
+        // Keep player queue metadata (like favorite heart state, custom title, custom cover) synced with Room
         launchSafe {
             allSongs.collect { songs ->
                 if (songs.isNotEmpty()) {
                     player.updateSongsMetadata(songs)
                 }
             }
+        }
+
+        // Refresh notification & widget localization/theme/background immediately when settings change
+        launchSafe {
+            userSettings
+                .map { "${it.language.code}|${it.themeAtmosphere.id}|${it.accentOption.id}|${it.customBackgroundUri.orEmpty()}" }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    player.refreshExternalMetadata()
+                }
         }
 
         // Apply saved Equalizer & DSP preferences immediately on launch
@@ -613,12 +626,17 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun toggleFavorite(songId: Long) {
         launchSafe(Dispatchers.IO) {
             repo.toggleFavorite(songId)
+            player.refreshSongFromRepository(songId)
         }
     }
 
     fun addSongsToFavorites(songIds: List<Long>) {
         launchSafe(Dispatchers.IO) {
             repo.setFavorites(songIds, true)
+            val curId = player.playbackState.value.currentSong?.id
+            if (curId != null && curId in songIds) {
+                player.refreshSongFromRepository(curId)
+            }
         }
     }
 
@@ -816,24 +834,31 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     fun renameSong(songId: Long, newTitle: String) {
         launchSafe(Dispatchers.IO) {
             repo.renameSong(songId, newTitle)
+            player.refreshSongFromRepository(songId)
         }
     }
 
     fun setSongCustomBackground(songId: Long, uri: Uri) {
         launchSafe(Dispatchers.IO) {
             repo.saveSongBackgroundFromUri(songId, uri)
+            ExternalMediaMetadataHelper.invalidateSongArtwork(songId)
+            player.refreshSongFromRepository(songId)
         }
     }
 
     fun clearSongCustomBackground(songId: Long) {
         launchSafe(Dispatchers.IO) {
             repo.clearSongBackground(songId)
+            ExternalMediaMetadataHelper.invalidateSongArtwork(songId)
+            player.refreshSongFromRepository(songId)
         }
     }
 
     fun clearArtworkCache() {
         launchSafe(Dispatchers.IO) {
             repo.clearArtworkCache()
+            ExternalMediaMetadataHelper.clearArtworkCache()
+            player.refreshExternalMetadata()
             val localizedCtx = LocaleHelper.wrapContext(container.appContext, userSettings.value.language)
             logger.logEvent(KarlukLocalLogger.Level.INFO, "storage", "Artwork cache cleared")
             _events.tryEmit(localizedCtx.getString(R.string.storage_cache_cleared))

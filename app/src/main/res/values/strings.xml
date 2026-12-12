@@ -350,4 +350,14 @@
     <string name="err_friendly_permission">Required storage or audio permission is missing</string>
     <string name="err_friendly_network">No network connection available right now</string>
     <string name="err_friendly_generic">Operation could not be completed safely</string>
+
+    <!-- External Notification & Home Screen Widget -->
+    <string name="notif_favorite_add">Favorite</string>
+    <string name="notif_favorite_remove">Remove Favorite</string>
+    <string name="notif_shuffle">Shuffle</string>
+    <string name="notif_repeat">Repeat</string>
+    <string name="notif_previous">Previous</string>
+    <string name="notif_next">Next</string>
+    <string name="widget_karluk_title">Karluk Player</string>
+    <string name="widget_karluk_description">Glassmorphic Nasheed player widget featuring the Horseman &amp; Sparrow</string>
 </resources>

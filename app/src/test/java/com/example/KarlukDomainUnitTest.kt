@@ -508,4 +508,168 @@ class KarlukDomainUnitTest {
         assertFalse("Quran recitation must never be blocked", quran.isBlocked)
         assertEquals(com.example.data.media.HalalFilterCategory.ALLOWED_QURAN, quran.category)
     }
+
+    @Test
+    fun `external metadata helper prioritizes custom background localized unknown artist and detects changes`() {
+        val helper = com.example.playback.external.ExternalMediaMetadataHelper
+        val songWithBoth = com.example.domain.model.Song(
+            id = 99L,
+            title = "لله زفوا بالدماء",
+            artist = "Unknown Artist",
+            album = "<unknown>",
+            duration = 187_000L,
+            uri = "file:///storage/emulated/0/Music/nasheed.mp3",
+            mimeType = "audio/mpeg",
+            formatLabel = "MP3",
+            artworkUri = "file:///cache/embedded.jpg",
+            fileSize = 4_200_000L,
+            dateAdded = 1700000000L,
+            trackNumber = null,
+            genre = null,
+            folderPath = "/Music",
+            folderName = "Music",
+            isFavorite = false,
+            customBackgroundUri = "file:///files/song_backgrounds/song_99_123.jpg"
+        )
+
+        assertEquals(
+            "file:///files/song_backgrounds/song_99_123.jpg",
+            helper.resolveEffectiveArtworkUri(songWithBoth)
+        )
+        assertEquals(
+            "ئىگىسى نامەلۇم نەشىد",
+            helper.resolveDisplayArtist(songWithBoth.artist, "ئىگىسى نامەلۇم نەشىد")
+        )
+        assertEquals(
+            "نامەلۇم توپلام",
+            helper.resolveDisplayAlbum(songWithBoth.album, "نامەلۇم توپلام")
+        )
+
+        val fallbackSong = songWithBoth.copy(customBackgroundUri = null)
+        assertEquals("file:///cache/embedded.jpg", helper.resolveEffectiveArtworkUri(fallbackSong))
+
+        val sigOriginal = helper.buildMetadataSignature(songWithBoth, AppLanguage.UYGHUR)
+        val sigRenamed = helper.buildMetadataSignature(songWithBoth.copy(title = "يېڭى ئىسىم"), AppLanguage.UYGHUR)
+        val sigFav = helper.buildMetadataSignature(songWithBoth.copy(isFavorite = true), AppLanguage.UYGHUR)
+        val sigLang = helper.buildMetadataSignature(songWithBoth, AppLanguage.ARABIC)
+        assertTrue(sigOriginal != sigRenamed)
+        assertTrue(sigOriginal != sigFav)
+        assertTrue(sigOriginal != sigLang)
+    }
+
+    @Test
+    fun `external metadata helper resolves external card background uri in exact priority order`() {
+        val helper = com.example.playback.external.ExternalMediaMetadataHelper
+        val songWithAll = com.example.domain.model.Song(
+            id = 10L,
+            title = "Nasheed",
+            artist = "Artist",
+            album = "Album",
+            duration = 120_000L,
+            uri = "file:///music/n.mp3",
+            mimeType = "audio/mpeg",
+            formatLabel = "MP3",
+            artworkUri = "file:///cache/embedded.jpg",
+            fileSize = 1000L,
+            dateAdded = 1000L,
+            trackNumber = null,
+            genre = null,
+            folderPath = "/Music",
+            folderName = "Music",
+            customBackgroundUri = "file:///files/song_bg.jpg"
+        )
+        val settingsWithGlobalBg = com.example.domain.model.UserSettings(
+            customBackgroundUri = "file:///files/global_bg.jpg"
+        )
+
+        // 1. Nasheed's own user-picked custom background takes top priority
+        assertEquals(
+            "file:///files/song_bg.jpg",
+            helper.resolveExternalBackgroundUri(songWithAll, settingsWithGlobalBg)
+        )
+
+        // 2. Falls back to Nasheed's original embedded/MediaStore cover
+        val embeddedOnly = songWithAll.copy(customBackgroundUri = null)
+        assertEquals(
+            "file:///cache/embedded.jpg",
+            helper.resolveExternalBackgroundUri(embeddedOnly, settingsWithGlobalBg)
+        )
+
+        // 3. Falls back to user's global custom background if track has no artwork
+        val noSongArt = embeddedOnly.copy(artworkUri = null)
+        assertEquals(
+            "file:///files/global_bg.jpg",
+            helper.resolveExternalBackgroundUri(noSongArt, settingsWithGlobalBg)
+        )
+
+        // 4. Returns null when no custom or embedded cover exists (uses app theme gradient)
+        assertNull(
+            helper.resolveExternalBackgroundUri(noSongArt, com.example.domain.model.UserSettings())
+        )
+    }
+
+    @Test
+    fun `remote views layouts contain only valid RemoteView tags and no cross-process attr references`() {
+        val allowedTags = setOf(
+            "FrameLayout",
+            "RelativeLayout",
+            "LinearLayout",
+            "ImageView",
+            "ImageButton",
+            "TextView",
+            "ProgressBar"
+        )
+        val layoutNames = listOf(
+            "widget_karluk_player.xml",
+            "notification_karluk_compact.xml",
+            "notification_karluk_expanded.xml"
+        )
+        val candidateDirs = listOf(
+            java.io.File("src/main/res/layout"),
+            java.io.File("app/src/main/res/layout")
+        )
+        val layoutDir = candidateDirs.firstOrNull { it.isDirectory }
+        assertNotNull("Could not locate res/layout directory", layoutDir)
+
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        layoutNames.forEach { fileName ->
+            val xmlFile = java.io.File(layoutDir, fileName)
+            assertTrue("Missing layout file $fileName", xmlFile.exists())
+            val raw = xmlFile.readText()
+            assertFalse("$fileName must not contain ?android:attr/", raw.contains("?android:attr/"))
+            assertFalse("$fileName must not contain ?attr/", raw.contains("?attr/"))
+            assertFalse("$fileName must not use API 26 paddingHorizontal", raw.contains("paddingHorizontal"))
+            assertFalse("$fileName must not use API 26 paddingVertical", raw.contains("paddingVertical"))
+            assertFalse("$fileName must not use API 26 layout_marginHorizontal", raw.contains("layout_marginHorizontal"))
+
+            val doc = factory.newDocumentBuilder().parse(xmlFile)
+            val allElements = doc.getElementsByTagName("*")
+            for (i in 0 until allElements.length) {
+                val tag = allElements.item(i).nodeName
+                assertTrue(
+                    "Disallowed RemoteViews tag <$tag> in $fileName",
+                    tag in allowedTags
+                )
+            }
+        }
+
+        val drawableDir = java.io.File(layoutDir!!.parentFile, "drawable")
+        assertTrue("Missing res/drawable directory", drawableDir.isDirectory)
+        val widgetAnimDrawables = listOf(
+            "widget_sparrow_spectrum_anim.xml",
+            "widget_sparrow_spectrum_paused.xml",
+            "widget_horseman_anim.xml",
+            "widget_horseman_paused.xml",
+            "widget_progress_road.xml"
+        ) + (0..9).map { "widget_sparrow_spectrum_frame_$it.xml" } +
+            (0..7).map { "widget_horseman_frame_$it.xml" }
+
+        widgetAnimDrawables.forEach { drawableName ->
+            val drawableFile = java.io.File(drawableDir, drawableName)
+            assertTrue("Missing widget animation drawable $drawableName", drawableFile.exists())
+            val raw = drawableFile.readText()
+            assertFalse("$drawableName must not contain ?attr/", raw.contains("?attr/"))
+            assertFalse("$drawableName must not contain ?android:attr/", raw.contains("?android:attr/"))
+        }
+    }
 }

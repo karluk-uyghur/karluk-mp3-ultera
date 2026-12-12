@@ -350,4 +350,14 @@
     <string name="err_friendly_permission">زۆرۈر بولغان ساقلىغۇچ ياكى ئاۋاز ئىجازىتى بېرىلمىگەن</string>
     <string name="err_friendly_network">ھازىرچە تور ئۇلىنىشى يوق ياكى قانالغا ئۇلانغىلى بولمىدى</string>
     <string name="err_friendly_generic">مەشغۇلاتنى تاماملىغىلى بولمىدى، قايتا سىناپ بېقىڭ</string>
+
+    <!-- سىرتقى ئۇقتۇرۇش ۋە باش ئېكران كىچىك كۆزنىكى -->
+    <string name="notif_favorite_add">ياقتۇرۇش</string>
+    <string name="notif_favorite_remove">ياقتۇرغاندىن چىقىرىش</string>
+    <string name="notif_shuffle">ئارىلاش قويۇش</string>
+    <string name="notif_repeat">تەكرار قويۇش</string>
+    <string name="notif_previous">ئالدىنقى</string>
+    <string name="notif_next">كېيىنكى</string>
+    <string name="widget_karluk_title">قارلۇق نەشىد قويغۇچ</string>
+    <string name="widget_karluk_description">چەۋەنداز ۋە قۇشقاچ بىلەن بېزەلگەن ئەينەك نەشىد قويغۇچ كىچىك كۆزنىكى</string>
 </resources>

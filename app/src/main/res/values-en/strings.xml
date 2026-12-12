@@ -2,4 +2,12 @@
 <resources>
     <string name="app_name">Karluk MP3 Pro</string>
     <string name="app_subtitle">Ultimate Edition</string>
+    <string name="notif_favorite_add">Favorite</string>
+    <string name="notif_favorite_remove">Remove Favorite</string>
+    <string name="notif_shuffle">Shuffle</string>
+    <string name="notif_repeat">Repeat</string>
+    <string name="notif_previous">Previous</string>
+    <string name="notif_next">Next</string>
+    <string name="widget_karluk_title">Karluk Player</string>
+    <string name="widget_karluk_description">Glassmorphic Nasheed player widget featuring the Horseman &amp; Sparrow</string>
 </resources>

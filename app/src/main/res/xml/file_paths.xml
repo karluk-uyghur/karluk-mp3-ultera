@@ -2,5 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="shared_audio" path="shared_audio/" />
     <cache-path name="shared_apk" path="shared_apk/" />
+    <cache-path name="artwork_cache" path="artwork_cache/" />
     <files-path name="app_files" path="." />
 </paths>

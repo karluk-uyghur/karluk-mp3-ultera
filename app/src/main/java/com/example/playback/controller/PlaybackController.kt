@@ -3,10 +3,8 @@ package com.example.playback.controller
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
-import android.os.Bundle
 import android.os.Looper
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -18,7 +16,9 @@ import com.example.domain.model.PlaybackState
 import com.example.domain.model.PlaybackStatus
 import com.example.domain.model.RepeatModeOption
 import com.example.domain.model.Song
+import com.example.playback.external.ExternalMediaMetadataHelper
 import com.example.playback.service.KarlukPlaybackService
+import com.example.widget.KarlukPlayerWidgetProvider
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -30,9 +30,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 
 class PlaybackController(
     private val context: Context,
@@ -47,7 +52,11 @@ class PlaybackController(
 
     private var progressJob: Job? = null
     private var sleepTimerJob: Job? = null
+    private var artworkEnrichmentJob: Job? = null
     private var lastRecordedSongId: Long = -1L
+    @Volatile
+    private var lastEnrichedSignature: String? = null
+    private val restoreQueueMutex = Mutex()
 
     private val _playbackState = MutableStateFlow(
         PlaybackState(
@@ -220,6 +229,7 @@ class PlaybackController(
                 if (isPlaying) startProgressLoop() else stopProgressLoop()
                 syncFromPlayer(player)
                 if (!isPlaying) persistCurrentPosition(player, saveQueue = false)
+                KarlukPlayerWidgetProvider.requestUpdate(context)
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -230,6 +240,8 @@ class PlaybackController(
                     cancelSleepTimer()
                 }
                 syncFromPlayer(player)
+                scheduleCurrentArtworkEnrichment(force = false)
+                KarlukPlayerWidgetProvider.requestUpdate(context)
                 persistCurrentPosition(player, saveQueue = true)
                 val songId = mediaItem?.mediaId?.toLongOrNull() ?: return
                 if (songId != lastRecordedSongId) {
@@ -308,6 +320,9 @@ class PlaybackController(
                     errorMessage = if (status != PlaybackStatus.ERROR) null else it.errorMessage
                 )
             }
+            if (currentSong != null) {
+                scheduleCurrentArtworkEnrichment(force = false)
+            }
         }
     }
 
@@ -367,6 +382,7 @@ class PlaybackController(
 
     private fun clearSavedPlayback() {
         lastRecordedSongId = -1L
+        lastEnrichedSignature = null
         preferencesRepository.saveLastPlaybackSync(-1L, 0L, emptyList())
         scope.launch(Dispatchers.IO) {
             runCatching { preferencesRepository.saveLastPlayback(-1L, 0L, emptyList()) }
@@ -395,10 +411,12 @@ class PlaybackController(
                 errorMessage = null
             )
         }
+        lastEnrichedSignature = null
         preferencesRepository.saveLastPlaybackSync(selected.id, clampedStart, queueIds)
         scope.launch(Dispatchers.IO) {
             runCatching { preferencesRepository.saveLastPlayback(selected.id, clampedStart, queueIds) }
         }
+        KarlukPlayerWidgetProvider.requestUpdate(context)
 
         val mediaItems = songs.mapNotNull { it.toMediaItemOrNull() }
         if (mediaItems.isEmpty()) return
@@ -409,6 +427,8 @@ class PlaybackController(
             player.playWhenReady = autoPlay
             _playbackState.update { it.copy(errorMessage = null) }
             syncFromPlayer(player)
+            scheduleCurrentArtworkEnrichment(force = true)
+            KarlukPlayerWidgetProvider.requestUpdate(context)
             if (autoPlay) {
                 lastRecordedSongId = selected.id
                 scope.launch(Dispatchers.IO) {
@@ -418,25 +438,185 @@ class PlaybackController(
         }
     }
 
-    fun updateSongsMetadata(songs: List<Song>) {
-        songs.forEach { songMap[it.id] = it }
-        val controller = mediaController
-        if (controller != null && controller.isConnected && controller.mediaItemCount > 0) {
-            val curState = _playbackState.value
-            if (curState.currentSong == null || curState.queue.size != controller.mediaItemCount) {
-                syncFromPlayer(controller)
-                if (controller.isPlaying) startProgressLoop()
-                return
+    fun updateSongsMetadata(songs: List<Song>, forcePushToSession: Boolean = false) {
+        if (songs.isEmpty()) return
+        val changedById = LinkedHashMap<Long, Song>(songs.size)
+        songs.forEach { updated ->
+            val prev = songMap[updated.id]
+            songMap[updated.id] = updated
+            if (forcePushToSession || prev == null || prev != updated) {
+                changedById[updated.id] = updated
             }
         }
+        val controller = mediaController
         val cur = _playbackState.value
-        val updatedCurrent = cur.currentSong?.let { songMap[it.id] ?: it }
+        val prevCurrent = cur.currentSong
+        val updatedCurrent = prevCurrent?.let { songMap[it.id] ?: it }
         val updatedQueue = cur.queue.map { songMap[it.id] ?: it }
-        if (updatedCurrent == cur.currentSong && updatedQueue == cur.queue) {
-            return
+
+        val currentSongChanged = updatedCurrent != prevCurrent
+        if (currentSongChanged || updatedQueue != cur.queue) {
+            _playbackState.update { state ->
+                state.copy(currentSong = updatedCurrent, queue = updatedQueue)
+            }
         }
-        _playbackState.update { state ->
-            state.copy(currentSong = updatedCurrent, queue = updatedQueue)
+
+        if (controller != null && controller.isConnected && controller.mediaItemCount > 0) {
+            if (cur.currentSong == null || cur.queue.size != controller.mediaItemCount) {
+                syncFromPlayer(controller)
+                if (controller.isPlaying) startProgressLoop()
+            } else if (changedById.isNotEmpty()) {
+                val activeIdx = controller.currentMediaItemIndex
+                val lang = preferencesRepository.getSavedLanguageSync()
+                for (idx in 0 until controller.mediaItemCount) {
+                    if (idx == activeIdx) continue
+                    val item = controller.getMediaItemAt(idx)
+                    val songId = item.mediaId.toLongOrNull() ?: continue
+                    val updated = changedById[songId] ?: continue
+                    val replacement = ExternalMediaMetadataHelper.buildMediaItem(
+                        context = context,
+                        song = updated,
+                        language = lang,
+                        artworkBytes = null
+                    ) ?: continue
+                    if (item.localConfiguration == replacement.localConfiguration &&
+                        item.mediaMetadata != replacement.mediaMetadata
+                    ) {
+                        runCatching { controller.replaceMediaItem(idx, replacement) }
+                    }
+                }
+            }
+        }
+
+        val activeId = updatedCurrent?.id
+        if (forcePushToSession || (activeId != null && (currentSongChanged || activeId in changedById))) {
+            scheduleCurrentArtworkEnrichment(force = true)
+            KarlukPlayerWidgetProvider.requestUpdate(context)
+        }
+    }
+
+    fun refreshExternalMetadata(invalidateArtworkForSongId: Long? = null) {
+        if (invalidateArtworkForSongId != null) {
+            ExternalMediaMetadataHelper.invalidateSongArtwork(invalidateArtworkForSongId)
+        }
+        KarlukPlayerWidgetProvider.invalidateArtworkCaches()
+        lastEnrichedSignature = null
+        val curQueue = _playbackState.value.queue
+        if (curQueue.isNotEmpty()) {
+            updateSongsMetadata(curQueue, forcePushToSession = true)
+        } else {
+            scheduleCurrentArtworkEnrichment(force = true)
+            KarlukPlayerWidgetProvider.requestUpdate(context, forceFull = true)
+        }
+    }
+
+    suspend fun refreshSongFromRepository(songId: Long) {
+        val updated = withContext(Dispatchers.IO) {
+            runCatching { musicRepository.getSongById(songId) }.getOrNull()
+        } ?: return
+        withContext(Dispatchers.Main.immediate) {
+            updateSongsMetadata(listOf(updated), forcePushToSession = true)
+        }
+    }
+
+    suspend fun restoreSavedQueueIfEmpty(): Boolean {
+        if (hasActiveQueueInService() || _playbackState.value.queue.isNotEmpty()) return true
+        return restoreQueueMutex.withLock {
+            if (hasActiveQueueInService() || _playbackState.value.queue.isNotEmpty()) return@withLock true
+            val targetSongId = preferencesRepository.getLastSongIdSync().takeIf { it > 0L } ?: return@withLock false
+            val targetPos = preferencesRepository.getLastPositionMsSync()
+            val savedQueueIds = preferencesRepository.getLastQueueIdsSync()
+
+            val librarySongs = withContext(Dispatchers.IO) {
+                runCatching {
+                    musicRepository.allSongsFlow.first().filter(::isReachableAudioSong)
+                }.getOrDefault(emptyList())
+            }
+            val libraryMap = librarySongs.associateBy { it.id }
+            val savedQueue = savedQueueIds.mapNotNull { libraryMap[it] }
+
+            val targetQueue: List<Song>
+            val targetIdx: Int
+            when {
+                savedQueue.any { it.id == targetSongId } -> {
+                    targetQueue = savedQueue
+                    targetIdx = savedQueue.indexOfFirst { it.id == targetSongId }
+                }
+                librarySongs.any { it.id == targetSongId } -> {
+                    targetQueue = librarySongs
+                    targetIdx = librarySongs.indexOfFirst { it.id == targetSongId }
+                }
+                else -> {
+                    val singleSong = withContext(Dispatchers.IO) {
+                        runCatching { musicRepository.getSongById(targetSongId)?.takeIf(::isReachableAudioSong) }.getOrNull()
+                    }
+                    if (singleSong != null) {
+                        targetQueue = listOf(singleSong)
+                        targetIdx = 0
+                    } else {
+                        return@withLock false
+                    }
+                }
+            }
+
+            if (targetIdx >= 0) {
+                withContext(Dispatchers.Main.immediate) {
+                    playSongs(
+                        songs = targetQueue,
+                        startIndex = targetIdx,
+                        autoPlay = false,
+                        startPositionMs = if (targetQueue[targetIdx].id == targetSongId) targetPos else 0L
+                    )
+                }
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun isReachableAudioSong(song: Song): Boolean {
+        if (!song.uri.startsWith("file://")) return true
+        val path = runCatching { Uri.parse(song.uri).path }.getOrNull() ?: return false
+        return runCatching {
+            val f = File(path)
+            f.exists() && f.length() > 0L
+        }.getOrDefault(false)
+    }
+
+    private fun scheduleCurrentArtworkEnrichment(force: Boolean) {
+        val currentSong = _playbackState.value.currentSong ?: return
+        val settings = preferencesRepository.getInitialSettingsSync()
+        val sig = ExternalMediaMetadataHelper.buildMetadataSignature(currentSong, settings.language) +
+            "|${settings.themeAtmosphere.id}|${settings.accentOption.id}"
+        if (!force && sig == lastEnrichedSignature) return
+
+        artworkEnrichmentJob?.cancel()
+        artworkEnrichmentJob = scope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                ExternalMediaMetadataHelper.loadNotificationArtworkBytes(context, currentSong, settings)
+            }
+            val player = mediaController ?: return@launch
+            if (!player.isConnected) return@launch
+            val activeIdx = player.currentMediaItemIndex
+            val activeItem = player.currentMediaItem ?: return@launch
+            if (activeItem.mediaId != currentSong.id.toString()) return@launch
+
+            val enrichedItem = ExternalMediaMetadataHelper.buildMediaItem(
+                context = context,
+                song = currentSong,
+                language = settings.language,
+                artworkBytes = bytes
+            ) ?: return@launch
+
+            if (activeIdx in 0 until player.mediaItemCount &&
+                activeItem.localConfiguration == enrichedItem.localConfiguration
+            ) {
+                runCatching {
+                    player.replaceMediaItem(activeIdx, enrichedItem)
+                    lastEnrichedSignature = sig
+                }
+            }
         }
     }
 
@@ -473,6 +653,7 @@ class PlaybackController(
                     preferencesRepository.saveLastPlayback(songId, clamped)
                 }
             }
+            KarlukPlayerWidgetProvider.requestUpdate(context)
         }
     }
 
@@ -522,6 +703,7 @@ class PlaybackController(
         withController { player ->
             player.shuffleModeEnabled = next
         }
+        KarlukPlayerWidgetProvider.requestUpdate(context)
     }
 
     fun cycleRepeatMode() {
@@ -537,6 +719,7 @@ class PlaybackController(
         withController { player ->
             player.repeatMode = nextOption.toPlayerRepeatMode()
         }
+        KarlukPlayerWidgetProvider.requestUpdate(context)
     }
 
     private fun RepeatModeOption.toPlayerRepeatMode(): Int = when (this) {
@@ -666,6 +849,7 @@ class PlaybackController(
             player.stop()
             clearSavedPlayback()
             syncFromPlayer(player)
+            KarlukPlayerWidgetProvider.requestUpdate(context)
         }
     }
 
@@ -717,12 +901,43 @@ class PlaybackController(
         }
     }
 
+    fun syncPositionFromService(
+        songId: Long?,
+        positionMs: Long,
+        durationMs: Long,
+        isPlaying: Boolean? = null
+    ) {
+        val currentId = _playbackState.value.currentSong?.id
+        if (songId != null && currentId != null && songId != currentId) return
+        val safePos = positionMs.coerceAtLeast(0L)
+        val safeDur = durationMs.takeIf { it > 0L }
+            ?: _playbackPositionFlow.value.second.takeIf { it > 0L }
+            ?: _playbackState.value.durationMs
+        val prev = _playbackPositionFlow.value
+        if (safePos != prev.first || safeDur != prev.second) {
+            _playbackPositionFlow.value = safePos to safeDur
+        }
+        if (isPlaying != null && _playbackState.value.isPlaying != isPlaying) {
+            _playbackState.update { state ->
+                state.copy(
+                    isPlaying = isPlaying,
+                    status = when {
+                        isPlaying -> PlaybackStatus.PLAYING
+                        state.currentSong != null -> PlaybackStatus.PAUSED
+                        else -> PlaybackStatus.IDLE
+                    }
+                )
+            }
+        }
+    }
+
     fun onUiDetached() {
         stopProgressLoop()
     }
 
     fun release() {
         stopProgressLoop()
+        artworkEnrichmentJob?.cancel()
         sleepTimerJob?.cancel()
         pendingActions.clear()
         controllerFuture?.let { runCatching { MediaController.releaseFuture(it) } }
@@ -730,23 +945,13 @@ class PlaybackController(
         mediaController = null
     }
 
-    private fun Song.toMediaItemOrNull(): MediaItem? = runCatching {
-        val extras = Bundle().apply {
-            putString("format", formatLabel)
-        }
-        val parsedArt = artworkUri?.let { raw -> runCatching { Uri.parse(raw) }.getOrNull() }
-        val metadata = MediaMetadata.Builder()
-            .setTitle(title)
-            .setArtist(artist)
-            .setAlbumTitle(album)
-            .setArtworkUri(parsedArt)
-            .setExtras(extras)
-            .build()
-
-        MediaItem.Builder()
-            .setMediaId(id.toString())
-            .setUri(Uri.parse(uri))
-            .setMediaMetadata(metadata)
-            .build()
-    }.getOrNull()
+    private fun Song.toMediaItemOrNull(): MediaItem? {
+        val lang = preferencesRepository.getSavedLanguageSync()
+        return ExternalMediaMetadataHelper.buildMediaItem(
+            context = context,
+            song = this,
+            language = lang,
+            artworkBytes = null
+        )
+    }
 }

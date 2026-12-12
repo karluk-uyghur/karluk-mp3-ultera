@@ -349,4 +349,14 @@
     <string name="err_friendly_permission">إذن الوصول إلى الصوتيات أو التخزين مفقود</string>
     <string name="err_friendly_network">لا يتوفر اتصال بالشبكة حالياً</string>
     <string name="err_friendly_generic">تعذر إكمال العملية، يرجى المحاولة مرة أخرى</string>
+
+    <!-- الإشعارات وأداة الشاشة الرئيسية -->
+    <string name="notif_favorite_add">إضافة للمفضلة</string>
+    <string name="notif_favorite_remove">إزالة من المفضلة</string>
+    <string name="notif_shuffle">تشغيل عشوائي</string>
+    <string name="notif_repeat">تكرار</string>
+    <string name="notif_previous">السابق</string>
+    <string name="notif_next">التالي</string>
+    <string name="widget_karluk_title">مشغل Karluk</string>
+    <string name="widget_karluk_description">أداة مشغل الأناشيد الزجاجية مع الفارس والعصفور</string>
 </resources>
