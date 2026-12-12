@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Karluk MP3 Pro</string>
+    <string name="app_subtitle">ئەڭ يۇقىرى نەشرى</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">باش بەت</string>
+    <string name="nav_library">نەشىدلەر</string>
+    <string name="nav_favorites">ياقتۇرغان</string>
+    <string name="nav_add_files">قوشۇش</string>
+    <string name="nav_settings">تەڭشەكلەر</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">قارلۇققا خۇش كەپسىز</string>
+    <string name="onboarding_perm_title">نەشىد ھۆججەتلىرىگە رۇخسەت</string>
+    <string name="onboarding_perm_desc">ئۈسكۈنىڭىزدىكى بارلىق نەشىدلەرنى ئاپتوماتىك تېپىش ئۈچۈن رۇخسەت بېرىڭ ياكى مۇندەرىجىنى بىۋاسىتە تاللاڭ.</string>
+    <string name="onboarding_grant_button">نەشىد رۇخسىتى بېرىش</string>
+    <string name="onboarding_pick_folder">ھۆججەت مۇندەرىجىسى تاللاش</string>
+    <string name="onboarding_open_settings">تەڭشەكتىن رۇخسەت ئېچىش</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_now_playing">ھازىر قويۇلۇۋاتقان</string>
+    <string name="home_no_track">نەشىد تاللانمىدى</string>
+    <string name="home_tap_to_scan">نەشىد قوشۇش ئۈچۈن نەشىدلەر ياكى قوشۇشنى بېسىڭ</string>
+    <string name="home_quick_library">نەشىد تىزىملىكى</string>
+    <string name="home_quick_favorites">ياقتۇرغانلار</string>
+    <string name="home_quick_equalizer">ئاۋاز تەڭشىگۈچ</string>
+    <string name="home_quick_files">ھۆججەت قوشۇش</string>
+    <string name="home_quick_history">قويۇش تارىخى</string>
+    <string name="home_quick_sleep">تاقاش ۋاقتى</string>
+    <string name="home_recent_tracks">يېقىندا قويۇلغانلار</string>
+    <string name="home_tracks_count">%1$d نەشىد</string>
+
+    <!-- Library Tabs & Actions -->
+    <string name="library_title">نەشىدلەر</string>
+    <string name="tab_all_songs">بارلىق نەشىدلەر</string>
+    <string name="tab_albums">تۈركۈملەر</string>
+    <string name="tab_artists">نەشىد ئىگىلىرى</string>
+    <string name="tab_folders">ھۆججەتلەر</string>
+    <string name="tab_playlists">تىزىملىكلەر</string>
+    <string name="tab_recent">يېقىنقى</string>
+    <string name="action_play_all">ھەممىنى قويۇش</string>
+    <string name="action_shuffle_all">ئارىلاش قويۇش</string>
+    <string name="action_rescan">قايتا تەكشۈرۈش</string>
+    <string name="action_sort">تەرتىپلەش</string>
+    <string name="action_filter_format">فورمات</string>
+    <string name="action_select">تاللاش</string>
+    <string name="action_cancel">بىكار قىلىش</string>
+    <string name="action_done">تامام</string>
+    <string name="action_delete">ئۆچۈرۈش</string>
+    <string name="action_delete_confirm_title">نەشىدنى ئۆچۈرەمسىز؟</string>
+    <string name="action_delete_confirm_msg">«%1$s» نى نەشىد تىزىملىكىدىن ئۆچۈرەمسىز؟</string>
+    <string name="action_rename">نام ئۆزگەرتىش</string>
+    <string name="action_create">قۇرۇش</string>
+    <string name="action_add_to_playlist">تىزىملىككە قوشۇش</string>
+    <string name="action_add_to_queue">نۆۋەتكە قوشۇش</string>
+    <string name="action_play_next">كېيىنكىسىدە قويۇش</string>
+    <string name="action_remove">چىقىرىۋېتىش</string>
+    <string name="action_retry">قايتا سىناش</string>
+    <string name="action_save">ساقلاش</string>
+    <string name="action_clear">تازىلاش</string>
+    <string name="action_play">قويۇش</string>
+    <string name="action_share">ھەمبەھىرلەش</string>
+    <string name="rename_nasheed_title">نەشىد نامىنى ئۆزگەرتىش</string>
+    <string name="rename_nasheed_hint">يېڭى نەشىد نامى</string>
+    <string name="library_menu_title">كۆرسىتىش ۋە سۈزۈش</string>
+    <string name="library_category">بۆلۈم</string>
+    <string name="share_failed">ھەمبەھىرلەشكە بولمىدى</string>
+    <string name="selected_count">%1$d تاللاندى</string>
+
+    <!-- Sort & Filter -->
+    <string name="sort_title">نامى بويىچە</string>
+    <string name="sort_artist">نەشىد ئىگىسى بويىچە</string>
+    <string name="sort_date_added">قوشۇلغان ۋاقتى</string>
+    <string name="sort_duration">ئۇزۇنلۇقى</string>
+    <string name="filter_all_formats">بارلىق فورماتلار</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_library_title">نەشىد تېپىلمىدى</string>
+    <string name="empty_library_desc">ئۈسكۈنىنى تەكشۈرۈڭ ياكى خالىغان جايدىن MP3، Opus، AAC، M4A، FLAC، WAV، OGG نەشىدلىرىنى قوشۇڭ.</string>
+    <string name="empty_favorites_title">ياقتۇرغان نەشىد يوق</string>
+    <string name="empty_favorites_desc">خالىغان نەشىدنى ساقلاش ئۈچۈن يۈرەك سىنبەلگىسىنى بېسىڭ.</string>
+    <string name="empty_playlists_title">تىزىملىك قۇرۇق</string>
+    <string name="empty_playlists_desc">نەشىدلىرىڭىزنى رەتلەش ئۈچۈن يېڭى تىزىملىك قۇرۇڭ.</string>
+    <string name="empty_history_title">قويۇش تارىخى يوق</string>
+    <string name="empty_history_desc">ئاڭلىغان نەشىدلىرىڭىز بۇ يەردە كۆرۈنىدۇ.</string>
+    <string name="empty_queue_title">نۆۋەت قۇرۇق</string>
+    <string name="empty_queue_desc">قويۇش نۆۋىتىنى تۈزۈش ئۈچۈن بىر نەشىد قويۇڭ.</string>
+    <string name="permission_denied_title">نەشىد رۇخسىتى كېرەك</string>
+    <string name="permission_denied_desc">ئۈسكۈنىنى تەكشۈرۈش ئۈچۈن رۇخسەت بېرىڭ ياكى رۇخسەتسىزلا ھۆججەت تاللاڭ.</string>
+    <string name="playback_error_title">قويۇش خاتالىقى</string>
+    <string name="unknown_artist">ئىگىسى نامەلۇم نەشىد</string>
+    <string name="unknown_album">تۈركۈمى نامەلۇم</string>
+
+    <!-- Now Playing & Lyrics -->
+    <string name="now_playing_title">قويۇلۇۋاتقان نەشىد</string>
+    <string name="now_playing_custom_bg">نەشىد تەگلىكى</string>
+    <string name="now_playing_custom_bg_change">باشقا تەگلىك تاللاش</string>
+    <string name="now_playing_custom_bg_reset">نەشىد تەگلىكىنى ئېلىۋېتىش</string>
+    <string name="playback_speed">سۈرئەت</string>
+    <string name="lyrics_title">تېكىست</string>
+    <string name="lyrics_import_lrc">.LRC كىرگۈزۈش</string>
+    <string name="lyrics_edit">تېكىست تەھرىرلەش</string>
+    <string name="lyrics_empty_title">تېكىست تېپىلمىدى</string>
+    <string name="lyrics_empty_desc">ماس قەدەملىك .lrc ھۆججىتىنى كىرگۈزۈڭ ياكى تېكىستنى قولدا يېزىڭ.</string>
+    <string name="lyrics_hint">[mm:ss.xx] LRC ياكى ئادەتتىكى تېكىستنى چاپلاڭ…</string>
+
+    <!-- Playlists & Queue -->
+    <string name="playlists_new">يېڭى تىزىملىك</string>
+    <string name="playlists_name_hint">تىزىملىك نامى</string>
+    <string name="playlists_songs_count">%1$d نەشىد</string>
+    <string name="queue_title">قويۇش نۆۋىتى</string>
+    <string name="queue_save_as_playlist">تىزىملىك قىلىپ ساقلاش</string>
+    <string name="queue_clear">نۆۋەتنى تازىلاش</string>
+
+    <!-- Equalizer & Audio Effects -->
+    <string name="equalizer_title">ئاۋاز تەڭشىگۈچ</string>
+    <string name="equalizer_enable">تەڭشىگۈچنى ئېچىش</string>
+    <string name="equalizer_unsupported">يۇمشاق دېتال DSP تەڭشىگۈچى ئاكتىپ.</string>
+    <string name="equalizer_summary">5 بەلباغلىق تەڭشىگۈچ • باس • 3D • تەڭپۇڭلۇق</string>
+    <string name="equalizer_presets_title">تەڭشىگۈچ ئەندىزىلىرى</string>
+    <string name="preset_flat">تۈز</string>
+    <string name="preset_bass_boost">باس كۈچەيتىش</string>
+    <string name="preset_classical">كلاسسىك</string>
+    <string name="preset_pop">پوپ</string>
+    <string name="preset_rock">روك</string>
+    <string name="preset_jazz">جاز</string>
+    <string name="preset_hiphop">چوڭقۇر باس</string>
+    <string name="preset_vocal">سۆز ئاۋازى</string>
+    <string name="preset_acoustic">تەبىئىي ئاۋاز</string>
+    <string name="preset_treble_boost">يۇقىرى ئاۋاز كۈچەيتىش</string>
+    <string name="preset_custom">خاس</string>
+    <string name="effect_bass_boost">باس كۈچەيتىش</string>
+    <string name="effect_virtualizer">3D ئاۋاز</string>
+    <string name="effect_loudness">ئاۋاز يۇقىرىلىتىش</string>
+    <string name="effect_balance">سول / ئوڭ تەڭپۇڭلۇق</string>
+    <string name="effect_not_supported">ئۈسكۈنە قوللىمايدۇ</string>
+
+    <!-- Search -->
+    <string name="search_title">نەشىد ئىزدەش</string>
+    <string name="search_hint">نەشىد نامى، ئىگىسى ياكى فورمات ئىزدەڭ…</string>
+    <string name="search_recent">يېقىنقى ئىزدەشلەر</string>
+    <string name="search_no_results">ماس نەشىد تېپىلمىدى</string>
+
+    <!-- Add Files & File Manager -->
+    <string name="files_title">ھۆججەت قوشۇش</string>
+    <string name="files_pick_audio">نەشىد ھۆججىتى تاللاش</string>
+    <string name="files_pick_audio_desc">MP3، Opus، AAC، M4A، FLAC، WAV، OGG ھۆججەتلىرىنى قوشۇش</string>
+    <string name="files_pick_folder">ھۆججەت مۇندەرىجىسى قوشۇش</string>
+    <string name="files_pick_folder_desc">SAF ئارقىلىق مۇندەرىجىگە مەڭگۈلۈك كىرىش رۇخسىتى بېرىش</string>
+    <string name="files_scan_device">ئۈسكۈنىنى تەكشۈرۈش</string>
+    <string name="files_scan_device_desc">MediaStore ئارقىلىق نەشىدلەرنى يېڭىلاش</string>
+    <string name="files_added_folders">قوشۇلغان مۇندەرىجىلەر</string>
+    <string name="files_excluded_folders">يوشۇرۇلغان مۇندەرىجىلەر</string>
+    <string name="files_supported_formats">قوللايدىغانلىرى: MP3, OPUS, AAC, M4A, FLAC, WAV, OGG</string>
+    <string name="files_details">نەشىد تەپسىلاتى</string>
+    <string name="files_exclude_folder">مۇندەرىجىنى يوشۇرۇش</string>
+    <string name="files_restore_folder">ئەسلىگە كەلتۈرۈش</string>
+
+    <!-- Auto-Stop Timer & History -->
+    <string name="sleep_timer_title">تاقاش ۋاقتى</string>
+    <string name="sleep_timer_off">ۋاقىت تاقالغان</string>
+    <string name="sleep_timer_end_track">مۇشۇ نەشىد تۈگىگەندە</string>
+    <string name="sleep_timer_minutes">%1$d مىنۇت</string>
+    <string name="sleep_timer_remaining">قالغان ۋاقىت: %1$s</string>
+    <string name="history_title">قويۇش تارىخى</string>
+    <string name="history_clear">تارىخنى تازىلاش</string>
+    <string name="history_plays">%1$d قېتىم</string>
+
+    <!-- Settings, Theme Studio, Storage, About -->
+    <string name="settings_title">تەڭشەكلەر</string>
+    <string name="settings_language">تىل تاللاش</string>
+    <string name="settings_theme_studio">كۆرۈنۈش ستۇدىيەسى</string>
+    <string name="settings_equalizer">ئاۋاز تەڭشىگۈچ</string>
+    <string name="settings_playback">قويۇش تەڭشىكى</string>
+    <string name="settings_resume_playback">ئېچىلغاندا ئاخىرقى نەشىدنى ئەسلىگە كەلتۈرۈش</string>
+    <string name="settings_gapless">ئۈزۈلمەس قويۇش</string>
+    <string name="settings_library">نەشىدلەرنى تەكشۈرۈش</string>
+    <string name="settings_auto_scan">ئېچىلغاندا ئاپتوماتىك تەكشۈرۈش</string>
+    <string name="settings_storage">ساقلاش ئۇچۇرى</string>
+    <string name="settings_privacy">مەخپىيەتلىك ۋە سانلىق مەلۇمات</string>
+    <string name="settings_privacy_note">100%% تورسىز ئىشلەيدۇ. نەشىدلىرىڭىز ۋە تارىخىڭىز ئۈسكۈنىدىن چىقمايدۇ.</string>
+    <string name="settings_about">Karluk MP3 Pro ھەققىدە</string>
+
+    <!-- Theme Studio & Day/Night Mode -->
+    <string name="theme_night_mode">كېچىلىك ھالەت</string>
+    <string name="theme_day_mode">كۈندۈزلۈك ھالەت</string>
+    <string name="settings_day_night_mode">كېچىلىك / كۈندۈزلۈك ھالەت</string>
+    <string name="theme_mode">كۆرۈنۈش كەيپىياتى</string>
+    <string name="theme_dark_navy">كېچىلىك ھالەت (چوڭقۇر كۆك)</string>
+    <string name="theme_midnight_violet">كېچىلىك بىنەپشە</string>
+    <string name="theme_ocean_blue">شاھانە كۆك</string>
+    <string name="theme_light_frost">كۈندۈزلۈك ھالەت (كۈمۈش رەڭ)</string>
+    <string name="theme_accent">يورۇقلۇق رەڭگى</string>
+    <string name="theme_glass_opacity">ئەينەك سۈزۈكلۈكى</string>
+    <string name="theme_reduced_motion">ھەرىكەتنى ئازايتىش</string>
+    <string name="theme_low_power">تۆۋەن سەرپىيات ھالىتى</string>
+    <string name="theme_custom_bg_title">تەگلىك رەسىمى</string>
+    <string name="theme_custom_bg_pick">رەسىم ئامبىرىدىن تاللاش</string>
+    <string name="theme_custom_bg_active">رەسىم ئامبىرىدىن خاس تەگلىك ئىشلىتىلىۋاتىدۇ</string>
+    <string name="theme_custom_bg_default">سۈكۈتتىكى كۆرۈنۈش تەگلىكى</string>
+    <string name="theme_custom_bg_reset">تەگلىكنى ئەسلىگە قايتۇرۇش</string>
+
+    <!-- Storage & About -->
+    <string name="storage_title">ساقلاش ئۇچۇرى</string>
+    <string name="storage_total_tracks">ئومۇمىي نەشىد</string>
+    <string name="storage_total_size">ئومۇمىي سىغىمى</string>
+    <string name="storage_cache_size">رەسىم كەش سىغىمى</string>
+    <string name="storage_clear_cache">كەشنى تازىلاش</string>
+    <string name="storage_by_format">فورمات بويىچە نەشىدلەر</string>
+    <string name="about_version_format">نەشرى %1$s (%2$d)</string>
+    <string name="about_desc">Kotlin، Jetpack Compose ۋە AndroidX Media3 ExoPlayer ئاساسىدا ياسالغان كۆپ تىللىق كەسپىي تورسىز نەشىد قويغۇچ.</string>
+    <string name="about_copyright_title">نەشىر ھوقۇقى ۋە ئىشلىتىش ئەسكەرتىشى</string>
+    <string name="about_copyright_notice">بۇ ئەپنىڭ بارلىق نەشىر ھوقۇقى ئەپنىڭ ياسىغۇچىسىغا تەۋە. ئەپنى خالىغانچە بۇزۇشقا، ئۆزگەرتىشكە بولمايدۇ. بۇ ئەپ شەخسىي قىزىقىش ئاساسىدا ياسالغان بولۇپ، باشقا يامان مەقسەتتە ئىشلىتىشكە قەتئىي بولمايدۇ.</string>
+
+    <!-- Text Color & File Menu Enhancements -->
+    <string name="settings_text_color">خەت رەڭگى</string>
+    <string name="text_color_auto">ئاپتوماتىك</string>
+    <string name="text_color_white">ساپ ئاق</string>
+    <string name="text_color_cyan">ئاسمان كۆك</string>
+    <string name="text_color_gold">ئالتۇن سېرىق</string>
+    <string name="text_color_emerald">زۇمرەت يېشىل</string>
+    <string name="text_color_rose">قىزغۇچ گۈل</string>
+    <string name="text_color_obsidian">قارا سىياھ</string>
+    <string name="files_imported_files">قوشۇلغان نەشىد ھۆججەتلىرى</string>
+    <string name="files_clear_added_folders">قوشۇلغان مۇندەرىجىلەرنى تازىلاش</string>
+    <string name="files_more_options">تېخىمۇ كۆپ تاللاش</string>
+    <string name="playback_speed_label">قويۇش سۈرئىتى</string>
+
+    <!-- ئەخلەت چېلىكى، قولدا رەڭ تەڭشەش، يېڭىلاش ۋە باشقا تەڭشەكلەر -->
+    <string name="trash_title">ئەخلەت چېلىكى</string>
+    <string name="trash_subtitle_count">%d دانە تۈر</string>
+    <string name="trash_empty_action">چېلەكنى تازىلاش</string>
+    <string name="trash_restore">ئەسلىگە كەلتۈرۈش</string>
+    <string name="trash_delete_forever">مەڭگۈلۈك ئۆچۈرۈش</string>
+    <string name="trash_empty_title">ئەخلەت چېلىكى بوش</string>
+    <string name="trash_empty_desc">ئۆچۈرۈلگەن نەشىدلەر ۋە مۇندەرىجىلەر بۇ يەردە ساقلىنىدۇ؛ تازىلىغاندىن كېيىن تېلېفون ۋە ئەپتىن مەڭگۈلۈك ئۆچۈرۈلىدۇ.</string>
+    <string name="trash_moved_notice">ئەخلەت چېلىكىگە يۆتكەلدى</string>
+    <string name="trash_restored_notice">ئەسلىگە كەلتۈرۈلدى</string>
+    <string name="trash_emptied_notice">ئەپتىن ۋە تېلېفوندىن مەڭگۈلۈك ئۆچۈرۈلدى</string>
+    <string name="trash_confirm_permanent">مەڭگۈلۈك ئۆچۈرەمسىز؟</string>
+    <string name="trash_confirm_permanent_desc">بۇ مەشغۇلات تاللانغان نەشىد ياكى ھۆججەتلەرنى ئەپتىن ھەم تېلېفون ساقلىغۇچىدىن مەڭگۈلۈك ئۆچۈرىدۇ.</string>
+
+    <string name="text_color_manual">رەڭنى قولدا تەڭشەش</string>
+    <string name="text_color_hue">رەڭ تۈرى</string>
+    <string name="text_color_saturation">تويۇنۇش</string>
+    <string name="text_color_brightness">يورۇقلۇق</string>
+    <string name="text_color_preview">ئۈلگە خەت: قارلۇق نەشىد قويغۇچ • Karluk</string>
+    <string name="text_color_apply">رەڭنى قوللىنىش</string>
+    <string name="text_color_reset">ئەسلىگە قايتۇرۇش</string>
+    <string name="text_color_custom_badge">خاس رەڭ</string>
+
+    <string name="storage_cache_cleared">رەسىم كەش تازىلاندى</string>
+    <string name="storage_largest_tracks">سىغىمى ئەڭ چوڭ نەشىدلەر</string>
+
+    <string name="settings_updates">ئەپ يېڭىلاش</string>
+    <string name="update_channel_subtitle">تېلېگرامما قانىلى: https://t.me/aplirim2026</string>
+    <string name="update_check_now">يېڭىلانما تەكشۈرۈش</string>
+    <string name="update_available_title">يېڭى نەشرى v%s بار</string>
+    <string name="update_available_desc">تېلېگرامما قانىلىمىزغا يېڭى نەشرى يوللاندى. قانالنى ئېچىپ چۈشۈرۈپ يېڭىلىۋېلىڭ.</string>
+    <string name="update_download_telegram">تېلېگرامما قانىلىدىن چۈشۈرۈش</string>
+    <string name="update_open_channel">يېڭىلانما قانىلىنى ئېچىش</string>
+    <string name="update_up_to_date">ھازىر ئەڭ يېڭى نەشرىنى (v%s) ئىشلىتىۋاتىسىز</string>
+    <string name="update_check_failed">يېڭىلانما تەكشۈرۈش مەغلۇپ بولدى</string>
+    <string name="recent_edit_hint">ئۆچۈرۈش ياكى يۆتكەش ئۈچۈن بېسىپ تۇرۇڭ</string>
+
+    <string name="update_dialog_title">ئەپ يېڭىلاش</string>
+    <string name="update_checking_msg">تورغا ئۇلىنىپ تېلېگرام قانىلىدىن ئەپنىڭ نەشرىنى تەكشۈرۈۋاتىدۇ...</string>
+    <string name="update_check_version">ئەپنىڭ نەشرىنى تەكشۈرۈش</string>
+    <string name="update_download_latest">ئەپنىڭ ئەڭ يېڭى نەشرىنى چۈشۈرۈش</string>
+    <string name="update_current_version_label">ھازىرقى نەشرى: v%s</string>
+    <string name="update_latest_version_label">قانالدىكى ئەڭ يېڭى نەشرى: v%s</string>
+
+    <string name="history_select_to_delete">تاللاش</string>
+    <string name="history_delete_selected">تاللانغاننى ئۆچۈرۈش (%d)</string>
+    <string name="history_clear_all">ھەممىنى تازىلاش</string>
+    <string name="history_select_all">ھەممىنى تاللاش</string>
+    <string name="history_remove_only_desc">«%s» نى يېقىندا ئاڭلىغانلاردىن چىقىرىۋېتەمسىز؟ بۇ نەشىد ئەپتىن ۋە تېلېفوندىن ئۆچۈرۈلمەيدۇ.</string>
+    <string name="history_clear_confirm_desc">يېقىندا قويۇلغانلار تىزىملىكىنى تازىلامسىز؟ نەشىدلىرىڭىز ئەپتىن ۋە تېلېفوندىن ئۆچۈرۈلمەيدۇ.</string>
+    <string name="history_removed_notice">قويۇش تارىخىدىن ئۆچۈرۈلدى</string>
+    <string name="music_filter_skipped_notice">%d دانە ھۆججەت «مۇزىكىلار» مۇندەرىجىسىگە ئايرىلدى</string>
+
+    <string name="settings_share_app">مەزكۇر ئەپنى ھەمبەھىرلەش</string>
+    <string name="settings_share_app_desc">پىلۇس مېسسېنجېر، تېلېگرامما، كۆك چىش ۋە باشقا ئەپلەر ئارقىلىق ئەۋەتىش</string>
+    <string name="share_app_chooser_title">ئەپنى ھەمبەھىرلەش</string>
+    <string name="share_app_message">Karluk MP3 Pro — نەشىد قويغۇچ ئەپى: https://t.me/aplirim2026</string>
+
+    <string name="filtered_music_folder_title">مۇزىكىلار</string>
+    <string name="filtered_music_folder_desc">دىجى ياكى چالغۇ دەپ بايقالغان ھۆججەتلەر • %d دانە</string>
+    <string name="filtered_music_banner_desc">دىجى ياكى چالغۇ ئاۋازى دەپ بايقالغان ھۆججەتلەر ئاپتوماتىك بۇ مۇندەرىجىگە ئايرىلدى. ئەگەر ئىچىدە نەشىد بولسا ئاڭلاپ تەكشۈرۈپ «نەشىدكە يۆتكەش» نى بېسىپ، يۆتكەش ئىجازىتى بىلەن نورمال نەشىد تىزىملىكىگە يۆتكىيەلەيسىز.</string>
+    <string name="filtered_music_empty_title">«مۇزىكىلار» مۇندەرىجىسى بوش</string>
+    <string name="filtered_music_empty_desc">ھازىرچە دىجى ياكى چالغۇ دەپ ئايرىلغان ھۆججەت يوق.</string>
+    <string name="filtered_music_move_action">نەشىدكە يۆتكەش</string>
+    <string name="filtered_music_move_selected">تاللانغاننى يۆتكەش (%d)</string>
+    <string name="filtered_music_move_permission_title">نەشىد تىزىملىكىگە يۆتكەش ئىجازىتى</string>
+    <string name="filtered_music_move_permission_desc">«%1$s» نىڭ دىجى ياكى چالغۇ ئەمەسلىكىنى جەزملەشتۈرۈپ، نورمال نەشىد تىزىملىكىگە يۆتكەشكە ئىجازەت بېرەمسىز؟</string>
+    <string name="filtered_music_move_batch_permission_desc">تاللانغان %1$d دانە ھۆججەتنى نورمال نەشىد تىزىملىكىگە يۆتكەشكە ئىجازەت بېرەمسىز؟</string>
+    <string name="filtered_music_move_confirm">ئىجازەت بېرىش ۋە يۆتكەش</string>
+    <string name="filtered_music_moved_notice">نورمال نەشىد تىزىملىكىگە يۆتكەلدى</string>
+
+    <string name="about_sharia_notice_title">شەرىئەت ۋە مەسئۇلىيەت ئەسكەرتىشى</string>
+    <string name="about_sharia_notice_body">بۇ ئەپ ناخشا، مۇزىكا ۋە شەرىئەتكە خىلاپ چەكلەنگەن نەرسىلەرنى ئاڭلاش ئۈچۈن ياسالمىغان بولۇپ، مەخسۇس مۇزىكا، دىجى ۋە چالغۇلارنى چەكلەش ئىقتىدارى سەپلەنگەن. ھەر بىر مۇسۇلمان ئاللاھنى ئۆزىگە كۆزەتچى قىلىپ، ئەپنى پەقەت نەشىد ۋە پايدىلىق ئاۋازلار ئۈچۈن ئىشلىتىشى كېرەك.</string>
+
+    <!-- خەت چوڭلۇقى، ئەينەك سۈزۈكلۈكى ۋە پىلۇس مېسسېنجېر قوللىشى -->
+    <string name="theme_font_size">خەت چوڭلۇقى</string>
+    <string name="font_size_small">كىچىك</string>
+    <string name="font_size_normal">نورمال</string>
+    <string name="font_size_large">چوڭ</string>
+    <string name="font_size_xlarge">ناھايىتى چوڭ</string>
+    <string name="font_size_preview">قارلۇق نەشىد قويغۇچ — نەمۇنە خەت چوڭلۇقى</string>
+    <string name="theme_glass_preview">سۈزۈك ئەينەك ئۈلگىسى</string>
+    <string name="theme_glass_clear">سۈزۈك</string>
+    <string name="theme_glass_frosted">تۇتۇق</string>
+    <string name="share_choose_target_title">ھەمبەھىرلەش ئۇسۇلىنى تاللاڭ</string>
+    <string name="share_other_apps">باشقا ئەپلەر ۋە كۆك چىش</string>
+    <string name="share_with_app">%1$s ئارقىلىق ھەمبەھىرلەش</string>
+    <string name="update_choose_client">يېڭىلانما قانىلىنى ئاچىدىغان ئەپ</string>
+    <string name="update_open_with">%1$s ئارقىلىق ئېچىش</string>
+
+    <!-- قۇتادغۇبىلىك — ئۇيغۇرلارنىڭ داستانى -->
+    <string name="qb_library_title">قۇتادغۇبىلىك</string>
+    <string name="qb_library_subtitle">ئۇيغۇرلارنىڭ داستانى • ئەخلاق ۋە دۆلەتچىلىك</string>
+    <string name="qb_mode_nasheeds">نەشىدلەر</string>
+    <string name="qb_mode_books">داستان</string>
+    <string name="qb_home_spotlight_tag">قۇتادغۇبىلىك • ئۇيغۇرلارنىڭ داستانى</string>
+    <string name="qb_home_open_cta">ئېچىش</string>
+    <string name="qb_daily_moral_title">بۈگۈنكى داستان ئۈزۈندىسى</string>
+    <string name="qb_continue_reading">ئوقۇشنى داۋاملاشتۇرۇش</string>
+    <string name="qb_search_hint">باب، سىياسىي-دۆلەتچىلىك ياكى ھېكمەت ئىزدەش…</string>
+    <string name="qb_filter_moral_core">جەۋھەر (%1$d)</string>
+    <string name="qb_filter_saved">ساقلانغان (%1$d)</string>
+    <string name="qb_filter_all">ھەممىسى (%1$d)</string>
+    <string name="qb_books_heading">قۇتادغۇبىلىك ئەسەرلىرى (3)</string>
+    <string name="qb_sections_heading">داستان ۋە دۆلەتچىلىك بابلىرى (%1$d)</string>
+    <string name="qb_sections_count">%1$d باب</string>
+    <string name="qb_pages_count">%1$d بەت</string>
+    <string name="qb_four_virtues_title">ئۇيغۇرلارنىڭ داستانىدىكى تۆت تۈۋرۈك</string>
+    <string name="qb_book_overview_title">داستاننىڭ مەقسىتى ۋە تارىخىي ئەھمىيىتى</string>
+    <string name="qb_book_citation_title">مەنبە ۋە نەقىل ئۇسۇلى</string>
+    <string name="qb_moral_core_badge">جەۋھەر ئۈزۈندە</string>
+    <string name="qb_moral_lesson_heading">داستاندىن خۇلاسە ۋە تەلىم</string>
+    <string name="qb_summary_heading">باب مەزمۇنى ۋە چۈشەندۈرۈش</string>
+    <string name="qb_key_points_heading">مۇھىم نۇقتىلار ۋە تەلىملەر</string>
+    <string name="qb_keywords_heading">ئاساسلىق ئۇقۇملار</string>
+    <string name="qb_prev_chapter">ئالدىنقى</string>
+    <string name="qb_next_chapter">كېيىنكى</string>
+    <string name="qb_bookmark_save">ساقلاش</string>
+    <string name="qb_bookmark_saved">ساقلاندى</string>
+    <string name="qb_share_wisdom">ئۈزۈندىنى ھەمبەھىرلەش</string>
+    <string name="qb_empty_results_title">ماس كېلىدىغان باب تېپىلمىدى</string>
+    <string name="qb_empty_results_desc">ئىزدەش سۆزىنى تازىلاڭ ياكى بارلىق تېمىلارنى تاللاپ كۆرۈڭ.</string>
+    <string name="qb_pillar_all">ھەممىسى</string>
+    <string name="qb_pillar_politics">سىياسىي ۋە دۆلەتچىلىك</string>
+    <string name="qb_pillar_speech">تىل ئەدەبى</string>
+    <string name="qb_pillar_family">ئائىلە ۋە پەرزەنت</string>
+    <string name="qb_pillar_justice">ئادالەت ۋە توغرىلىق</string>
+    <string name="qb_pillar_humility">كەمتەرلىك ۋە قانائەت</string>
+    <string name="qb_pillar_social">جامائەت ئەدەبى</string>
+    <string name="qb_pillar_wisdom">بىلىم ۋە مەسئۇلىيەت</string>
+
+    <!-- v2.0.0 قارلۇق مەركىزىي كۇنۇپكىسى، ئەپ يېڭىلاش ئورنى، سانلىق مەلۇمات ئىگىلىك ھوقۇقى ۋە پاكىز ئۆچۈرۈش -->
+    <string name="nav_idkah">قارلۇق</string>
+    <string name="idkah_screen_title">قارلۇق • قۇتادغۇبىلىك نەسىھەتلىرى</string>
+    <string name="idkah_hero_subtitle">يۈسۈپ خاس ھاجىپنىڭ ئەخلاقىي تەربىيە ۋە دۆلەتچىلىك ھېكمەت مۇنبىرى</string>
+    <string name="idkah_daily_counsel_badge">بۈگۈنكى داستان ئۈزۈندىسى</string>
+    <string name="idkah_open_full_library">تولۇق ئوقۇش</string>
+    <string name="idkah_explore_by_virtue">تېمىلار بويىچە ئەخلاق ۋە دۆلەتچىلىك</string>
+    <string name="qb_toc_title">بابلار مۇندەرىجىسى</string>
+    <string name="qb_toc_menu_cd">مۇندەرىجە تەڭشەكلىرى</string>
+    <string name="qb_toc_menu_title">قارلۇق تەڭشەكلىرى</string>
+    <string name="qb_filter_ethics">ئەخلاقىي تەربىيە (%1$d)</string>
+    <string name="qb_filter_statecraft">دۆلەتچىلىك ۋە قانۇن (%1$d)</string>
+    <string name="qb_domain_ethics_badge">ئەخلاق</string>
+    <string name="qb_domain_statecraft_badge">دۆلەتچىلىك</string>
+    <string name="qb_domain_both_badge">ئەخلاق • دۆلەتچىلىك</string>
+    <string name="qb_menu_search_toggle">بابلاردىن ئىزدەش</string>
+    <string name="qb_menu_pillars_info">تۆت مەنىۋى تۈۋرۈك</string>
+    <string name="qb_carousel_counter">%1$d / %2$d</string>
+    <string name="qb_carousel_prev_cd">ئالدىنقى ئۈزۈندە</string>
+    <string name="qb_carousel_next_cd">كېيىنكى ئۈزۈندە</string>
+    <string name="qb_carousel_pause_cd">ئاپتوماتىك ئالماشتۇرۇشنى توختىتىش</string>
+    <string name="qb_carousel_play_cd">ئاپتوماتىك ئالماشتۇرۇشنى باشلاش</string>
+    <string name="qb_carousel_read_chapter">تەپسىلىي</string>
+    <string name="settings_clean_wipe">پاكىز ئۆچۈرۈش ۋە ساقلانمىنى تازىلاش</string>
+    <string name="settings_clean_wipe_desc">مەخپىيلەشتۈرۈلگەن يەرلىك ساقلانما، خەتكۈچلەر، كەش، تارىخ ۋە خاتىرىلەرنى پاكىز ئۆچۈرىدۇ</string>
+    <string name="settings_clean_wipe_confirm_title">پاكىز ئۆچۈرۈشنى جەزملەشتۈرەمسىز؟</string>
+    <string name="settings_clean_wipe_confirm_msg">بۇ مەشغۇلات AES-256 مەخپىيلەشتۈرۈلگەن ساقلانما، كىتاب خەتكۈچلىرى، رەسىم كەش، قويۇش ۋە ئىزدەش تارىخى ھەمدە يەرلىك خاتىرىلەرنى پاكىز يوقىتىدۇ. تېلېفونىڭىزدىكى نەشىد ھۆججەتلىرى بىخەتەر ساقلىنىپ قالىدۇ.</string>
+    <string name="settings_clean_wipe_confirm_btn">پاكىز ئۆچۈرۈش</string>
+    <string name="settings_clean_wipe_done">مەخپىيلەشتۈرۈلگەن ساقلانما، ئوقۇش ئىزلىرى ۋە يەرلىك خاتىرىلەر پاكىز ئۆچۈرۈلدى</string>
+    <string name="update_offline_manual_note">ئارقا سۇپىدا تور ئىشلەتمەيدۇ. يېڭى نەشرىنى تەكشۈرۈش ياكى چۈشۈرۈش ئۈچۈن تۆۋەندىكى ئەپ يېڭىلاش كۇنۇپكىلىرىنى قولدا بېسىڭ.</string>
+    <string name="app_update_screen_title">ئەپ يېڭىلاش ئورنى</string>
+    <string name="app_update_hero_subtitle">Karluk MP3 Pro نىڭ مەخسۇس يېڭىلاش مەركىزى</string>
+    <string name="app_update_status_idle">ئەپ نەشرىنى قولدا تەكشۈرۈشكە تەييار. ئارقا سۇپىدا ھېچقانداق تور ئۇلىنىشى قىلىنمايدۇ.</string>
+    <string name="about_auto_scroll_pause">سىيرىلىشنى توختىتىش</string>
+    <string name="about_auto_scroll_resume">ئاپتوماتىك سىيرىلىش</string>
+    <string name="settings_data_sovereignty">سانلىق مەلۇمات ئىگىلىك ھوقۇقى ۋە مەخپىيلەشتۈرۈش</string>
+    <string name="settings_data_sovereignty_desc">JSON، Markdown ياكى SQLite شەكلىدە زاپاسلاش/ئەسلىگە كەلتۈرۈش • يەرلىك AES-256 مەخپىيلەشتۈرۈش</string>
+    <string name="sovereignty_encryption_title">يەرلىك مەخپىيلەشتۈرۈش (AES-256-GCM)</string>
+    <string name="sovereignty_encryption_desc">سەزگۈر شەخسىي تەڭشەكلەر، خەتكۈچلەر ۋە ئۇچۇرلار ئۈسكۈنىڭىزنىڭ يەرلىك دىسكىسىدا Android Keystore ئارقىلىق AES-256-GCM بىلەن مەخپىيلەشتۈرۈپ ساقلىنىدۇ.</string>
+    <string name="sovereignty_encryption_active">مەخپىيلەشتۈرۈلگەن ساقلانما ئاكتىپ</string>
+    <string name="sovereignty_export_heading">ئوچۇق فورماتتا زاپاسلاپ چىقىرىش (Export)</string>
+    <string name="sovereignty_import_heading">زاپاستىن ئەسلىگە كەلتۈرۈش (Import)</string>
+    <string name="sovereignty_export_json">JSON چىقىرىش</string>
+    <string name="sovereignty_export_markdown">Markdown چىقىرىش</string>
+    <string name="sovereignty_export_sqlite">SQLite چىقىرىش</string>
+    <string name="sovereignty_import_json">JSON ئەسلىگە كەلتۈرۈش</string>
+    <string name="sovereignty_import_sqlite">SQLite ئەسلىگە كەلتۈرۈش</string>
+    <string name="sovereignty_export_success">سانلىق مەلۇمات مۇۋەپپەقىيەتلىك چىقىرىلدى (%1$s)</string>
+    <string name="sovereignty_import_success">سانلىق مەلۇمات مۇۋەپپەقىيەتلىك ئەسلىگە كەلتۈرۈلدى (%1$s)</string>
+    <string name="sovereignty_import_invalid">زاپاس ھۆججەت ئىناۋەتسىز ياكى بۇزۇلغان</string>
+    <string name="filtered_music_agent_note">مەخسۇس شەرىئەت ئاۋاز سۈزگۈچ ئېجېنتى ناخشا، مۇزىكا، چالغۇ، دىجى ۋە بىتبوكىسنى چەكلەيدۇ؛ نەشىد، قۇرئان ۋە ئاۋازلىق دەۋەتلەرنى قوغدايدۇ.</string>
+    <string name="err_friendly_io">يەرلىك ھۆججەتنى ئوقۇش ياكى ساقلاشتا مەسىلە كۆرۈلدى</string>
+    <string name="err_friendly_permission">زۆرۈر بولغان ساقلىغۇچ ياكى ئاۋاز ئىجازىتى بېرىلمىگەن</string>
+    <string name="err_friendly_network">ھازىرچە تور ئۇلىنىشى يوق ياكى قانالغا ئۇلانغىلى بولمىدى</string>
+    <string name="err_friendly_generic">مەشغۇلاتنى تاماملىغىلى بولمىدى، قايتا سىناپ بېقىڭ</string>
+    <string name="qb_intro_video_badge">قۇتادغۇبىلىك داستانى • قارلۇق</string>
+    <string name="qb_intro_mute_cd">ئىنتىرو ئاۋازىنى ئۆچۈرۈش</string>
+    <string name="qb_intro_unmute_cd">ئىنتىرو ئاۋازىنى ئېچىش</string>
+    <string name="about_qutadghu_title">قۇتادغۇبىلىك ۋە قوشۇلۇش مەقسىتى</string>
+    <string name="about_qutadghu_intro">«قۇتادغۇبىلىك» — ئۇلۇغ ئۇيغۇر مۇتەپەككۇرى يۈسۈپ خاس ھاجىپ تەرىپىدىن 1069–1070-يىللىرى قەشقەردە يېزىلغان، ئادالەت، ئەخلاق، ئەقىل-پاراسەت ۋە دۆلەتچىلىك قانۇنىيەتلىرىنى مۇجەسسەملىگەن قىممەتلىك ئۇيغۇر داستانىدۇر.</string>
+    <string name="about_qutadghu_purpose">بۇ ئەپكە قۇتادغۇبىلىك نەسىھەتلىرىنى قېتىشتىن بولغان ئاساسلىق مەقسەت — كۈندىلىك ئاڭلاش جەريانىدا ۋاقىتنى ياخشى كونترول قىلىپ ئۈنۈملۈك پايدىلىنىش ھەمدە «قۇتادغۇبىلىك» كە بولغان قىزىقىشنى تېخىمۇ ئاشۇرۇشتۇر.</string>
+    <string name="qb_menu_karluk_theme_title">قارلۇققا خاس كېچە-كۈندۈزلۈك ھالەت</string>
+    <string name="qb_menu_day_mode">كۈندۈزلۈك</string>
+    <string name="qb_menu_night_mode">كېچىلىك</string>
+    <string name="qb_menu_font_size">خەتلەرنىڭ چوڭ-كىچىكلىكى</string>
+    <string name="qb_menu_sort_chapters">بابلارنى رەتلەش</string>
+    <string name="qb_sort_default">ئەسلى تەرتىپ</string>
+    <string name="qb_sort_ethics_first">ئەخلاق ئالدىدا</string>
+    <string name="qb_sort_statecraft_first">دۆلەتچىلىك ئالدىدا</string>
+    <string name="qb_sort_title_az">ئېلىپبە تەرتىپى</string>
+    <string name="idkah_50_wisdoms_title">ھېيتگاھ • قۇتادغۇبىلىك 50 ھېكمىتى</string>
+    <string name="idkah_50_wisdoms_subtitle">يۈسۈپ خاس ھاجىپنىڭ تاللانغان پەندى-نەسىھەتلىرى</string>
+    <string name="wisdom_cat_all">ھەممىسى</string>
+    <string name="wisdom_cat_ethics">ئەخلاقىي تەربىيە</string>
+    <string name="wisdom_cat_statecraft">سىياسەت ۋە دۆلەتچىلىك</string>
+    <string name="wisdom_cat_social">ئىجتىمائىي تۇرمۇش</string>
+</resources>

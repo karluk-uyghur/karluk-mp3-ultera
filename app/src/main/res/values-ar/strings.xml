@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Karluk MP3 Pro</string>
+    <string name="app_subtitle">الإصدار الاحترافي</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_library">الأناشيد</string>
+    <string name="nav_favorites">المفضلة</string>
+    <string name="nav_add_files">إضافة</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">مرحباً بك في Karluk</string>
+    <string name="onboarding_perm_title">إذن الوصول إلى الأناشيد</string>
+    <string name="onboarding_perm_desc">امنح إذن الصوتيات لاكتشاف الأناشيد تلقائياً أو اختر الأدلة بأمان عبر منتقي النظام.</string>
+    <string name="onboarding_grant_button">السماح بالوصول للأناشيد</string>
+    <string name="onboarding_pick_folder">إضافة دليل (SAF)</string>
+    <string name="onboarding_open_settings">فتح إعدادات التطبيق</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_now_playing">قيد التشغيل الآن</string>
+    <string name="home_no_track">لم يتم اختيار أنشودة</string>
+    <string name="home_tap_to_scan">اضغط على الأناشيد أو إضافة لتحميل الأناشيد</string>
+    <string name="home_quick_library">قائمة الأناشيد</string>
+    <string name="home_quick_favorites">المفضلة</string>
+    <string name="home_quick_equalizer">المعادل الصوتي</string>
+    <string name="home_quick_files">إضافة ملفات</string>
+    <string name="home_quick_history">السجل</string>
+    <string name="home_quick_sleep">مؤقت الإيقاف</string>
+    <string name="home_recent_tracks">تم تشغيلها مؤخراً</string>
+    <string name="home_tracks_count">%1$d أنشودة</string>
+
+    <!-- Library Tabs & Actions -->
+    <string name="library_title">الأناشيد</string>
+    <string name="tab_all_songs">كل الأناشيد</string>
+    <string name="tab_albums">المجموعات</string>
+    <string name="tab_artists">المنشدون</string>
+    <string name="tab_folders">الأدلة</string>
+    <string name="tab_playlists">القوائم</string>
+    <string name="tab_recent">الأخيرة</string>
+    <string name="action_play_all">تشغيل الكل</string>
+    <string name="action_shuffle_all">عشوائي</string>
+    <string name="action_rescan">إعادة الفحص</string>
+    <string name="action_sort">ترتيب</string>
+    <string name="action_filter_format">الصيغة</string>
+    <string name="action_select">تحديد</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_delete_confirm_title">حذف الأنشودة؟</string>
+    <string name="action_delete_confirm_msg">هل تريد إزالة \"%1$s\" من قائمة الأناشيد؟</string>
+    <string name="action_rename">إعادة تسمية</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_add_to_playlist">إضافة لقائمة</string>
+    <string name="action_add_to_queue">إضافة لقائمة الانتظار</string>
+    <string name="action_play_next">تشغيل التالي</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_play">تشغيل</string>
+    <string name="action_share">مشاركة</string>
+    <string name="rename_nasheed_title">إعادة تسمية الأنشودة</string>
+    <string name="rename_nasheed_hint">اسم الأنشودة الجديد</string>
+    <string name="library_menu_title">العرض والتصفية</string>
+    <string name="library_category">القسم</string>
+    <string name="share_failed">تعذرت مشاركة الأنشودة</string>
+    <string name="selected_count">تم تحديد %1$d</string>
+
+    <!-- Sort & Filter -->
+    <string name="sort_title">العنوان</string>
+    <string name="sort_artist">المنشد</string>
+    <string name="sort_date_added">تاريخ الإضافة</string>
+    <string name="sort_duration">المدة</string>
+    <string name="filter_all_formats">كل الصيغ</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_library_title">لم يتم العثور على أناشيد</string>
+    <string name="empty_library_desc">افحص جهازك أو استورد ملفات MP3 أو Opus أو AAC أو M4A أو FLAC أو WAV أو OGG.</string>
+    <string name="empty_favorites_title">لا توجد أناشيد مفضلة بعد</string>
+    <string name="empty_favorites_desc">اضغط على أيقونة القلب لحفظ أناشيدك المفضلة هنا.</string>
+    <string name="empty_playlists_title">لا توجد قوائم تشغيل</string>
+    <string name="empty_playlists_desc">أنشئ قوائم لتنظيم أناشيدك.</string>
+    <string name="empty_history_title">لا يوجد سجل تشغيل</string>
+    <string name="empty_history_desc">ستظهر الأناشيد التي تستمع إليها هنا تلقائياً.</string>
+    <string name="empty_queue_title">قائمة الانتظار فارغة</string>
+    <string name="empty_queue_desc">شغّل أنشودة لبناء قائمة الانتظار.</string>
+    <string name="permission_denied_title">مطلوب إذن الصوتيات</string>
+    <string name="permission_denied_desc">يتطلب فحص الجهاز إذن الصوتيات، أو يمكنك اختيار الملفات مباشرة دون إذن.</string>
+    <string name="playback_error_title">خطأ في التشغيل</string>
+    <string name="unknown_artist">منشد غير معروف</string>
+    <string name="unknown_album">مجموعة عامة</string>
+
+    <!-- Now Playing & Lyrics -->
+    <string name="now_playing_title">قيد التشغيل</string>
+    <string name="now_playing_custom_bg">خلفية الأنشودة</string>
+    <string name="now_playing_custom_bg_change">تغيير الخلفية</string>
+    <string name="now_playing_custom_bg_reset">إزالة خلفية الأنشودة</string>
+    <string name="playback_speed">السرعة</string>
+    <string name="lyrics_title">النص</string>
+    <string name="lyrics_import_lrc">استيراد .LRC</string>
+    <string name="lyrics_edit">تعديل النص</string>
+    <string name="lyrics_empty_title">لا يوجد نص متاح</string>
+    <string name="lyrics_empty_desc">استورد ملف .lrc متزامن أو ألصق النص يدوياً لمتابعته أثناء التشغيل.</string>
+    <string name="lyrics_hint">ألصق أسطر [mm:ss.xx] أو النص…</string>
+
+    <!-- Playlists & Queue -->
+    <string name="playlists_new">قائمة جديدة</string>
+    <string name="playlists_name_hint">اسم القائمة</string>
+    <string name="playlists_songs_count">%1$d أنشودة</string>
+    <string name="queue_title">قائمة الانتظار</string>
+    <string name="queue_save_as_playlist">حفظ كقائمة</string>
+    <string name="queue_clear">مسح الانتظار</string>
+
+    <!-- Equalizer & Audio Effects -->
+    <string name="equalizer_title">المعادل والتأثيرات</string>
+    <string name="equalizer_enable">تفعيل المعادل</string>
+    <string name="equalizer_unsupported">معالج DSP البرمجي نشط.</string>
+    <string name="equalizer_summary">معادل 5 نطاقات • باس • 3D • التوازن</string>
+    <string name="equalizer_presets_title">إعدادات المعادل الجاهزة</string>
+    <string name="preset_flat">مسطح</string>
+    <string name="preset_bass_boost">تعزيز الباس</string>
+    <string name="preset_classical">كلاسيكي</string>
+    <string name="preset_pop">بوب</string>
+    <string name="preset_rock">روك</string>
+    <string name="preset_jazz">جاز</string>
+    <string name="preset_hiphop">باس عميق</string>
+    <string name="preset_vocal">صوت الكلام</string>
+    <string name="preset_acoustic">صوت طبيعي</string>
+    <string name="preset_treble_boost">تعزيز التريبل</string>
+    <string name="preset_custom">مخصص</string>
+    <string name="effect_bass_boost">تعزيز الباس</string>
+    <string name="effect_virtualizer">صوت محيطي 3D</string>
+    <string name="effect_loudness">رفع الجهورية</string>
+    <string name="effect_balance">توازن يسار / يمين</string>
+    <string name="effect_not_supported">غير مدعوم على هذا الجهاز</string>
+
+    <!-- Search -->
+    <string name="search_title">البحث في الأناشيد</string>
+    <string name="search_hint">ابحث عن أنشودة أو منشد أو صيغة…</string>
+    <string name="search_recent">عمليات البحث الأخيرة</string>
+    <string name="search_no_results">لم يتم العثور على أناشيد مطابقة</string>
+
+    <!-- Add Files & File Manager -->
+    <string name="files_title">إضافة ملفات</string>
+    <string name="files_pick_audio">اختيار ملفات الأناشيد</string>
+    <string name="files_pick_audio_desc">اختر ملفات MP3, Opus, AAC, M4A, FLAC, WAV, OGG</string>
+    <string name="files_pick_folder">إضافة دليل ملفات</string>
+    <string name="files_pick_folder_desc">منح وصول دائم لدليل عبر SAF</string>
+    <string name="files_scan_device">فحص الأناشيد في الجهاز</string>
+    <string name="files_scan_device_desc">تحديث الأناشيد من MediaStore</string>
+    <string name="files_added_folders">الأدلة المضافة</string>
+    <string name="files_excluded_folders">الأدلة المستبعدة</string>
+    <string name="files_supported_formats">الصيغ المدعومة: MP3, OPUS, AAC, M4A, FLAC, WAV, OGG</string>
+    <string name="files_details">تفاصيل الأنشودة</string>
+    <string name="files_exclude_folder">استبعاد الدليل</string>
+    <string name="files_restore_folder">استعادة الدليل</string>
+
+    <!-- Auto-Stop Timer & History -->
+    <string name="sleep_timer_title">مؤقت الإيقاف</string>
+    <string name="sleep_timer_off">المؤقت متوقف</string>
+    <string name="sleep_timer_end_track">نهاية الأنشودة الحالية</string>
+    <string name="sleep_timer_minutes">%1$d دقيقة</string>
+    <string name="sleep_timer_remaining">المتبقي: %1$s</string>
+    <string name="history_title">سجل التشغيل</string>
+    <string name="history_clear">مسح السجل</string>
+    <string name="history_plays">%1$d تشغيل</string>
+
+    <!-- Settings, Theme Studio, Storage, About -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_theme_studio">استوديو المظهر</string>
+    <string name="settings_equalizer">المعادل والتأثيرات الصوتية</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_resume_playback">استئناف آخر أنشودة عند الفتح</string>
+    <string name="settings_gapless">تشغيل بدون فواصل</string>
+    <string name="settings_library">فحص الأناشيد التلقائي</string>
+    <string name="settings_auto_scan">فحص تلقائي عند التشغيل</string>
+    <string name="settings_storage">معلومات التخزين</string>
+    <string name="settings_privacy">الخصوصية والبيانات</string>
+    <string name="settings_privacy_note">يعمل دون إنترنت 100%%. أناشيدك وسجلك لا يغادران جهازك أبداً.</string>
+    <string name="settings_about">حول Karluk MP3 Pro</string>
+
+    <!-- Theme Studio & Day/Night Mode -->
+    <string name="theme_night_mode">الوضع الليلي</string>
+    <string name="theme_day_mode">الوضع النهاري</string>
+    <string name="settings_day_night_mode">الوضع الليلي / النهاري</string>
+    <string name="theme_mode">نمط المظهر</string>
+    <string name="theme_dark_navy">الوضع الليلي (كحلي عميق)</string>
+    <string name="theme_midnight_violet">بنفسجي ليلي</string>
+    <string name="theme_ocean_blue">أزرق ملكي</string>
+    <string name="theme_light_frost">الوضع النهاري (فضي فاتح)</string>
+    <string name="theme_accent">لون الإضاءة</string>
+    <string name="theme_glass_opacity">شفافية الزجاج</string>
+    <string name="theme_reduced_motion">تقليل الحركة</string>
+    <string name="theme_low_power">وضع توفير الطاقة</string>
+    <string name="theme_custom_bg_title">صورة الخلفية</string>
+    <string name="theme_custom_bg_pick">اختيار من المعرض</string>
+    <string name="theme_custom_bg_active">يتم استخدام خلفية مخصصة من المعرض</string>
+    <string name="theme_custom_bg_default">خلفية المظهر الافتراضية</string>
+    <string name="theme_custom_bg_reset">إعادة تعيين الخلفية</string>
+
+    <!-- Storage & About -->
+    <string name="storage_title">معلومات التخزين</string>
+    <string name="storage_total_tracks">إجمالي الأناشيد</string>
+    <string name="storage_total_size">الحجم الإجمالي</string>
+    <string name="storage_cache_size">ذاكرة الصور المؤقتة</string>
+    <string name="storage_clear_cache">مسح الذاكرة المؤقتة</string>
+    <string name="storage_by_format">الأناشيد حسب الصيغة</string>
+    <string name="about_version_format">الإصدار %1$s (%2$d)</string>
+    <string name="about_desc">مشغل أناشيد احترافي متعدد اللغات يعمل دون إنترنت، مبني باستخدام Kotlin و Jetpack Compose و AndroidX Media3 ExoPlayer.</string>
+    <string name="about_copyright_title">حقوق النشر وإشعار الاستخدام</string>
+    <string name="about_copyright_notice">جميع حقوق النشر لهذا التطبيق محفوظة لمطوره، ولا يجوز العبث به أو تغييره بأي شكل. تم إنشاء هذا التطبيق بدافع الشغف الشخصي، ويُمنع منعاً باتاً استخدامه لأي أغراض ضارة أو سيئة.</string>
+
+    <!-- Text Color & File Menu Enhancements -->
+    <string name="settings_text_color">لون النص</string>
+    <string name="text_color_auto">تلقائي</string>
+    <string name="text_color_white">أبيض ناصع</string>
+    <string name="text_color_cyan">سماوي</string>
+    <string name="text_color_gold">ذهبي</string>
+    <string name="text_color_emerald">زمردي</string>
+    <string name="text_color_rose">وردي</string>
+    <string name="text_color_obsidian">أسود داكن</string>
+    <string name="files_imported_files">ملفات الأناشيد المضافة</string>
+    <string name="files_clear_added_folders">إزالة الأدلة المضافة</string>
+    <string name="files_more_options">خيارات أخرى</string>
+    <string name="playback_speed_label">سرعة التشغيل</string>
+
+    <!-- سلة المحذوفات، اللون اليدوي، التحديثات -->
+    <string name="trash_title">سلة المحذوفات</string>
+    <string name="trash_subtitle_count">%d عناصر</string>
+    <string name="trash_empty_action">إفراغ السلة</string>
+    <string name="trash_restore">استعادة</string>
+    <string name="trash_delete_forever">حذف نهائي</string>
+    <string name="trash_empty_title">سلة المحذوفات فارغة</string>
+    <string name="trash_empty_desc">تظهر الأناشيد والمجلدات المحذوفة هنا قبل حذفها نهائياً من التطبيق والهاتف.</string>
+    <string name="trash_moved_notice">تم النقل إلى سلة المحذوفات</string>
+    <string name="trash_restored_notice">تمت الاستعادة إلى المكتبة</string>
+    <string name="trash_emptied_notice">تم الحذف نهائياً من التطبيق والهاتف</string>
+    <string name="trash_confirm_permanent">حذف نهائي؟</string>
+    <string name="trash_confirm_permanent_desc">سيؤدي هذا إلى إزالة العناصر المحددة نهائياً من التطبيق وذاكرة الهاتف.</string>
+
+    <string name="text_color_manual">اختيار اللون يدوياً</string>
+    <string name="text_color_hue">درجة اللون</string>
+    <string name="text_color_saturation">التشبع</string>
+    <string name="text_color_brightness">السطوع</string>
+    <string name="text_color_preview">معاينة النص • قارلۇق نەشىد</string>
+    <string name="text_color_apply">تطبيق اللون</string>
+    <string name="text_color_reset">إعادة التعيين</string>
+    <string name="text_color_custom_badge">مخصص</string>
+
+    <string name="storage_cache_cleared">تم مسح ذاكرة التخزين المؤقت للصور</string>
+    <string name="storage_largest_tracks">الأناشيد الأكبر حجماً</string>
+
+    <string name="settings_updates">تحديثات التطبيق</string>
+    <string name="update_channel_subtitle">قناة تيليجرام: https://t.me/aplirim2026</string>
+    <string name="update_check_now">التحقق من التحديثات</string>
+    <string name="update_available_title">يتوفر إصدار جديد v%s</string>
+    <string name="update_available_desc">يتوفر إصدار أحدث في قناة التحديثات على تيليجرام.</string>
+    <string name="update_download_telegram">التنزيل من تيليجرام</string>
+    <string name="update_open_channel">فتح قناة التحديثات</string>
+    <string name="update_up_to_date">أنت تستخدم أحدث إصدار (v%s)</string>
+    <string name="update_check_failed">تعذر التحقق من التحديثات الآن</string>
+    <string name="recent_edit_hint">اضغط مطولاً للحذف أو إعادة الترتيب</string>
+
+    <string name="update_dialog_title">تحديث التطبيق</string>
+    <string name="update_checking_msg">جاري الاتصال بقناة تيليجرام للتحقق من أحدث إصدار...</string>
+    <string name="update_check_version">التحقق من إصدار التطبيق</string>
+    <string name="update_download_latest">تنزيل أحدث إصدار للتطبيق</string>
+    <string name="update_current_version_label">الإصدار الحالي: v%s</string>
+    <string name="update_latest_version_label">أحدث إصدار في القناة: v%s</string>
+
+    <string name="history_select_to_delete">تحديد</string>
+    <string name="history_delete_selected">حذف المحدد (%d)</string>
+    <string name="history_clear_all">مسح الكل</string>
+    <string name="history_select_all">تحديد الكل</string>
+    <string name="history_remove_only_desc">إزالة \"%s\" من المستمع إليها حديثاً؟ سيبقى النشيد في التطبيق والهاتف.</string>
+    <string name="history_clear_confirm_desc">مسح سجل المستمع إليها حديثاً بالكامل؟ ستبقى الأناشيد في التطبيق والهاتف.</string>
+    <string name="history_removed_notice">تمت الإزالة من السجل فقط</string>
+    <string name="music_filter_skipped_notice">تم فرز %d ملف (DJ أو معزوفة) إلى مجلد الموسيقى المعزولة</string>
+
+    <string name="settings_share_app">مشاركة هذا التطبيق</string>
+    <string name="settings_share_app_desc">إرسال عبر Plus Messenger وتيليجرام والبلوتوث والتطبيقات الأخرى</string>
+    <string name="share_app_chooser_title">مشاركة Karluk MP3 Pro</string>
+    <string name="share_app_message">Karluk MP3 Pro — مشغل الأناشيد: https://t.me/aplirim2026</string>
+
+    <string name="filtered_music_folder_title">الموسيقى المعزولة</string>
+    <string name="filtered_music_folder_desc">ملفات DJ أو معزوفات مكتشفة • %d</string>
+    <string name="filtered_music_banner_desc">تم عزل الملفات المكتشفة كـ DJ أو معزوفات هنا تلقائياً. يمكنك الاستماع والتحقق، ثم منح الإذن لنقل أي نشيد إلى قائمة الأناشيد العادية.</string>
+    <string name="filtered_music_empty_title">لا توجد ملفات معزولة</string>
+    <string name="filtered_music_empty_desc">لم يتم اكتشاف أي ملفات DJ أو معزوفات حالياً.</string>
+    <string name="filtered_music_move_action">نقل إلى الأناشيد</string>
+    <string name="filtered_music_move_selected">نقل المحدد (%d)</string>
+    <string name="filtered_music_move_permission_title">إذن النقل إلى الأناشيد</string>
+    <string name="filtered_music_move_permission_desc">هل تؤكد أن \"%1$s\" نشيد وليس DJ أو معزوفة وتأذن بنقله إلى قائمة الأناشيد العادية؟</string>
+    <string name="filtered_music_move_batch_permission_desc">هل تأذن بنقل %1$d ملف(ات) محددة إلى قائمة الأناشيد العادية؟</string>
+    <string name="filtered_music_move_confirm">سماح ونقل</string>
+    <string name="filtered_music_moved_notice">تم النقل إلى قائمة الأناشيد العادية</string>
+
+    <string name="about_sharia_notice_title">تنبيه الاستخدام والمسؤولية الدينية</string>
+    <string name="about_sharia_notice_body">هذا التطبيق غير مخصص للاستماع إلى الأغاني أو الموسيقى أو أي محرمات مخالفة للشريعة الإسلامية، وقد زُوّد بميزة خاصة لمنع وعزل الموسيقى والـ DJ والمعازف تلقائياً. وعلى كل مسلم أن يجعل الله رقيباً عليه في كل ما يستمع إليه.</string>
+
+    <string name="theme_font_size">حجم الخط</string>
+    <string name="font_size_small">صغير</string>
+    <string name="font_size_normal">عادي</string>
+    <string name="font_size_large">كبير</string>
+    <string name="font_size_xlarge">كبير جداً</string>
+    <string name="font_size_preview">قارلوق — معاينة حجم الخط التجريبي</string>
+    <string name="theme_glass_preview">معاينة الزجاج الشفاف</string>
+    <string name="theme_glass_clear">شفاف</string>
+    <string name="theme_glass_frosted">ضبابي</string>
+    <string name="share_choose_target_title">اختر طريقة المشاركة</string>
+    <string name="share_other_apps">تطبيقات أخرى والبلوتوث</string>
+    <string name="share_with_app">مشاركة عبر %1$s</string>
+    <string name="update_choose_client">اختر التطبيق لفتح التحديثات</string>
+    <string name="update_open_with">فتح باستخدام %1$s</string>
+
+    <!-- قوتادغو بيليك — ملحمة الأويغور -->
+    <string name="qb_library_title">قوتادغو بيليك</string>
+    <string name="qb_library_subtitle">ملحمة الأويغور • الأخلاق وبناء الدولة</string>
+    <string name="qb_mode_nasheeds">الأناشيد</string>
+    <string name="qb_mode_books">الملحمة</string>
+    <string name="qb_home_spotlight_tag">قوتادغو بيليك • ملحمة الأويغور</string>
+    <string name="qb_home_open_cta">فتح</string>
+    <string name="qb_daily_moral_title">مقتطف اليوم من الملحمة</string>
+    <string name="qb_continue_reading">متابعة القراءة</string>
+    <string name="qb_search_hint">ابحث في الفصول والسياسة والحكم…</string>
+    <string name="qb_filter_moral_core">الجوهر (%1$d)</string>
+    <string name="qb_filter_saved">المحفوظة (%1$d)</string>
+    <string name="qb_filter_all">الكل (%1$d)</string>
+    <string name="qb_books_heading">كتب قوتادغو بيليك (3)</string>
+    <string name="qb_sections_heading">فصول الملحمة وبناء الدولة (%1$d)</string>
+    <string name="qb_sections_count">%1$d فصل</string>
+    <string name="qb_pages_count">%1$d صفحة</string>
+    <string name="qb_four_virtues_title">الركائز الأربع في ملحمة الأويغور</string>
+    <string name="qb_book_overview_title">الهدف والأهمية التاريخية</string>
+    <string name="qb_book_citation_title">المرجع العلمي</string>
+    <string name="qb_moral_core_badge">جوهر الملحمة</string>
+    <string name="qb_moral_lesson_heading">الخلاصة التربوية والسياسية</string>
+    <string name="qb_summary_heading">ملخص الفصل ومعناه</string>
+    <string name="qb_key_points_heading">أبرز الدروس</string>
+    <string name="qb_keywords_heading">المفاهيم الأساسية</string>
+    <string name="qb_prev_chapter">السابق</string>
+    <string name="qb_next_chapter">التالي</string>
+    <string name="qb_bookmark_save">حفظ الفصل</string>
+    <string name="qb_bookmark_saved">محفوظ</string>
+    <string name="qb_share_wisdom">مشاركة المقتطف</string>
+    <string name="qb_empty_results_title">لا توجد فصول مطابقة</string>
+    <string name="qb_empty_results_desc">امسح نص البحث أو اختر جميع المحاور لعرض كافة الدروس.</string>
+    <string name="qb_pillar_all">الكل</string>
+    <string name="qb_pillar_politics">السياسة وبناء الدولة</string>
+    <string name="qb_pillar_speech">أدب اللسان</string>
+    <string name="qb_pillar_family">الأسرة والأبناء</string>
+    <string name="qb_pillar_justice">العدل والصدق</string>
+    <string name="qb_pillar_humility">التواضع والقناعة</string>
+    <string name="qb_pillar_social">آداب المجتمع</string>
+    <string name="qb_pillar_wisdom">العلم والمسؤولية</string>
+
+    <!-- v2.0.0 -->
+    <string name="nav_idkah">قارلۇق</string>
+    <string name="idkah_screen_title">قارلۇق • نصائح قوتادغو بيليك</string>
+    <string name="idkah_hero_subtitle">مختارات يوسف خاص حاجب في الأخلاق والتربية وبناء الدولة</string>
+    <string name="idkah_daily_counsel_badge">مقتطف اليوم من الملحمة</string>
+    <string name="idkah_open_full_library">القراءة الكاملة</string>
+    <string name="idkah_explore_by_virtue">استكشف الأخلاق وبناء الدولة حسب الموضوع</string>
+    <string name="qb_toc_title">فهرس الفصول</string>
+    <string name="qb_toc_menu_cd">قائمة الخيارات</string>
+    <string name="qb_toc_menu_title">إعدادات قارلوق</string>
+    <string name="qb_filter_ethics">الأخلاق والتربية (%1$d)</string>
+    <string name="qb_filter_statecraft">الدولة والقانون (%1$d)</string>
+    <string name="qb_domain_ethics_badge">أخلاق</string>
+    <string name="qb_domain_statecraft_badge">دولة وقانون</string>
+    <string name="qb_domain_both_badge">أخلاق • دولة</string>
+    <string name="qb_menu_search_toggle">البحث في الفصول</string>
+    <string name="qb_menu_pillars_info">الركائز الأربع</string>
+    <string name="qb_carousel_counter">%1$d / %2$d</string>
+    <string name="qb_carousel_prev_cd">المقتطف السابق</string>
+    <string name="qb_carousel_next_cd">المقتطف التالي</string>
+    <string name="qb_carousel_pause_cd">إيقاف التبديل التلقائي</string>
+    <string name="qb_carousel_play_cd">تشغيل التبديل التلقائي</string>
+    <string name="qb_carousel_read_chapter">قراءة الدرس</string>
+    <string name="settings_clean_wipe">المسح النظيف وإزالة البيانات</string>
+    <string name="settings_clean_wipe_desc">يمسح الخزنة المشفرة محلياً والإشارات والصور المؤقتة والسجلات بأمان</string>
+    <string name="settings_clean_wipe_confirm_title">تأكيد المسح النظيف</string>
+    <string name="settings_clean_wipe_confirm_msg">سيتم إتلاف الخزنة المحلية المشفرة بـ AES-256 ومسح الصور المؤقتة وإشارات القراءة وسجل التشغيل والسجلات المحلية. تبقى ملفات الأناشيد محفوظة بأمان على هاتفك.</string>
+    <string name="settings_clean_wipe_confirm_btn">مسح نظيف</string>
+    <string name="settings_clean_wipe_done">تم إتلاف الخزنة المشفرة ومسح الذاكرة المؤقتة والسجلات بنجاح</string>
+    <string name="update_offline_manual_note">خصوصية بلا اتصال: لا توجد طلبات شبكة في الخلفية. تحقق من الإصدار يدوياً أو افتح القناة أدناه.</string>
+    <string name="app_update_screen_title">مركز تحديث التطبيق</string>
+    <string name="app_update_hero_subtitle">المساحة المخصصة لتحديث Karluk MP3 Pro يدوياً</string>
+    <string name="app_update_status_idle">جاهز للتحقق اليدوي من الإصدار. لا يتم إجراء أي اتصال خلفي بالشبكة.</string>
+    <string name="about_auto_scroll_pause">إيقاف التمرير</string>
+    <string name="about_auto_scroll_resume">تمرير تلقائي</string>
+    <string name="settings_data_sovereignty">سيادة البيانات والتشفير المحلي</string>
+    <string name="settings_data_sovereignty_desc">تصدير واستيراد بصيغة JSON أو Markdown أو SQLite • تشفير AES-256-GCM</string>
+    <string name="sovereignty_encryption_title">التشفير المحلي أثناء السكون (AES-256-GCM)</string>
+    <string name="sovereignty_encryption_desc">تُحفظ التفضيلات الحساسة والإشارات المرجعية مشفرة على القرص المحلي باستخدام AES-256-GCM عبر Android Keystore.</string>
+    <string name="sovereignty_encryption_active">الخزنة المشفرة نشطة</string>
+    <string name="sovereignty_export_heading">تصدير نسخة احتياطية بصيغة مفتوحة</string>
+    <string name="sovereignty_import_heading">استعادة البيانات من نسخة احتياطية</string>
+    <string name="sovereignty_export_json">تصدير JSON</string>
+    <string name="sovereignty_export_markdown">تصدير Markdown</string>
+    <string name="sovereignty_export_sqlite">تصدير SQLite</string>
+    <string name="sovereignty_import_json">استيراد JSON</string>
+    <string name="sovereignty_import_sqlite">استيراد SQLite</string>
+    <string name="sovereignty_export_success">تم تصدير النسخة الاحتياطية بنجاح (%1$s)</string>
+    <string name="sovereignty_import_success">تمت استعادة البيانات بنجاح (%1$s)</string>
+    <string name="sovereignty_import_invalid">ملف النسخة الاحتياطية غير صالح أو تالف</string>
+    <string name="filtered_music_agent_note">وكيل التصفية الشرعية يحظر الأغاني والموسيقى والمعازف والـ DJ والـ Beatbox ويحمي الأناشيد والدعوة الصوتية.</string>
+    <string name="err_friendly_io">تعذر قراءة الملف المحلي أو حفظه</string>
+    <string name="err_friendly_permission">إذن الوصول إلى الصوتيات أو التخزين مفقود</string>
+    <string name="err_friendly_network">لا يتوفر اتصال بالشبكة حالياً</string>
+    <string name="err_friendly_generic">تعذر إكمال العملية، يرجى المحاولة مرة أخرى</string>
+    <string name="qb_intro_video_badge">ملحمة قوتادغو بيليك • قارلوق</string>
+    <string name="qb_intro_mute_cd">كتم صوت الفيديو التمهيدي</string>
+    <string name="qb_intro_unmute_cd">تشغيل صوت الفيديو التمهيدي</string>
+    <string name="about_qutadghu_title">نبذة عن قوتادغو بيليك والغاية من إضافته</string>
+    <string name="about_qutadghu_intro">«قوتادغو بيليك» هي الملحمة الأويغورية الخالدة التي ألّفها العالم يوسف خاص حاجب في كاشغر (1069–1070م)، وتجمع خلاصة الأخلاق والعدل والحكمة وأسس إدارة الدولة.</string>
+    <string name="about_qutadghu_purpose">الهدف الأساسي من إدراج «قوتادغو بيليك» في هذا التطبيق هو المساعدة على حسن إدارة الوقت واستثماره بشكل نافع، وزيادة الاهتمام والشغف بقراءة «قوتادغو بيليك».</string>
+    <string name="qb_menu_karluk_theme_title">وضع القراءة الخاص بقارلوق</string>
+    <string name="qb_menu_day_mode">نهاري</string>
+    <string name="qb_menu_night_mode">ليلي</string>
+    <string name="qb_menu_font_size">حجم الخط</string>
+    <string name="qb_menu_sort_chapters">ترتيب الفصول</string>
+    <string name="qb_sort_default">الترتيب الأصلي</string>
+    <string name="qb_sort_ethics_first">الأخلاق أولاً</string>
+    <string name="qb_sort_statecraft_first">السياسة أولاً</string>
+    <string name="qb_sort_title_az">أبجدي</string>
+    <string name="idkah_50_wisdoms_title">هيتگاه • 50 حكمة من قوتادغو بيليك</string>
+    <string name="idkah_50_wisdoms_subtitle">مختارات من حكم ونصائح يوسف خاص حاجب</string>
+    <string name="wisdom_cat_all">الكل</string>
+    <string name="wisdom_cat_ethics">التربية الأخلاقية</string>
+    <string name="wisdom_cat_statecraft">السياسة والدولة</string>
+    <string name="wisdom_cat_social">الحياة الاجتماعية</string>
+</resources>

@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Karluk MP3 Pro</string>
+    <string name="app_subtitle">Ultimate Sürüm</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_library">Neşidler</string>
+    <string name="nav_favorites">Favoriler</string>
+    <string name="nav_add_files">Ekle</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Karluk\'a Hoş Geldiniz</string>
+    <string name="onboarding_perm_title">Neşid Dosyalarına Erişim</string>
+    <string name="onboarding_perm_desc">Cihazınızdaki neşidleri otomatik bulmak için ses izni verin veya SAF ile dizinleri güvenle seçin.</string>
+    <string name="onboarding_grant_button">Neşid Erişimine İzin Ver</string>
+    <string name="onboarding_pick_folder">Dizin Ekle (SAF)</string>
+    <string name="onboarding_open_settings">Uygulama Ayarlarını Aç</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_now_playing">Şimdi Oynatılıyor</string>
+    <string name="home_no_track">Neşid Seçilmedi</string>
+    <string name="home_tap_to_scan">Neşid yüklemek için Neşidler veya Ekle\'ye dokunun</string>
+    <string name="home_quick_library">Neşid Listesi</string>
+    <string name="home_quick_favorites">Favoriler</string>
+    <string name="home_quick_equalizer">Ekolayzır</string>
+    <string name="home_quick_files">Dosya Ekle</string>
+    <string name="home_quick_history">Geçmiş</string>
+    <string name="home_quick_sleep">Kapanma Zamanlayıcı</string>
+    <string name="home_recent_tracks">Son Oynatılanlar</string>
+    <string name="home_tracks_count">%1$d neşid</string>
+
+    <!-- Library Tabs & Actions -->
+    <string name="library_title">Neşidler</string>
+    <string name="tab_all_songs">Tüm Neşidler</string>
+    <string name="tab_albums">Seriler</string>
+    <string name="tab_artists">Seslendirenler</string>
+    <string name="tab_folders">Dizinler</string>
+    <string name="tab_playlists">Listeler</string>
+    <string name="tab_recent">Son</string>
+    <string name="action_play_all">Tümünü Oynat</string>
+    <string name="action_shuffle_all">Karıştır</string>
+    <string name="action_rescan">Yeniden Tara</string>
+    <string name="action_sort">Sırala</string>
+    <string name="action_filter_format">Biçim</string>
+    <string name="action_select">Seç</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_delete_confirm_title">Neşid Silinsin mi?</string>
+    <string name="action_delete_confirm_msg">\"%1$s\" neşid listesinden kaldırılsın mı?</string>
+    <string name="action_rename">Yeniden Adlandır</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_add_to_playlist">Listeye Ekle</string>
+    <string name="action_add_to_queue">Sıraya Ekle</string>
+    <string name="action_play_next">Sonraki Oynat</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_retry">Tekrar Dene</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_clear">Temizle</string>
+    <string name="action_play">Oynat</string>
+    <string name="action_share">Paylaş</string>
+    <string name="rename_nasheed_title">Neşid Adını Değiştir</string>
+    <string name="rename_nasheed_hint">Yeni neşid adı</string>
+    <string name="library_menu_title">Görünüm ve Filtreler</string>
+    <string name="library_category">Kategori</string>
+    <string name="share_failed">Bu neşid paylaşılamadı</string>
+    <string name="selected_count">%1$d seçildi</string>
+
+    <!-- Sort & Filter -->
+    <string name="sort_title">Başlık</string>
+    <string name="sort_artist">Seslendiren</string>
+    <string name="sort_date_added">Eklenme Tarihi</string>
+    <string name="sort_duration">Süre</string>
+    <string name="filter_all_formats">Tüm Biçimler</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_library_title">Neşid Bulunamadı</string>
+    <string name="empty_library_desc">Cihazınızı tarayın veya herhangi bir dizinden MP3, Opus, AAC, M4A, FLAC, WAV ya da OGG neşidleri ekleyin.</string>
+    <string name="empty_favorites_title">Henüz Favori Yok</string>
+    <string name="empty_favorites_desc">Favorilerinize eklemek için herhangi bir neşiddeki kalp simgesine dokunun.</string>
+    <string name="empty_playlists_title">Liste Yok</string>
+    <string name="empty_playlists_desc">Neşidlerinizi düzenlemek için yeni liste oluşturun.</string>
+    <string name="empty_history_title">Dinleme Geçmişi Yok</string>
+    <string name="empty_history_desc">Dinlediğiniz neşidler burada otomatik olarak görünecektir.</string>
+    <string name="empty_queue_title">Oynatma Sırası Boş</string>
+    <string name="empty_queue_desc">Sıra oluşturmak için bir neşid başlatın.</string>
+    <string name="permission_denied_title">Ses İzni Gerekli</string>
+    <string name="permission_denied_desc">Cihaz taraması ses izni gerektirir; izin vermeden de doğrudan dosya seçebilirsiniz.</string>
+    <string name="playback_error_title">Oynatma Hatası</string>
+    <string name="unknown_artist">Bilinmeyen Seslendiren</string>
+    <string name="unknown_album">Genel Seri</string>
+
+    <!-- Now Playing & Lyrics -->
+    <string name="now_playing_title">Şimdi Oynatılıyor</string>
+    <string name="now_playing_custom_bg">Neşid Arka Planı</string>
+    <string name="now_playing_custom_bg_change">Arka Planı Değiştir</string>
+    <string name="now_playing_custom_bg_reset">Neşid Arka Planını Kaldır</string>
+    <string name="playback_speed">Hız</string>
+    <string name="lyrics_title">Metin</string>
+    <string name="lyrics_import_lrc">.LRC İçe Aktar</string>
+    <string name="lyrics_edit">Metni Düzenle</string>
+    <string name="lyrics_empty_title">Metin Bulunamadı</string>
+    <string name="lyrics_empty_desc">Gerçek zamanlı takip etmek için senkronize .lrc dosyası yükleyin veya metni yapıştırın.</string>
+    <string name="lyrics_hint">[dd:ss.ss] LRC satırları veya düz metin yapıştırın…</string>
+
+    <!-- Playlists & Queue -->
+    <string name="playlists_new">Yeni Liste</string>
+    <string name="playlists_name_hint">Liste adı</string>
+    <string name="playlists_songs_count">%1$d neşid</string>
+    <string name="queue_title">Oynatma Sırası</string>
+    <string name="queue_save_as_playlist">Liste Olarak Kaydet</string>
+    <string name="queue_clear">Sırayı Temizle</string>
+
+    <!-- Equalizer & Audio Effects -->
+    <string name="equalizer_title">Ekolayzır ve Efektler</string>
+    <string name="equalizer_enable">Ekolayzırı Etkinleştir</string>
+    <string name="equalizer_unsupported">Yazılım DSP ekolayzırı etkin.</string>
+    <string name="equalizer_summary">5 Bant EQ • Bas • 3D • Denge</string>
+    <string name="equalizer_presets_title">Ekolayzır Ön Ayarları</string>
+    <string name="preset_flat">Düz</string>
+    <string name="preset_bass_boost">Bas Güçlendirme</string>
+    <string name="preset_classical">Klasik</string>
+    <string name="preset_pop">Pop</string>
+    <string name="preset_rock">Rock</string>
+    <string name="preset_jazz">Caz</string>
+    <string name="preset_hiphop">Derin Bas</string>
+    <string name="preset_vocal">Konuşma</string>
+    <string name="preset_acoustic">Akustik</string>
+    <string name="preset_treble_boost">Tiz Güçlendirme</string>
+    <string name="preset_custom">Özel</string>
+    <string name="effect_bass_boost">Bas Güçlendirme</string>
+    <string name="effect_virtualizer">3D Çevresel</string>
+    <string name="effect_loudness">Ses Yükseltici</string>
+    <string name="effect_balance">Sol / Sağ Denge</string>
+    <string name="effect_not_supported">Cihaz tarafından desteklenmiyor</string>
+
+    <!-- Search -->
+    <string name="search_title">Neşid Ara</string>
+    <string name="search_hint">Neşid adı, seslendiren veya biçim ara…</string>
+    <string name="search_recent">Son Aramalar</string>
+    <string name="search_no_results">Eşleşen neşid bulunamadı</string>
+
+    <!-- Add Files & File Manager -->
+    <string name="files_title">Dosya Ekle</string>
+    <string name="files_pick_audio">Neşid Dosyası Seç</string>
+    <string name="files_pick_audio_desc">MP3, Opus, AAC, M4A, FLAC, WAV, OGG dosyalarını ekle</string>
+    <string name="files_pick_folder">Dizin Ekle</string>
+    <string name="files_pick_folder_desc">SAF ile bir dizine kalıcı erişim izni ver</string>
+    <string name="files_scan_device">Cihaz Neşidlerini Tara</string>
+    <string name="files_scan_device_desc">MediaStore üzerinden neşidleri yenile</string>
+    <string name="files_added_folders">Eklenen Dizinler</string>
+    <string name="files_excluded_folders">Gizlenen Dizinler</string>
+    <string name="files_supported_formats">Desteklenenler: MP3, OPUS, AAC, M4A, FLAC, WAV, OGG</string>
+    <string name="files_details">Neşid Ayrıntıları</string>
+    <string name="files_exclude_folder">Dizini Gizle</string>
+    <string name="files_restore_folder">Dizini Geri Al</string>
+
+    <!-- Auto-Stop Timer & History -->
+    <string name="sleep_timer_title">Kapanma Zamanlayıcı</string>
+    <string name="sleep_timer_off">Zamanlayıcı Kapalı</string>
+    <string name="sleep_timer_end_track">Mevcut Neşid Sonunda</string>
+    <string name="sleep_timer_minutes">%1$d dk</string>
+    <string name="sleep_timer_remaining">Kalan: %1$s</string>
+    <string name="history_title">Dinleme Geçmişi</string>
+    <string name="history_clear">Geçmişi Temizle</string>
+    <string name="history_plays">%1$d oynatma</string>
+
+    <!-- Settings, Theme Studio, Storage, About -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_language">Dil Seçimi</string>
+    <string name="settings_theme_studio">Tema Stüdyosu</string>
+    <string name="settings_equalizer">Ekolayzır ve Ses Efektleri</string>
+    <string name="settings_playback">Oynatma</string>
+    <string name="settings_resume_playback">Açılışta son neşidi hatırla</string>
+    <string name="settings_gapless">Aralıksız oynatma</string>
+    <string name="settings_library">Neşid Taraması</string>
+    <string name="settings_auto_scan">Açılışta otomatik tara</string>
+    <string name="settings_storage">Depolama Bilgisi</string>
+    <string name="settings_privacy">Gizlilik ve Veriler</string>
+    <string name="settings_privacy_note">100%% Çevrimdışı. Neşidleriniz ve geçmişiniz cihazınızdan dışarı çıkmaz.</string>
+    <string name="settings_about">Karluk MP3 Pro Hakkında</string>
+
+    <!-- Theme Studio & Day/Night Mode -->
+    <string name="theme_night_mode">Gece Modu</string>
+    <string name="theme_day_mode">Gündüz Modu</string>
+    <string name="settings_day_night_mode">Gece / Gündüz Modu</string>
+    <string name="theme_mode">Tema Atmosferi</string>
+    <string name="theme_dark_navy">Gece Modu (Derin Lacivert)</string>
+    <string name="theme_midnight_violet">Gece Moru</string>
+    <string name="theme_ocean_blue">Kraliyet Mavisi</string>
+    <string name="theme_light_frost">Gündüz Modu (Gümüş Buz)</string>
+    <string name="theme_accent">Vurgu Işığı</string>
+    <string name="theme_glass_opacity">Cam Şeffaflığı</string>
+    <string name="theme_reduced_motion">Azaltılmış Hareket</string>
+    <string name="theme_low_power">Düşük Güç Modu</string>
+    <string name="theme_custom_bg_title">Arka Plan Görseli</string>
+    <string name="theme_custom_bg_pick">Galeriden Seç</string>
+    <string name="theme_custom_bg_active">Galeriden özel arka plan kullanılıyor</string>
+    <string name="theme_custom_bg_default">Varsayılan tema arka planı</string>
+    <string name="theme_custom_bg_reset">Arka Planı Sıfırla</string>
+
+    <!-- Storage & About -->
+    <string name="storage_title">Depolama Bilgisi</string>
+    <string name="storage_total_tracks">Toplam Neşid</string>
+    <string name="storage_total_size">Toplam Boyut</string>
+    <string name="storage_cache_size">Önbellek Boyutu</string>
+    <string name="storage_clear_cache">Önbelleği Temizle</string>
+    <string name="storage_by_format">Biçime Göre Neşidler</string>
+    <string name="about_version_format">Sürüm %1$s (%2$d)</string>
+    <string name="about_desc">Kotlin, Jetpack Compose ve AndroidX Media3 ExoPlayer ile geliştirilmiş çok dilli, çevrimdışı profesyonel neşid oynatıcı.</string>
+    <string name="about_copyright_title">Telif Hakkı ve Kullanım Bildirimi</string>
+    <string name="about_copyright_notice">Bu uygulamanın tüm telif hakları geliştiricisine aittir; uygulamanın izinsiz bozulması veya değiştirilmesi yasaktır. Bu uygulama tamamen kişisel ilgiyle geliştirilmiş olup hiçbir kötü niyetli amaçla kullanılamaz.</string>
+
+    <!-- Text Color & File Menu Enhancements -->
+    <string name="settings_text_color">Metin Rengi</string>
+    <string name="text_color_auto">Otomatik</string>
+    <string name="text_color_white">Saf Beyaz</string>
+    <string name="text_color_cyan">Gök Mavisi</string>
+    <string name="text_color_gold">Altın Sarısı</string>
+    <string name="text_color_emerald">Zümrüt Yeşili</string>
+    <string name="text_color_rose">Gül Pembesi</string>
+    <string name="text_color_obsidian">Koyu Mürekkep</string>
+    <string name="files_imported_files">Eklenen Neşid Dosyaları</string>
+    <string name="files_clear_added_folders">Eklenen Dizinleri Temizle</string>
+    <string name="files_more_options">Diğer Seçenekler</string>
+    <string name="playback_speed_label">Oynatma Hızı</string>
+
+    <!-- Çöp Kutusu, Manuel Metin Rengi ve Güncellemeler -->
+    <string name="trash_title">Çöp Kutusu</string>
+    <string name="trash_subtitle_count">%d öğe</string>
+    <string name="trash_empty_action">Kutuyu Boşalt</string>
+    <string name="trash_restore">Geri Yükle</string>
+    <string name="trash_delete_forever">Kalıcı Olarak Sil</string>
+    <string name="trash_empty_title">Çöp Kutusu Boş</string>
+    <string name="trash_empty_desc">Silinen neşidler ve dizinler cihazdan kalıcı olarak silinmeden önce burada saklanır.</string>
+    <string name="trash_moved_notice">Çöp kutusuna taşındı</string>
+    <string name="trash_restored_notice">Kitaplığa geri yüklendi</string>
+    <string name="trash_emptied_notice">Uygulamadan ve telefondan kalıcı olarak silindi</string>
+    <string name="trash_confirm_permanent">Kalıcı olarak silinsin mi?</string>
+    <string name="trash_confirm_permanent_desc">Seçilen öğeler hem uygulamadan hem de telefon depolamasından kalıcı olarak silinecektir.</string>
+
+    <string name="text_color_manual">Manuel Renk Seçici</string>
+    <string name="text_color_hue">Renk Tonu</string>
+    <string name="text_color_saturation">Doygunluk</string>
+    <string name="text_color_brightness">Parlaklık</string>
+    <string name="text_color_preview">Örnek Metin • Karluk Neşid</string>
+    <string name="text_color_apply">Rengi Uygula</string>
+    <string name="text_color_reset">Varsayılana Sıfırla</string>
+    <string name="text_color_custom_badge">Özel</string>
+
+    <string name="storage_cache_cleared">Kapak önbelleği temizlendi</string>
+    <string name="storage_largest_tracks">En Büyük Neşidler</string>
+
+    <string name="settings_updates">Uygulama Güncellemeleri</string>
+    <string name="update_channel_subtitle">Telegram Kanalı: https://t.me/aplirim2026</string>
+    <string name="update_check_now">Güncellemeleri Denetle</string>
+    <string name="update_available_title">Yeni Sürüm v%s Mevcut</string>
+    <string name="update_available_desc">Telegram kanalımızda daha yeni bir sürüm yayınlandı. İndirmek için kanalı açın.</string>
+    <string name="update_download_telegram">Telegram’dan İndir</string>
+    <string name="update_open_channel">Güncelleme Kanalını Aç</string>
+    <string name="update_up_to_date">En güncel sürümü (v%s) kullanıyorsunuz</string>
+    <string name="update_check_failed">Şu anda güncellemeler denetlenemedi</string>
+    <string name="recent_edit_hint">Silmek veya sıralamak için basılı tutun</string>
+
+    <string name="update_dialog_title">Uygulama Güncellemesi</string>
+    <string name="update_checking_msg">En son sürüm için Telegram kanalına bağlanılıyor...</string>
+    <string name="update_check_version">Uygulama Sürümünü Denetle</string>
+    <string name="update_download_latest">En Yeni Sürümü İndir</string>
+    <string name="update_current_version_label">Yüklü Sürüm: v%s</string>
+    <string name="update_latest_version_label">Kanaldaki Son Sürüm: v%s</string>
+
+    <string name="history_select_to_delete">Seç</string>
+    <string name="history_delete_selected">Seçilenleri Sil (%d)</string>
+    <string name="history_clear_all">Tümünü Temizle</string>
+    <string name="history_select_all">Tümünü Seç</string>
+    <string name="history_remove_only_desc">\"%s\" son dinlenenlerden kaldırılsın mı? Neşid uygulamada ve telefonda kalacaktır.</string>
+    <string name="history_clear_confirm_desc">Son dinlenenler listesi temizlensin mi? Neşidleriniz uygulamada ve telefonunuzda kalacaktır.</string>
+    <string name="history_removed_notice">Geçmişten kaldırıldı</string>
+    <string name="music_filter_skipped_notice">%d adet DJ veya enstrümantal dosya ayrılmış müzik klasörüne eklendi</string>
+
+    <string name="settings_share_app">Bu Uygulamayı Paylaş</string>
+    <string name="settings_share_app_desc">Plus Messenger, Telegram, Bluetooth ve diğer uygulamalarla paylaş</string>
+    <string name="share_app_chooser_title">Karluk MP3 Pro Paylaş</string>
+    <string name="share_app_message">Karluk MP3 Pro — Neşid Oynatıcı: https://t.me/aplirim2026</string>
+
+    <string name="filtered_music_folder_title">Ayrılan Müzikler</string>
+    <string name="filtered_music_folder_desc">Algılanan DJ / çalgılı dosyalar • %d</string>
+    <string name="filtered_music_banner_desc">DJ veya enstrümantal olarak algılanan dosyalar otomatik olarak buraya ayrılır. Dinleyip kontrol edebilir, neşid olanları taşıma izniyle normal neşid listesine aktarabilirsiniz.</string>
+    <string name="filtered_music_empty_title">Ayrılmış Dosya Yok</string>
+    <string name="filtered_music_empty_desc">Henüz DJ veya çalgılı olarak ayrılan bir dosya yok.</string>
+    <string name="filtered_music_move_action">Neşidlere Taşı</string>
+    <string name="filtered_music_move_selected">Seçilenleri Taşı (%d)</string>
+    <string name="filtered_music_move_permission_title">Neşid Listesine Taşıma İzni</string>
+    <string name="filtered_music_move_permission_desc">\"%1$s\" dosyasının DJ veya çalgılı olmadığını onaylayıp normal neşid listesine taşınmasına izin veriyor musunuz?</string>
+    <string name="filtered_music_move_batch_permission_desc">Seçilen %1$d dosyanın normal neşid listesine taşınmasına izin veriyor musunuz?</string>
+    <string name="filtered_music_move_confirm">İzin Ver ve Taşı</string>
+    <string name="filtered_music_moved_notice">Normal neşid listesine taşındı</string>
+
+    <string name="about_sharia_notice_title">Kullanım ve Dinî Sorumluluk Uyarısı</string>
+    <string name="about_sharia_notice_body">Bu uygulama şarkı, müzik veya şeriata aykırı haram şeyleri dinlemek için yapılmamıştır; müzik, DJ ve çalgıları otomatik engelleyen özel bir özelliğe sahiptir. Her Müslüman Allah’ın her an gözetleyici olduğunu bilerek hareket etmelidir.</string>
+
+    <string name="theme_font_size">Yazı Boyutu</string>
+    <string name="font_size_small">Küçük</string>
+    <string name="font_size_normal">Normal</string>
+    <string name="font_size_large">Büyük</string>
+    <string name="font_size_xlarge">Çok Büyük</string>
+    <string name="font_size_preview">Karluk MP3 Pro — Örnek Yazı Boyutu</string>
+    <string name="theme_glass_preview">Buzlu Cam Önizlemesi</string>
+    <string name="theme_glass_clear">Saydam</string>
+    <string name="theme_glass_frosted">Buzlu</string>
+    <string name="share_choose_target_title">Paylaşım Yöntemini Seçin</string>
+    <string name="share_other_apps">Diğer Uygulamalar ve Bluetooth</string>
+    <string name="share_with_app">%1$s ile Paylaş</string>
+    <string name="update_choose_client">Güncelleme Kanalı İçin Uygulama Seçin</string>
+    <string name="update_open_with">%1$s ile Aç</string>
+
+    <!-- Kutadgu Bilig — Uygurların Destanı -->
+    <string name="qb_library_title">Kutadgu Bilig</string>
+    <string name="qb_library_subtitle">Uygurların Destanı • Ahlak ve Devletçilik</string>
+    <string name="qb_mode_nasheeds">Neşidler</string>
+    <string name="qb_mode_books">Destan</string>
+    <string name="qb_home_spotlight_tag">Kutadgu Bilig • Uygurların Destanı</string>
+    <string name="qb_home_open_cta">Aç</string>
+    <string name="qb_daily_moral_title">Günün Destan Hikmeti</string>
+    <string name="qb_continue_reading">Okumaya Devam Et</string>
+    <string name="qb_search_hint">Bölüm, devletçilik, ahlak veya anahtar kelime ara…</string>
+    <string name="qb_filter_moral_core">Öz Hikmet (%1$d)</string>
+    <string name="qb_filter_saved">Kaydedilen (%1$d)</string>
+    <string name="qb_filter_all">Tümü (%1$d)</string>
+    <string name="qb_books_heading">Kutadgu Bilig Kitapları (3)</string>
+    <string name="qb_sections_heading">Destan ve Devletçilik Bölümleri (%1$d)</string>
+    <string name="qb_sections_count">%1$d bölüm</string>
+    <string name="qb_pages_count">%1$d sayfa</string>
+    <string name="qb_four_virtues_title">Destanın Dört Temel Sütunu</string>
+    <string name="qb_book_overview_title">Eserin Amacı ve Önemi</string>
+    <string name="qb_book_citation_title">Kaynak Gösterimi</string>
+    <string name="qb_moral_core_badge">Öz Hikmet</string>
+    <string name="qb_moral_lesson_heading">Destandan Öğüt ve Sonuç</string>
+    <string name="qb_summary_heading">Bölüm Özeti ve Anlamı</string>
+    <string name="qb_key_points_heading">Önemli Dersler</string>
+    <string name="qb_keywords_heading">Temel Kavramlar</string>
+    <string name="qb_prev_chapter">Önceki</string>
+    <string name="qb_next_chapter">Sonraki</string>
+    <string name="qb_bookmark_save">Kaydet</string>
+    <string name="qb_bookmark_saved">Kaydedildi</string>
+    <string name="qb_share_wisdom">Hikmeti Paylaş</string>
+    <string name="qb_empty_results_title">Eşleşen Bölüm Bulunamadı</string>
+    <string name="qb_empty_results_desc">Arama metnini temizleyin veya tüm başlıkları seçin.</string>
+    <string name="qb_pillar_all">Tümü</string>
+    <string name="qb_pillar_politics">Siyaset ve Devletçilik</string>
+    <string name="qb_pillar_speech">Dil Edebi</string>
+    <string name="qb_pillar_family">Aile ve Evlat</string>
+    <string name="qb_pillar_justice">Adalet ve Doğruluk</string>
+    <string name="qb_pillar_humility">Tevazu ve Kanaat</string>
+    <string name="qb_pillar_social">Toplum Edebi</string>
+    <string name="qb_pillar_wisdom">Bilim ve Sorumluluk</string>
+
+    <!-- v2.0.0 -->
+    <string name="nav_idkah">Karluk</string>
+    <string name="idkah_screen_title">Karluk • Kutadgu Bilig Öğütleri</string>
+    <string name="idkah_hero_subtitle">Yusuf Has Hacib\'in ahlaki terbiye ve devletçilik hikmetleri</string>
+    <string name="idkah_daily_counsel_badge">Günün Destan Alıntısı</string>
+    <string name="idkah_open_full_library">Tamamını Oku</string>
+    <string name="idkah_explore_by_virtue">Konulara Göre Ahlak ve Devletçilik</string>
+    <string name="qb_toc_title">Bölüm İçindekileri</string>
+    <string name="qb_toc_menu_cd">Menü ve Filtreler</string>
+    <string name="qb_toc_menu_title">Karluk Okuma Ayarları</string>
+    <string name="qb_filter_ethics">Ahlaki Terbiye (%1$d)</string>
+    <string name="qb_filter_statecraft">Devletçilik ve Hukuk (%1$d)</string>
+    <string name="qb_domain_ethics_badge">Ahlak</string>
+    <string name="qb_domain_statecraft_badge">Devletçilik</string>
+    <string name="qb_domain_both_badge">Ahlak • Devletçilik</string>
+    <string name="qb_menu_search_toggle">Bölümlerde Ara</string>
+    <string name="qb_menu_pillars_info">Dört Temel Sütun</string>
+    <string name="qb_carousel_counter">%1$d / %2$d</string>
+    <string name="qb_carousel_prev_cd">Önceki Alıntı</string>
+    <string name="qb_carousel_next_cd">Sonraki Alıntı</string>
+    <string name="qb_carousel_pause_cd">Otomatik Geçişi Duraklat</string>
+    <string name="qb_carousel_play_cd">Otomatik Geçişi Başlat</string>
+    <string name="qb_carousel_read_chapter">Öğüdü Oku</string>
+    <string name="settings_clean_wipe">Temiz Silme ve Önbellek Sıfırlama</string>
+    <string name="settings_clean_wipe_desc">Şifreli yerel kasayı, yer imlerini, görsel önbelleğini, geçmişi ve kayıtları güvenle siler</string>
+    <string name="settings_clean_wipe_confirm_title">Temiz Silmeyi Onayla</string>
+    <string name="settings_clean_wipe_confirm_msg">AES-256 şifreli yerel kasa, önbellek görselleri, yer imleri, geçmiş ve yerel kayıtlar güvenle silinir. Cihazınızdaki neşid ses dosyaları güvende kalır.</string>
+    <string name="settings_clean_wipe_confirm_btn">Temiz Sil</string>
+    <string name="settings_clean_wipe_done">Şifreli kasa, önbellek, okuma geçmişi ve yerel kayıtlar temizlendi</string>
+    <string name="update_offline_manual_note">Çevrimdışı gizlilik: arka planda ağ bağlantısı yapılmaz. Aşağıdan elle sürümü denetleyebilir veya kanalı açabilirsiniz.</string>
+    <string name="app_update_screen_title">Uygulama Güncelleme Merkezi</string>
+    <string name="app_update_hero_subtitle">Karluk MP3 Pro için özel manuel güncelleme ekranı</string>
+    <string name="app_update_status_idle">Manuel sürüm denetimine hazır. Arka planda hiçbir ağ isteği yapılmaz.</string>
+    <string name="about_auto_scroll_pause">Kaydırmayı Duraklat</string>
+    <string name="about_auto_scroll_resume">Otomatik Kaydır</string>
+    <string name="settings_data_sovereignty">Veri Egemenliği ve Şifreleme</string>
+    <string name="settings_data_sovereignty_desc">JSON, Markdown veya SQLite dışa/içe aktarım • Yerel AES-256-GCM şifreleme</string>
+    <string name="sovereignty_encryption_title">Yerel Şifreleme (AES-256-GCM)</string>
+    <string name="sovereignty_encryption_desc">Hassas yerel tercihler ve yer imleri cihazınızda Android Keystore destekli AES-256-GCM ile şifrelenerek saklanır.</string>
+    <string name="sovereignty_encryption_active">Şifreli Kasa Etkin</string>
+    <string name="sovereignty_export_heading">Açık Biçimde Dışa Aktar</string>
+    <string name="sovereignty_import_heading">Yedekten Geri Yükle</string>
+    <string name="sovereignty_export_json">JSON Dışa Aktar</string>
+    <string name="sovereignty_export_markdown">Markdown Dışa Aktar</string>
+    <string name="sovereignty_export_sqlite">SQLite Dışa Aktar</string>
+    <string name="sovereignty_import_json">JSON İçe Aktar</string>
+    <string name="sovereignty_import_sqlite">SQLite İçe Aktar</string>
+    <string name="sovereignty_export_success">Yedek başarıyla dışa aktarıldı (%1$s)</string>
+    <string name="sovereignty_import_success">Veriler başarıyla geri yüklendi (%1$s)</string>
+    <string name="sovereignty_import_invalid">Geçersiz veya bozuk yedek dosyası</string>
+    <string name="filtered_music_agent_note">Özel ses filtresi ajanı şarkı, müzik, çalgı, DJ ve beatbox dosyalarını engeller; neşid ve sesli davetleri korur.</string>
+    <string name="err_friendly_io">Yerel dosya okunamadı veya kaydedilemedi</string>
+    <string name="err_friendly_permission">Gerekli ses veya depolama izni eksik</string>
+    <string name="err_friendly_network">Şu anda ağ bağlantısı yok</string>
+    <string name="err_friendly_generic">İşlem tamamlanamadı, lütfen tekrar deneyin</string>
+    <string name="qb_intro_video_badge">Kutadgu Bilig Destanı • Karluk</string>
+    <string name="qb_intro_mute_cd">Tanıtım videosunun sesini kapat</string>
+    <string name="qb_intro_unmute_cd">Tanıtım videosunun sesini aç</string>
+    <string name="about_qutadghu_title">Kutadgu Bilig ve Eklenme Amacı</string>
+    <string name="about_qutadghu_intro">Kutadgu Bilig, büyük Uygur bilgini Yusuf Has Hacip tarafından 1069–1070 yıllarında Kaşgar\'da kaleme alınmış; ahlak, adalet, hikmet ve devlet yönetimi ilkelerini bir araya getiren ölümsüz bir destandır.</string>
+    <string name="about_qutadghu_purpose">Kutadgu Bilig\'in bu uygulamaya eklenmesindeki temel amaç, zamanı bilinçli ve verimli biçimde yönetmeye yardımcı olmak ve Kutadgu Bilig\'e olan ilgiyi artırmaktır.</string>
+    <string name="qb_menu_karluk_theme_title">Karluk Okuma Modu</string>
+    <string name="qb_menu_day_mode">Gündüz</string>
+    <string name="qb_menu_night_mode">Gece</string>
+    <string name="qb_menu_font_size">Yazı Boyutu</string>
+    <string name="qb_menu_sort_chapters">Bölümleri Sırala</string>
+    <string name="qb_sort_default">Varsayılan</string>
+    <string name="qb_sort_ethics_first">Önce Ahlak</string>
+    <string name="qb_sort_statecraft_first">Önce Devlet</string>
+    <string name="qb_sort_title_az">A–Z</string>
+    <string name="idkah_50_wisdoms_title">Id Kah • Kutadgu Bilig 50 Hikmet</string>
+    <string name="idkah_50_wisdoms_subtitle">Yusuf Has Hacip\'ten seçme öğütler</string>
+    <string name="wisdom_cat_all">Tümü</string>
+    <string name="wisdom_cat_ethics">Ahlaki Terbiye</string>
+    <string name="wisdom_cat_statecraft">Siyaset ve Devlet</string>
+    <string name="wisdom_cat_social">Sosyal Yaşam</string>
+</resources>

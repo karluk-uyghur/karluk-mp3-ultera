@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Karluk MP3 Pro</string>
+    <string name="app_subtitle">Ultimate Edition</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Nasheeds</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_add_files">Add</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to Karluk</string>
+    <string name="onboarding_perm_title">Nasheed File Access</string>
+    <string name="onboarding_perm_desc">Grant audio access to automatically discover Nasheeds on your device, or pick specific directories safely via Storage Access Framework.</string>
+    <string name="onboarding_grant_button">Allow Nasheed Access</string>
+    <string name="onboarding_pick_folder">Add Directory (SAF)</string>
+    <string name="onboarding_open_settings">Open App Settings</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_now_playing">Now Playing</string>
+    <string name="home_no_track">No Nasheed Selected</string>
+    <string name="home_tap_to_scan">Tap Nasheeds or Add to load Nasheed files</string>
+    <string name="home_quick_library">Nasheed List</string>
+    <string name="home_quick_favorites">Favorites</string>
+    <string name="home_quick_equalizer">Equalizer</string>
+    <string name="home_quick_files">Add Files</string>
+    <string name="home_quick_history">History</string>
+    <string name="home_quick_sleep">Auto-Stop Timer</string>
+    <string name="home_recent_tracks">Recently Played</string>
+    <string name="home_tracks_count">%1$d nasheeds</string>
+
+    <!-- Library Tabs & Actions -->
+    <string name="library_title">Nasheeds</string>
+    <string name="tab_all_songs">All Nasheeds</string>
+    <string name="tab_albums">Collections</string>
+    <string name="tab_artists">Reciters</string>
+    <string name="tab_folders">Directories</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_recent">Recent</string>
+    <string name="action_play_all">Play All</string>
+    <string name="action_shuffle_all">Shuffle</string>
+    <string name="action_rescan">Rescan</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_filter_format">Format</string>
+    <string name="action_select">Select</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_confirm_title">Delete Nasheed?</string>
+    <string name="action_delete_confirm_msg">Remove \"%1$s\" from the Nasheed list?</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_create">Create</string>
+    <string name="action_add_to_playlist">Add to List</string>
+    <string name="action_add_to_queue">Add to Queue</string>
+    <string name="action_play_next">Play Next</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_save">Save</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_play">Play</string>
+    <string name="action_share">Share</string>
+    <string name="rename_nasheed_title">Rename Nasheed</string>
+    <string name="rename_nasheed_hint">New Nasheed title</string>
+    <string name="library_menu_title">Views &amp; Filters</string>
+    <string name="library_category">Category</string>
+    <string name="share_failed">Unable to share this Nasheed</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <!-- Sort & Filter -->
+    <string name="sort_title">Title</string>
+    <string name="sort_artist">Reciter</string>
+    <string name="sort_date_added">Date Added</string>
+    <string name="sort_duration">Duration</string>
+    <string name="filter_all_formats">All Formats</string>
+
+    <!-- Empty & Error States -->
+    <string name="empty_library_title">No Nasheeds Found</string>
+    <string name="empty_library_desc">Scan your device storage or import MP3, Opus, AAC, M4A, FLAC, WAV, or OGG Nasheeds from any directory.</string>
+    <string name="empty_favorites_title">No Favorites Yet</string>
+    <string name="empty_favorites_desc">Tap the heart icon on any Nasheed to save it to your favorites.</string>
+    <string name="empty_playlists_title">No Playlists Yet</string>
+    <string name="empty_playlists_desc">Create custom lists to organize your Nasheeds.</string>
+    <string name="empty_history_title">No Playback History</string>
+    <string name="empty_history_desc">Nasheeds you listen to will appear here automatically.</string>
+    <string name="empty_queue_title">Queue is Empty</string>
+    <string name="empty_queue_desc">Play a Nasheed or add items to build your playback queue.</string>
+    <string name="permission_denied_title">Audio Permission Needed</string>
+    <string name="permission_denied_desc">Device scanning requires audio permission, or you can pick files/directories directly without permission.</string>
+    <string name="playback_error_title">Playback Error</string>
+    <string name="unknown_artist">Unknown Reciter</string>
+    <string name="unknown_album">General Collection</string>
+
+    <!-- Now Playing & Lyrics -->
+    <string name="now_playing_title">Now Playing</string>
+    <string name="now_playing_custom_bg">Nasheed Background</string>
+    <string name="now_playing_custom_bg_change">Change Background</string>
+    <string name="now_playing_custom_bg_reset">Remove Nasheed Background</string>
+    <string name="playback_speed">Speed</string>
+    <string name="lyrics_title">Text &amp; Script</string>
+    <string name="lyrics_import_lrc">Import .LRC</string>
+    <string name="lyrics_edit">Edit Text</string>
+    <string name="lyrics_empty_title">No Text Available</string>
+    <string name="lyrics_empty_desc">Import a synchronized .lrc file or paste text manually to follow along in real time.</string>
+    <string name="lyrics_hint">Paste [mm:ss.xx] LRC lines or plain text…</string>
+
+    <!-- Playlists & Queue -->
+    <string name="playlists_new">New List</string>
+    <string name="playlists_name_hint">List name</string>
+    <string name="playlists_songs_count">%1$d nasheeds</string>
+    <string name="queue_title">Playback Queue</string>
+    <string name="queue_save_as_playlist">Save as List</string>
+    <string name="queue_clear">Clear Queue</string>
+
+    <!-- Equalizer & Audio Effects -->
+    <string name="equalizer_title">Equalizer &amp; Effects</string>
+    <string name="equalizer_enable">Enable Equalizer</string>
+    <string name="equalizer_unsupported">Hardware equalizer is not available; using software DSP.</string>
+    <string name="equalizer_summary">5-Band EQ • Bass Boost • 3D • Balance</string>
+    <string name="equalizer_presets_title">Equalizer Presets</string>
+    <string name="preset_flat">Flat</string>
+    <string name="preset_bass_boost">Bass Boost</string>
+    <string name="preset_classical">Classical</string>
+    <string name="preset_pop">Pop</string>
+    <string name="preset_rock">Rock</string>
+    <string name="preset_jazz">Jazz</string>
+    <string name="preset_hiphop">Deep</string>
+    <string name="preset_vocal">Speech</string>
+    <string name="preset_acoustic">Acoustic</string>
+    <string name="preset_treble_boost">Treble Boost</string>
+    <string name="preset_custom">Custom</string>
+    <string name="effect_bass_boost">Bass Boost</string>
+    <string name="effect_virtualizer">3D Spatial</string>
+    <string name="effect_loudness">Loudness Enhancer</string>
+    <string name="effect_balance">L / R Balance</string>
+    <string name="effect_not_supported">Not supported by device</string>
+
+    <!-- Search -->
+    <string name="search_title">Search Nasheeds</string>
+    <string name="search_hint">Search Nasheeds, reciters, collections, formats…</string>
+    <string name="search_recent">Recent Searches</string>
+    <string name="search_no_results">No matching Nasheeds found</string>
+
+    <!-- Add Files & File Manager -->
+    <string name="files_title">Add Files</string>
+    <string name="files_pick_audio">Pick Nasheed Files</string>
+    <string name="files_pick_audio_desc">Select MP3, Opus, AAC, M4A, FLAC, WAV, OGG files</string>
+    <string name="files_pick_folder">Add Directory</string>
+    <string name="files_pick_folder_desc">Grant persistent access to a directory via SAF</string>
+    <string name="files_scan_device">Scan Device Nasheeds</string>
+    <string name="files_scan_device_desc">Refresh Nasheeds from MediaStore</string>
+    <string name="files_added_folders">Added Directories</string>
+    <string name="files_excluded_folders">Excluded Directories</string>
+    <string name="files_supported_formats">Supported: MP3, OPUS, AAC, M4A, FLAC, WAV, OGG</string>
+    <string name="files_details">Nasheed Details</string>
+    <string name="files_exclude_folder">Hide Directory</string>
+    <string name="files_restore_folder">Restore Directory</string>
+
+    <!-- Auto-Stop Timer & History -->
+    <string name="sleep_timer_title">Auto-Stop Timer</string>
+    <string name="sleep_timer_off">Timer Off</string>
+    <string name="sleep_timer_end_track">End of Current Nasheed</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_remaining">Remaining: %1$s</string>
+    <string name="history_title">Playback History</string>
+    <string name="history_clear">Clear History</string>
+    <string name="history_plays">%1$d plays</string>
+
+    <!-- Settings, Theme Studio, Storage, About -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme_studio">Theme Studio</string>
+    <string name="settings_equalizer">Equalizer &amp; Audio Effects</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_resume_playback">Resume last Nasheed on launch</string>
+    <string name="settings_gapless">Gapless playback</string>
+    <string name="settings_library">Nasheeds &amp; Auto Scan</string>
+    <string name="settings_auto_scan">Auto scan on startup</string>
+    <string name="settings_storage">Storage Information</string>
+    <string name="settings_privacy">Privacy &amp; Data</string>
+    <string name="settings_privacy_note">100%% Offline-first. Your Nasheeds and history never leave your device.</string>
+    <string name="settings_about">About Karluk MP3 Pro</string>
+
+    <!-- Theme Studio & Day/Night Mode -->
+    <string name="theme_night_mode">Night Mode</string>
+    <string name="theme_day_mode">Day Mode</string>
+    <string name="settings_day_night_mode">Night / Day Mode</string>
+    <string name="theme_mode">Theme Atmosphere</string>
+    <string name="theme_dark_navy">Night Mode (Deep Navy)</string>
+    <string name="theme_midnight_violet">Midnight Violet</string>
+    <string name="theme_ocean_blue">Royal Ocean</string>
+    <string name="theme_light_frost">Day Mode (Silver Frost)</string>
+    <string name="theme_accent">Accent Lighting</string>
+    <string name="theme_glass_opacity">Glass Transparency</string>
+    <string name="theme_reduced_motion">Reduced Motion</string>
+    <string name="theme_low_power">Low-Power Mode (Simpler Effects)</string>
+    <string name="theme_custom_bg_title">Background Image</string>
+    <string name="theme_custom_bg_pick">Choose from Gallery</string>
+    <string name="theme_custom_bg_active">Using custom gallery wallpaper</string>
+    <string name="theme_custom_bg_default">Default theme background</string>
+    <string name="theme_custom_bg_reset">Reset Background</string>
+
+    <!-- Storage & About -->
+    <string name="storage_title">Storage Information</string>
+    <string name="storage_total_tracks">Total Nasheeds</string>
+    <string name="storage_total_size">Total Size</string>
+    <string name="storage_cache_size">Thumbnail Cache</string>
+    <string name="storage_clear_cache">Clear Cache</string>
+    <string name="storage_by_format">Nasheeds by Format</string>
+    <string name="about_version_format">Version %1$s (%2$d)</string>
+    <string name="about_desc">Professional offline-first multilingual Nasheed player crafted with Kotlin, Jetpack Compose, and AndroidX Media3 ExoPlayer.</string>
+    <string name="about_copyright_title">Copyright &amp; Usage Notice</string>
+    <string name="about_copyright_notice">All copyright of this application belongs exclusively to its developer. Tampering with, breaking, or modifying the app without permission is prohibited. This app was created out of personal passion and must never be used for any malicious or harmful purposes.</string>
+
+    <!-- Text Color & File Menu Enhancements -->
+    <string name="settings_text_color">Text Color</string>
+    <string name="text_color_auto">Auto (Theme)</string>
+    <string name="text_color_white">Pure White</string>
+    <string name="text_color_cyan">Sky Cyan</string>
+    <string name="text_color_gold">Golden Amber</string>
+    <string name="text_color_emerald">Emerald Mint</string>
+    <string name="text_color_rose">Rose Coral</string>
+    <string name="text_color_obsidian">Dark Ink</string>
+    <string name="files_imported_files">Added Nasheed Files</string>
+    <string name="files_clear_added_folders">Remove Added Directories</string>
+    <string name="files_more_options">More Options</string>
+    <string name="playback_speed_label">Playback Speed</string>
+
+    <!-- Recycle Bin (Trash), Manual Color, Updates & Interactions -->
+    <string name="trash_title">Recycle Bin</string>
+    <string name="trash_subtitle_count">%d items</string>
+    <string name="trash_empty_action">Empty Bin</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_forever">Delete Forever</string>
+    <string name="trash_empty_title">Recycle Bin is Empty</string>
+    <string name="trash_empty_desc">Deleted Nasheeds and directories appear here before permanent removal from your phone.</string>
+    <string name="trash_moved_notice">Moved to Recycle Bin</string>
+    <string name="trash_restored_notice">Restored to Library</string>
+    <string name="trash_emptied_notice">Permanently deleted from app and device</string>
+    <string name="trash_confirm_permanent">Delete Permanently?</string>
+    <string name="trash_confirm_permanent_desc">This will permanently remove the selected items from both the app and your phone storage.</string>
+
+    <string name="text_color_manual">Manual Color Picker</string>
+    <string name="text_color_hue">Hue</string>
+    <string name="text_color_saturation">Saturation</string>
+    <string name="text_color_brightness">Brightness</string>
+    <string name="text_color_preview">Sample Uyghur &amp; Nasheed Preview • قارلۇق نەشىد</string>
+    <string name="text_color_apply">Apply Color</string>
+    <string name="text_color_reset">Reset Auto</string>
+    <string name="text_color_custom_badge">Custom</string>
+
+    <string name="storage_cache_cleared">Artwork cache cleared</string>
+    <string name="storage_largest_tracks">Largest Nasheeds</string>
+
+    <string name="settings_updates">App Updates</string>
+    <string name="update_channel_subtitle">Telegram Channel: https://t.me/aplirim2026</string>
+    <string name="update_check_now">Check for Updates</string>
+    <string name="update_available_title">New Version v%s Available</string>
+    <string name="update_available_desc">A newer release is available on our Telegram channel. Open the channel to download and install.</string>
+    <string name="update_download_telegram">Download on Telegram</string>
+    <string name="update_open_channel">Open Updates Channel</string>
+    <string name="update_up_to_date">You are using the latest version (v%s)</string>
+    <string name="update_check_failed">Unable to check updates right now</string>
+    <string name="recent_edit_hint">Long-press to delete or reorder</string>
+
+    <string name="update_dialog_title">App Update</string>
+    <string name="update_checking_msg">Connecting to Telegram channel to check the latest version...</string>
+    <string name="update_check_version">Check App Version</string>
+    <string name="update_download_latest">Download Latest Version</string>
+    <string name="update_current_version_label">Installed Version: v%s</string>
+    <string name="update_latest_version_label">Latest on Channel: v%s</string>
+
+    <string name="history_select_to_delete">Select</string>
+    <string name="history_delete_selected">Delete Selected (%d)</string>
+    <string name="history_clear_all">Clear All</string>
+    <string name="history_select_all">Select All</string>
+    <string name="history_remove_only_desc">Remove \"%s\" from Recently Played? The Nasheed will remain in your library and phone.</string>
+    <string name="history_clear_confirm_desc">Clear all Recently Played history? Your Nasheeds will remain safely in your library and phone.</string>
+    <string name="history_removed_notice">Removed from history</string>
+    <string name="music_filter_skipped_notice">%d non-Nasheed track(s) separated into Filtered Music</string>
+
+    <string name="settings_share_app">Share This App</string>
+    <string name="settings_share_app_desc">Send via Plus Messenger, Telegram, Bluetooth &amp; social apps</string>
+    <string name="share_app_chooser_title">Share Karluk MP3 Pro</string>
+    <string name="share_app_message">Karluk MP3 Pro — Offline Nasheed Player: https://t.me/aplirim2026</string>
+
+    <string name="filtered_music_folder_title">Filtered Music</string>
+    <string name="filtered_music_folder_desc">Detected DJ / instrumental tracks • %d</string>
+    <string name="filtered_music_banner_desc">Tracks detected as DJ or instrumental music are placed here automatically. Listen to verify and grant move permission to restore any Nasheed into your normal Nasheed library.</string>
+    <string name="filtered_music_empty_title">No Filtered Tracks</string>
+    <string name="filtered_music_empty_desc">No DJ or instrumental tracks have been separated.</string>
+    <string name="filtered_music_move_action">Move to Nasheeds</string>
+    <string name="filtered_music_move_selected">Move Selected (%d)</string>
+    <string name="filtered_music_move_permission_title">Move Permission</string>
+    <string name="filtered_music_move_permission_desc">Confirm \"%1$s\" is a Nasheed (not DJ or instrumental) and allow moving it to the normal Nasheed library?</string>
+    <string name="filtered_music_move_batch_permission_desc">Allow moving %1$d selected file(s) into the normal Nasheed library?</string>
+    <string name="filtered_music_move_confirm">Allow &amp; Move</string>
+    <string name="filtered_music_moved_notice">Moved to normal Nasheed library</string>
+
+    <string name="about_sharia_notice_title">Usage &amp; Religious Responsibility</string>
+    <string name="about_sharia_notice_body">This app is strictly not intended for listening to songs, music, or anything prohibited under Islamic Sharia, and includes a dedicated built-in feature to block music, DJ tracks, and instruments. Every Muslim must remember that Allah is ever-watchful over them.</string>
+
+    <!-- Font Size, Upgraded Glass & Plus Messenger Support -->
+    <string name="theme_font_size">Font Size</string>
+    <string name="font_size_small">Small</string>
+    <string name="font_size_normal">Normal</string>
+    <string name="font_size_large">Large</string>
+    <string name="font_size_xlarge">Extra Large</string>
+    <string name="font_size_preview">Karluk MP3 Pro — Sample Text Size Preview</string>
+    <string name="theme_glass_preview">Frosted Glass Preview</string>
+    <string name="theme_glass_clear">Clear</string>
+    <string name="theme_glass_frosted">Frosted</string>
+    <string name="share_choose_target_title">Choose Where to Share</string>
+    <string name="share_other_apps">Other Apps &amp; Bluetooth</string>
+    <string name="share_with_app">Share via %1$s</string>
+    <string name="update_choose_client">Choose App for Updates</string>
+    <string name="update_open_with">Open with %1$s</string>
+
+    <!-- Qutadghu Bilik Uyghur Epic Library -->
+    <string name="qb_library_title">Qutadghu Bilik</string>
+    <string name="qb_library_subtitle">Uyghur Epic • Ethics &amp; Statecraft</string>
+    <string name="qb_mode_nasheeds">Nasheeds</string>
+    <string name="qb_mode_books">Uyghur Epic</string>
+    <string name="qb_home_spotlight_tag">Qutadghu Bilik • Uyghur Epic</string>
+    <string name="qb_home_open_cta">Open</string>
+    <string name="qb_daily_moral_title">Daily Epic Wisdom</string>
+    <string name="qb_continue_reading">Continue Reading</string>
+    <string name="qb_search_hint">Search chapters, statecraft, ethics, keywords…</string>
+    <string name="qb_filter_moral_core">Core Wisdom (%1$d)</string>
+    <string name="qb_filter_saved">Saved (%1$d)</string>
+    <string name="qb_filter_all">All (%1$d)</string>
+    <string name="qb_books_heading">Qutadghu Bilik Books (3)</string>
+    <string name="qb_sections_heading">Epic &amp; Statecraft Chapters (%1$d)</string>
+    <string name="qb_sections_count">%1$d chapters</string>
+    <string name="qb_pages_count">%1$d pages</string>
+    <string name="qb_four_virtues_title">Four Symbolic Pillars of the Epic</string>
+    <string name="qb_book_overview_title">Purpose &amp; Historical Significance</string>
+    <string name="qb_book_citation_title">Scholarly Reference</string>
+    <string name="qb_moral_core_badge">Core Wisdom</string>
+    <string name="qb_moral_lesson_heading">Core Teaching &amp; Counsel</string>
+    <string name="qb_summary_heading">Chapter Summary &amp; Meaning</string>
+    <string name="qb_key_points_heading">Key Insights</string>
+    <string name="qb_keywords_heading">Core Concepts</string>
+    <string name="qb_prev_chapter">Previous</string>
+    <string name="qb_next_chapter">Next</string>
+    <string name="qb_bookmark_save">Save Chapter</string>
+    <string name="qb_bookmark_saved">Saved</string>
+    <string name="qb_share_wisdom">Share Excerpt</string>
+    <string name="qb_empty_results_title">No Matching Chapters</string>
+    <string name="qb_empty_results_desc">Clear your search or select All Pillars to view all teachings.</string>
+    <string name="qb_pillar_all">All</string>
+    <string name="qb_pillar_politics">Politics &amp; Statecraft</string>
+    <string name="qb_pillar_speech">Speech Ethics</string>
+    <string name="qb_pillar_family">Family &amp; Youth</string>
+    <string name="qb_pillar_justice">Justice &amp; Truth</string>
+    <string name="qb_pillar_humility">Humility &amp; Contentment</string>
+    <string name="qb_pillar_social">Hospitality &amp; Conduct</string>
+    <string name="qb_pillar_wisdom">Wisdom &amp; Duty</string>
+
+    <!-- v2.0.0 Karluk Center Hub, Carousel, Dedicated App Update, Data Sovereignty & Clean Uninstall -->
+    <string name="nav_idkah">Karluk</string>
+    <string name="idkah_screen_title">Karluk • Qutadghu Bilik Wisdom</string>
+    <string name="idkah_hero_subtitle">Yusuf Khass Hajib\'s curated gallery of Ethics &amp; Statecraft</string>
+    <string name="idkah_daily_counsel_badge">Excerpt of Today</string>
+    <string name="idkah_open_full_library">Full Reading</string>
+    <string name="idkah_explore_by_virtue">Explore Ethics &amp; Statecraft by Theme</string>
+    <string name="qb_toc_title">Table of Contents</string>
+    <string name="qb_toc_menu_cd">Menu &amp; Filters</string>
+    <string name="qb_toc_menu_title">Karluk Reading Settings</string>
+    <string name="qb_filter_ethics">Ethics (%1$d)</string>
+    <string name="qb_filter_statecraft">Statecraft &amp; Law (%1$d)</string>
+    <string name="qb_domain_ethics_badge">Ethics</string>
+    <string name="qb_domain_statecraft_badge">Statecraft</string>
+    <string name="qb_domain_both_badge">Ethics • Statecraft</string>
+    <string name="qb_menu_search_toggle">Search Chapters</string>
+    <string name="qb_menu_pillars_info">Four Symbolic Pillars</string>
+    <string name="qb_carousel_counter">%1$d / %2$d</string>
+    <string name="qb_carousel_prev_cd">Previous Excerpt</string>
+    <string name="qb_carousel_next_cd">Next Excerpt</string>
+    <string name="qb_carousel_pause_cd">Pause Auto-Rotation</string>
+    <string name="qb_carousel_play_cd">Resume Auto-Rotation</string>
+    <string name="qb_carousel_read_chapter">Read Excerpt</string>
+    <string name="settings_clean_wipe">Clean Uninstall Wipe &amp; Shred</string>
+    <string name="settings_clean_wipe_desc">Securely shred encrypted local vault, preferences, bookmarks, cache, history &amp; logs</string>
+    <string name="settings_clean_wipe_confirm_title">Confirm Clean Wipe</string>
+    <string name="settings_clean_wipe_confirm_msg">This securely shreds the AES-256 encrypted local vault and clears bookmarks, cached artwork, history, and local logs. Your Nasheed audio files remain safely on your phone.</string>
+    <string name="settings_clean_wipe_confirm_btn">Clean Wipe</string>
+    <string name="settings_clean_wipe_done">Encrypted vault, cache, reading progress, and local logs securely wiped</string>
+    <string name="update_offline_manual_note">Offline-first privacy: zero background network checks. Tap below to check version manually or open our channel in Telegram or Plus Messenger.</string>
+    <string name="app_update_screen_title">App Update Center</string>
+    <string name="app_update_hero_subtitle">Dedicated manual update hub for Karluk MP3 Pro</string>
+    <string name="app_update_status_idle">Manual update check ready. No background connections are ever made.</string>
+    <string name="about_auto_scroll_pause">Pause Scroll</string>
+    <string name="about_auto_scroll_resume">Auto Scroll</string>
+    <string name="settings_data_sovereignty">Data Sovereignty &amp; Encryption</string>
+    <string name="settings_data_sovereignty_desc">Export/import in JSON, Markdown, or SQLite • AES-256-GCM encryption at rest</string>
+    <string name="sovereignty_encryption_title">Local Encryption at Rest (AES-256-GCM)</string>
+    <string name="sovereignty_encryption_desc">Sensitive local profile, bookmarks, and preferences snapshot are encrypted on-device with Android Keystore AES-256-GCM.</string>
+    <string name="sovereignty_encryption_active">Encrypted Vault Active</string>
+    <string name="sovereignty_export_heading">Open-Format Backup Export</string>
+    <string name="sovereignty_import_heading">Restore &amp; Migration Import</string>
+    <string name="sovereignty_export_json">Export JSON</string>
+    <string name="sovereignty_export_markdown">Export Markdown</string>
+    <string name="sovereignty_export_sqlite">Export SQLite</string>
+    <string name="sovereignty_import_json">Import JSON</string>
+    <string name="sovereignty_import_sqlite">Import SQLite</string>
+    <string name="sovereignty_export_success">Backup exported cleanly (%1$s)</string>
+    <string name="sovereignty_import_success">Data restored cleanly (%1$s)</string>
+    <string name="sovereignty_import_invalid">Invalid or corrupted backup file</string>
+    <string name="filtered_music_agent_note">Dedicated Sharia Audio Filter Agent blocks songs, instruments, DJ, and beatbox while protecting pure vocal Nasheeds and spoken audio dawah.</string>
+    <string name="err_friendly_io">Unable to read or save local file cleanly</string>
+    <string name="err_friendly_permission">Required storage or audio permission is missing</string>
+    <string name="err_friendly_network">No network connection available right now</string>
+    <string name="err_friendly_generic">Operation could not be completed safely</string>
+    <string name="qb_intro_video_badge">Qutadghu Bilik Epic • Karluk</string>
+    <string name="qb_intro_mute_cd">Mute intro video</string>
+    <string name="qb_intro_unmute_cd">Unmute intro video</string>
+    <string name="about_qutadghu_title">About Qutadghu Bilik &amp; Purpose</string>
+    <string name="about_qutadghu_intro">Qutadghu Bilik (Wisdom of Royal Glory) is the timeless Uyghur epic written by Yusuf Khass Hajib in Kashgar (1069–1070), bringing together noble ethics, justice, wisdom, and principles of statecraft.</string>
+    <string name="about_qutadghu_purpose">The main purpose of including Qutadghu Bilik inside this app is to help you manage your time meaningfully while listening and to spark deeper interest in reading Qutadghu Bilik.</string>
+    <string name="qb_menu_karluk_theme_title">Karluk Reading Mode</string>
+    <string name="qb_menu_day_mode">Day</string>
+    <string name="qb_menu_night_mode">Night</string>
+    <string name="qb_menu_font_size">Text Size</string>
+    <string name="qb_menu_sort_chapters">Sort Chapters</string>
+    <string name="qb_sort_default">Default</string>
+    <string name="qb_sort_ethics_first">Ethics First</string>
+    <string name="qb_sort_statecraft_first">Statecraft First</string>
+    <string name="qb_sort_title_az">A–Z</string>
+    <string name="idkah_50_wisdoms_title">Id Kah • 50 Qutadghu Wisdoms</string>
+    <string name="idkah_50_wisdoms_subtitle">Selected maxims by Yusuf Khass Hajib</string>
+    <string name="wisdom_cat_all">All</string>
+    <string name="wisdom_cat_ethics">Moral Ethics</string>
+    <string name="wisdom_cat_statecraft">Politics &amp; Statecraft</string>
+    <string name="wisdom_cat_social">Social Life</string>
+</resources>
