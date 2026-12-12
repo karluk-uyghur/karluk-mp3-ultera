@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
-    android:oneshot="false">
-    <item android:drawable="@drawable/widget_horseman_frame_0" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_1" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_2" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_3" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_4" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_5" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_6" android:duration="80" />
-    <item android:drawable="@drawable/widget_horseman_frame_7" android:duration="80" />
-</animation-list>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/widget_horseman_vector">
+
+    <target android:name="horse_dust" android:animation="@animator/widget_horse_dust_puff" />
+    <target android:name="horse_gallop_body" android:animation="@animator/widget_horse_body_gallop" />
+    <target android:name="horse_tail" android:animation="@animator/widget_horse_tail_wave" />
+    <target android:name="horse_leg_far_hind" android:animation="@animator/widget_horse_leg_far_hind" />
+    <target android:name="horse_leg_far_fore" android:animation="@animator/widget_horse_leg_far_fore" />
+    <target android:name="horse_leg_near_hind" android:animation="@animator/widget_horse_leg_near_hind" />
+    <target android:name="horse_leg_near_fore" android:animation="@animator/widget_horse_leg_near_fore" />
+    <target android:name="rider_cloak" android:animation="@animator/widget_rider_cloak_wave" />
+    <target android:name="rider_sword" android:animation="@animator/widget_rider_sword_wave" />
+</animated-vector>

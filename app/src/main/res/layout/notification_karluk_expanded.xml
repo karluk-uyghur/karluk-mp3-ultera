@@ -109,16 +109,97 @@
                 android:src="@drawable/ic_karluk_fav_outline" />
         </LinearLayout>
 
-        <!-- Live Canvas Mascot Stage: 16-Band Spectrum + Flying Sparrow (قۇشقاچ) + Galloping Horseman (چەۋەنداز) -->
-        <ImageView
+        <!-- Native SystemUI-RenderThread Mascot Stage: 16-Band Spectrum + Flying Sparrow (قۇشقاچ) + Galloping Horseman (چەۋەنداز) -->
+        <LinearLayout
             android:id="@+id/notif_mascot_stage"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="76dp"
             android:layout_marginTop="2dp"
-            android:contentDescription="@string/widget_karluk_title"
-            android:scaleType="fitXY" />
+            android:layoutDirection="ltr"
+            android:orientation="vertical">
 
-        <!-- Forced-LTR Time Counters (pure TextView weight, zero disallowed <View>) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp">
+
+                <ProgressBar
+                    android:id="@+id/notif_sparrow_anim"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:indeterminate="true"
+                    android:indeterminateDrawable="@drawable/widget_sparrow_spectrum_anim"
+                    android:indeterminateOnly="true"
+                    android:maxHeight="1000dp"
+                    android:maxWidth="1000dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/notif_sparrow_paused"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/widget_karluk_title"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/widget_sparrow_spectrum_paused"
+                    android:visibility="visible" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layoutDirection="ltr">
+
+                <ProgressBar
+                    android:id="@+id/notif_progress_road"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_gravity="bottom"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginBottom="2dp"
+                    android:indeterminate="false"
+                    android:indeterminateOnly="false"
+                    android:max="1000"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/widget_progress_road" />
+
+                <LinearLayout
+                    android:id="@+id/notif_horseman_lane"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_gravity="bottom"
+                    android:layout_marginBottom="1dp"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal">
+
+                    <ProgressBar
+                        android:id="@+id/notif_horseman_anim"
+                        android:layout_width="52dp"
+                        android:layout_height="34dp"
+                        android:indeterminate="true"
+                        android:indeterminateDrawable="@drawable/widget_horseman_anim"
+                        android:indeterminateOnly="true"
+                        android:maxHeight="1000dp"
+                        android:maxWidth="1000dp"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/notif_horseman_paused"
+                        android:layout_width="52dp"
+                        android:layout_height="34dp"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/widget_horseman_paused"
+                        android:visibility="visible" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Forced-LTR Time Counters (Chronometer ticks natively in SystemUI without resetting animations) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -127,14 +208,15 @@
             android:paddingStart="4dp"
             android:paddingEnd="4dp">
 
-            <TextView
+            <Chronometer
                 android:id="@+id/notif_time_current"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
                 android:gravity="start"
                 android:includeFontPadding="false"
-                android:text="00:00"
+                android:maxLines="1"
                 android:textColor="#CCE6F2FF"
                 android:textSize="10sp"
                 android:textStyle="bold" />
@@ -143,8 +225,10 @@
                 android:id="@+id/notif_time_total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:gravity="end"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="00:00"
                 android:textColor="#99CBE0FF"
                 android:textSize="10sp"

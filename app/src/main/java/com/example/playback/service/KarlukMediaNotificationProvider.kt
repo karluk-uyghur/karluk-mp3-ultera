@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.LruCache
 import android.widget.RemoteViews
 import androidx.annotation.OptIn
@@ -27,7 +28,6 @@ import com.example.localization.LocaleHelper
 import com.example.playback.external.ExternalMediaMetadataHelper
 import com.example.widget.KarlukExternalArtworkRenderer
 import com.google.common.collect.ImmutableList
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Custom Media3 Notification Provider that renders Karluk MP3 Pro's signature
@@ -50,7 +50,6 @@ class KarlukMediaNotificationProvider(
     private val cardBgCache = object : LruCache<String, Bitmap>(6) {
         override fun sizeOf(key: String, value: Bitmap): Int = 1
     }
-    private val animTickCounter = AtomicInteger(0)
 
     init {
         ensureNotificationChannel()
@@ -203,38 +202,16 @@ class KarlukMediaNotificationProvider(
             useDarkCardForeground
         )
 
-        val animPhase = if (isPlaying) {
-            animTickCounter.incrementAndGet() * 0.65f
-        } else {
-            animTickCounter.get() * 0.65f
-        }
-        val spectrumLevels = container?.audioProcessor?.spectrumFlow?.value
-
         val artworkBitmap = getOrRenderArtwork(songId, effectiveArtUri, foregroundAccentArgb, useDarkCardForeground)
-        val expandedStageBitmap = runCatching {
-            KarlukExternalArtworkRenderer.renderMascotStageBitmap(
-                widthPx = 460,
-                heightPx = 132,
-                progressFraction = progressFraction,
-                isPlaying = isPlaying,
-                spectrumLevels = spectrumLevels,
-                accentArgb = foregroundAccentArgb,
-                isDark = useDarkCardForeground,
-                animPhase = animPhase
-            )
-        }.getOrNull()
-        val compactStageBitmap = runCatching {
-            KarlukExternalArtworkRenderer.renderMascotStageBitmap(
-                widthPx = 200,
-                heightPx = 86,
-                progressFraction = progressFraction,
-                isPlaying = isPlaying,
-                spectrumLevels = spectrumLevels,
-                accentArgb = foregroundAccentArgb,
-                isDark = useDarkCardForeground,
-                animPhase = animPhase
-            )
-        }.getOrNull()
+        val progressPermille = (progressFraction * 1000f).toInt().coerceIn(0, 1000)
+        val metrics = context.resources.displayMetrics
+        val density = metrics.density.coerceAtLeast(1f)
+        val screenWidthDp = (metrics.widthPixels / density).coerceAtLeast(280f)
+        val notifTrackWidthDp = (screenWidthDp - 68f).coerceIn(180f, 360f)
+        val maxHorseTravelPx = ((notifTrackWidthDp - 52f).coerceAtLeast(80f) * density).toInt()
+        val notifHorseLeftPx = (maxHorseTravelPx * progressFraction).toInt().coerceIn(0, maxHorseTravelPx)
+        val animVis = if (isPlaying) android.view.View.VISIBLE else android.view.View.GONE
+        val pausedVis = if (isPlaying) android.view.View.GONE else android.view.View.VISIBLE
 
         val bgDrawable = when (settings.themeAtmosphere) {
             ThemeAtmosphere.MIDNIGHT_VIOLET -> R.drawable.widget_karluk_bg_violet
@@ -308,7 +285,12 @@ class KarlukMediaNotificationProvider(
                 setTextViewText(R.id.notif_format_badge, formatLabel)
                 setTextColor(R.id.notif_format_badge, foregroundAccentArgb)
 
-                setTextViewText(R.id.notif_time_current, FormatUtils.formatDuration(posMs))
+                setChronometer(
+                    R.id.notif_time_current,
+                    SystemClock.elapsedRealtime() - posMs,
+                    null,
+                    isPlaying
+                )
                 setTextColor(R.id.notif_time_current, timeTextColor)
                 setTextViewText(R.id.notif_time_total, FormatUtils.formatDuration(durMs))
                 setTextColor(R.id.notif_time_total, secondaryTextColor)
@@ -316,9 +298,12 @@ class KarlukMediaNotificationProvider(
                 if (artworkBitmap != null) {
                     setImageViewBitmap(R.id.notif_artwork, artworkBitmap)
                 }
-                if (expandedStageBitmap != null) {
-                    setImageViewBitmap(R.id.notif_mascot_stage, expandedStageBitmap)
-                }
+                setViewVisibility(R.id.notif_sparrow_anim, animVis)
+                setViewVisibility(R.id.notif_sparrow_paused, pausedVis)
+                setViewVisibility(R.id.notif_horseman_anim, animVis)
+                setViewVisibility(R.id.notif_horseman_paused, pausedVis)
+                setProgressBar(R.id.notif_progress_road, 1000, progressPermille, false)
+                setViewPadding(R.id.notif_horseman_lane, notifHorseLeftPx, 0, 0, 0)
 
                 setImageViewResource(
                     R.id.notif_btn_fav,
@@ -368,9 +353,10 @@ class KarlukMediaNotificationProvider(
                 if (artworkBitmap != null) {
                     setImageViewBitmap(R.id.notif_compact_artwork, artworkBitmap)
                 }
-                if (compactStageBitmap != null) {
-                    setImageViewBitmap(R.id.notif_compact_mascot, compactStageBitmap)
-                }
+                setViewVisibility(R.id.notif_compact_sparrow_anim, animVis)
+                setViewVisibility(R.id.notif_compact_sparrow_paused, pausedVis)
+                setViewVisibility(R.id.notif_compact_horse_anim, animVis)
+                setViewVisibility(R.id.notif_compact_horse_paused, pausedVis)
 
                 setImageViewResource(
                     R.id.notif_compact_btn_play_pause,

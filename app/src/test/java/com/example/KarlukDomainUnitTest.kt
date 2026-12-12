@@ -617,6 +617,7 @@ class KarlukDomainUnitTest {
             "ImageView",
             "ImageButton",
             "TextView",
+            "Chronometer",
             "ProgressBar"
         )
         val layoutNames = listOf(

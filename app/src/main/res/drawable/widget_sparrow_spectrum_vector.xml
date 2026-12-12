@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="46dp"
+    android:viewportWidth="320"
+    android:viewportHeight="46">
+
+    <path android:fillColor="#77FFD45A" android:pathData="M10,38.0 L310,38.0 L310,39.1 L10,39.1 Z" />
+
+    <!-- 16 Animated Gradient Bars spanning full width -->
+    <group android:name="bar_up_0" android:pivotX="19.5" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M15,25 L24,25 L24,38.0 L15,38.0 Z" />
+        <path android:fillColor="#FF26E6B8" android:pathData="M15,25 L24,25 L24,28.5 L15,28.5 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M15,22.5 L24,22.5 L24,23.8 L15,23.8 Z" />
+    </group>
+    <group android:name="bar_ref_0" android:pivotX="19.5" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M15,39.5 L24,39.5 L24,42.3 L15,42.3 Z" />
+    </group>
+
+    <group android:name="bar_up_1" android:pivotX="38.2" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M33.7,21 L42.7,21 L42.7,38.0 L33.7,38.0 Z" />
+        <path android:fillColor="#FF26E6B8" android:pathData="M33.7,21 L42.7,21 L42.7,26.0 L33.7,26.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M33.7,18.5 L42.7,18.5 L42.7,19.8 L33.7,19.8 Z" />
+    </group>
+    <group android:name="bar_ref_1" android:pivotX="38.2" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M33.7,39.5 L42.7,39.5 L42.7,42.8 L33.7,42.8 Z" />
+    </group>
+
+    <group android:name="bar_up_2" android:pivotX="56.9" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M52.4,22 L61.4,22 L61.4,38.0 L52.4,38.0 Z" />
+        <path android:fillColor="#FF26E6B8" android:pathData="M52.4,22 L61.4,22 L61.4,27.0 L52.4,27.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M52.4,19.5 L61.4,19.5 L61.4,20.8 L52.4,20.8 Z" />
+    </group>
+    <group android:name="bar_ref_2" android:pivotX="56.9" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M52.4,39.5 L61.4,39.5 L61.4,42.6 L52.4,42.6 Z" />
+    </group>
+
+    <group android:name="bar_up_3" android:pivotX="75.6" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M71.1,16.5 L80.1,16.5 L80.1,38.0 L71.1,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M71.1,16.5 L80.1,16.5 L80.1,25.5 L71.1,25.5 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M71.1,16.5 L80.1,16.5 L80.1,20.0 L71.1,20.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M71.1,14.0 L80.1,14.0 L80.1,15.3 L71.1,15.3 Z" />
+    </group>
+    <group android:name="bar_ref_3" android:pivotX="75.6" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M71.1,39.5 L80.1,39.5 L80.1,43.4 L71.1,43.4 Z" />
+    </group>
+
+    <group android:name="bar_up_4" android:pivotX="94.3" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M89.8,14.0 L98.8,14.0 L98.8,38.0 L89.8,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M89.8,14.0 L98.8,14.0 L98.8,24.5 L89.8,24.5 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M89.8,14.0 L98.8,14.0 L98.8,18.5 L89.8,18.5 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M89.8,11.5 L98.8,11.5 L98.8,12.8 L89.8,12.8 Z" />
+    </group>
+    <group android:name="bar_ref_4" android:pivotX="94.3" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M89.8,39.5 L98.8,39.5 L98.8,43.8 L89.8,43.8 Z" />
+    </group>
+
+    <group android:name="bar_up_5" android:pivotX="113.0" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M108.5,18.0 L117.5,18.0 L117.5,38.0 L108.5,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M108.5,18.0 L117.5,18.0 L117.5,26.0 L108.5,26.0 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M108.5,18.0 L117.5,18.0 L117.5,21.0 L108.5,21.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M108.5,15.5 L117.5,15.5 L117.5,16.8 L108.5,16.8 Z" />
+    </group>
+    <group android:name="bar_ref_5" android:pivotX="113.0" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M108.5,39.5 L117.5,39.5 L117.5,43.2 L108.5,43.2 Z" />
+    </group>
+
+    <group android:name="bar_up_6" android:pivotX="131.7" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M127.2,12.5 L136.2,12.5 L136.2,38.0 L127.2,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M127.2,12.5 L136.2,12.5 L136.2,24.0 L127.2,24.0 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M127.2,12.5 L136.2,12.5 L136.2,17.5 L127.2,17.5 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M127.2,10.0 L136.2,10.0 L136.2,11.3 L127.2,11.3 Z" />
+    </group>
+    <group android:name="bar_ref_6" android:pivotX="131.7" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M127.2,39.5 L136.2,39.5 L136.2,44.2 L127.2,44.2 Z" />
+    </group>
+
+    <group android:name="bar_up_7" android:pivotX="150.4" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M145.9,14.5 L154.9,14.5 L154.9,38.0 L145.9,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M145.9,14.5 L154.9,14.5 L154.9,25.0 L145.9,25.0 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M145.9,14.5 L154.9,14.5 L154.9,19.0 L145.9,19.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M145.9,12.0 L154.9,12.0 L154.9,13.3 L145.9,13.3 Z" />
+    </group>
+    <group android:name="bar_ref_7" android:pivotX="150.4" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M145.9,39.5 L154.9,39.5 L154.9,43.8 L145.9,43.8 Z" />
+    </group>
+
+    <group android:name="bar_up_8" android:pivotX="169.1" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M164.6,16.5 L173.6,16.5 L173.6,38.0 L164.6,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M164.6,16.5 L173.6,16.5 L173.6,26.0 L164.6,26.0 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M164.6,16.5 L173.6,16.5 L173.6,20.0 L164.6,20.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M164.6,14.0 L173.6,14.0 L173.6,15.3 L164.6,15.3 Z" />
+    </group>
+    <group android:name="bar_ref_8" android:pivotX="169.1" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M164.6,39.5 L173.6,39.5 L173.6,43.4 L164.6,43.4 Z" />
+    </group>
+
+    <group android:name="bar_up_9" android:pivotX="187.8" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M183.3,13.5 L192.3,13.5 L192.3,38.0 L183.3,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M183.3,13.5 L192.3,13.5 L192.3,24.5 L183.3,24.5 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M183.3,13.5 L192.3,13.5 L192.3,18.0 L183.3,18.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M183.3,11.0 L192.3,11.0 L192.3,12.3 L183.3,12.3 Z" />
+    </group>
+    <group android:name="bar_ref_9" android:pivotX="187.8" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M183.3,39.5 L192.3,39.5 L192.3,44.0 L183.3,44.0 Z" />
+    </group>
+
+    <group android:name="bar_up_10" android:pivotX="206.5" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M202.0,19.0 L211.0,19.0 L211.0,38.0 L202.0,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M202.0,19.0 L211.0,19.0 L211.0,27.0 L202.0,27.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M202.0,16.5 L211.0,16.5 L211.0,17.8 L202.0,17.8 Z" />
+    </group>
+    <group android:name="bar_ref_10" android:pivotX="206.5" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M202.0,39.5 L211.0,39.5 L211.0,42.8 L202.0,42.8 Z" />
+    </group>
+
+    <group android:name="bar_up_11" android:pivotX="225.2" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M220.7,15.5 L229.7,15.5 L229.7,38.0 L220.7,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M220.7,15.5 L229.7,15.5 L229.7,25.0 L220.7,25.0 Z" />
+        <path android:fillColor="#FFFFD45A" android:pathData="M220.7,15.5 L229.7,15.5 L229.7,19.5 L220.7,19.5 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M220.7,13.0 L229.7,13.0 L229.7,14.3 L220.7,14.3 Z" />
+    </group>
+    <group android:name="bar_ref_11" android:pivotX="225.2" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M220.7,39.5 L229.7,39.5 L229.7,43.4 L220.7,43.4 Z" />
+    </group>
+
+    <group android:name="bar_up_12" android:pivotX="243.9" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M239.4,20.0 L248.4,20.0 L248.4,38.0 L239.4,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M239.4,20.0 L248.4,20.0 L248.4,27.0 L239.4,27.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M239.4,17.5 L248.4,17.5 L248.4,18.8 L239.4,18.8 Z" />
+    </group>
+    <group android:name="bar_ref_12" android:pivotX="243.9" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M239.4,39.5 L248.4,39.5 L248.4,42.8 L239.4,42.8 Z" />
+    </group>
+
+    <group android:name="bar_up_13" android:pivotX="262.6" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M258.1,23.0 L267.1,23.0 L267.1,38.0 L258.1,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M258.1,23.0 L267.1,23.0 L267.1,28.0 L258.1,28.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M258.1,20.5 L267.1,20.5 L267.1,21.8 L258.1,21.8 Z" />
+    </group>
+    <group android:name="bar_ref_13" android:pivotX="262.6" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M258.1,39.5 L267.1,39.5 L267.1,42.4 L258.1,42.4 Z" />
+    </group>
+
+    <group android:name="bar_up_14" android:pivotX="281.3" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M276.8,21.0 L285.8,21.0 L285.8,38.0 L276.8,38.0 Z" />
+        <path android:fillColor="#EE26E6B8" android:pathData="M276.8,21.0 L285.8,21.0 L285.8,26.5 L276.8,26.5 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M276.8,18.5 L285.8,18.5 L285.8,19.8 L276.8,19.8 Z" />
+    </group>
+    <group android:name="bar_ref_14" android:pivotX="281.3" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M276.8,39.5 L285.8,39.5 L285.8,42.6 L276.8,42.6 Z" />
+    </group>
+
+    <group android:name="bar_up_15" android:pivotX="300.0" android:pivotY="38.0">
+        <path android:fillColor="#DD00D4FF" android:pathData="M295.5,25.0 L304.5,25.0 L304.5,38.0 L295.5,38.0 Z" />
+        <path android:fillColor="#FFF5FAFF" android:pathData="M295.5,22.5 L304.5,22.5 L304.5,23.8 L295.5,23.8 Z" />
+    </group>
+    <group android:name="bar_ref_15" android:pivotX="300.0" android:pivotY="39.5">
+        <path android:fillColor="#3800D4FF" android:pathData="M295.5,39.5 L304.5,39.5 L304.5,42.0 L295.5,42.0 Z" />
+    </group>
+
+    <!-- Delicate Eurasian Sparrow (قۇشقاچ) matching in-app GlassComponents scale & plumage -->
+    <group
+        android:name="sparrow_flight"
+        android:translateX="160"
+        android:translateY="7.2">
+        <group
+            android:name="sparrow_facing"
+            android:pivotX="0"
+            android:pivotY="0"
+            android:scaleX="1">
+            <group
+                android:name="sparrow_pitch"
+                android:pivotX="0"
+                android:pivotY="0"
+                android:scaleX="0.64"
+                android:scaleY="0.64">
+                <!-- Trailing golden wind motes -->
+                <path android:fillColor="#5CFFCF5A" android:pathData="M-16.5,0.8 A1.25,1.25 0 1,1 -16.51,0.8 Z" />
+                <path android:fillColor="#40FFCF5A" android:pathData="M-21.5,1.7 A0.90,0.90 0 1,1 -21.51,1.7 Z" />
+                <!-- Far wing -->
+                <group
+                    android:name="sparrow_far_wing"
+                    android:pivotX="-1"
+                    android:pivotY="0">
+                    <path android:fillColor="#EC3E2212" android:pathData="M-0.6,-1.4 Q-5.5,-5.5 -11.4,-4.5 Q-4.8,-1.8 2.0,-0.5 Z" />
+                </group>
+                <!-- Tail -->
+                <group
+                    android:name="sparrow_tail"
+                    android:pivotX="-4.4"
+                    android:pivotY="0.6">
+                    <path android:fillColor="#6B3C1E" android:pathData="M-4.4,-0.2 L-11.2,-1.0 L-9.2,1.1 L-10.6,2.7 L-3.8,2.1 Z" />
+                </group>
+                <!-- Body & Cream Belly -->
+                <path android:fillColor="#B57644" android:pathData="M6.0,-0.6 Q0.6,-3.8 -4.4,0.8 Q-0.6,4.2 4.6,2.0 Q6.8,1.0 6.0,-0.6 Z" />
+                <path android:fillColor="#F3E2C5" android:pathData="M5.8,0.2 Q4.4,2.6 -1.8,3.4 Q0.8,0.6 5.8,0.2 Z" />
+                <!-- Head, Chestnut Crown, Cream Cheek, Ear Spot, Bib, Two-tone Beak, Eye -->
+                <path android:fillColor="#FCEFD6" android:pathData="M4.4,-1.8 A2.75,2.75 0 1,1 4.39,-1.8 Z" />
+                <path android:fillColor="#9E5128" android:pathData="M6.9,-2.4 Q4.6,-5.4 1.6,-1.6 Q4.2,-2.6 6.9,-2.4 Z" />
+                <path android:fillColor="#D92B170C" android:pathData="M3.9,-1.05 A0.72,0.72 0 1,1 3.89,-1.05 Z" />
+                <path android:fillColor="#B82B170C" android:pathData="M5.95,-0.15 A0.82,0.82 0 1,1 5.94,-0.15 Z" />
+                <path android:fillColor="#3C291B" android:pathData="M6.7,-2.7 L9.6,-1.7 L6.6,-1.45 Z" />
+                <path android:fillColor="#D9A35B" android:pathData="M6.6,-1.55 L9.2,-1.6 L6.5,-0.65 Z" />
+                <path android:fillColor="#100B08" android:pathData="M5.45,-2.35 A0.88,0.88 0 1,1 5.44,-2.35 Z" />
+                <path android:fillColor="#FFFFFF" android:pathData="M5.70,-2.63 A0.30,0.30 0 1,1 5.69,-2.63 Z" />
+                <!-- Near wing -->
+                <group
+                    android:name="sparrow_near_wing"
+                    android:pivotX="-1"
+                    android:pivotY="0.5">
+                    <path android:fillColor="#8C5229" android:pathData="M1.6,-0.3 Q-3.2,-5.6 -10.8,-4.5 Q-5.6,-1.2 -2.2,1.6 Z" />
+                    <path android:fillColor="#EBFFF3DA" android:pathData="M0.2,-1.4 L-5.8,-3.6 L-5.3,-2.5 L0.0,-0.4 Z" />
+                    <path android:fillColor="#D93E2212" android:pathData="M-5.2,-3.8 L-10.8,-4.5 L-9.0,-2.0 L-4.5,-1.5 Z" />
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>

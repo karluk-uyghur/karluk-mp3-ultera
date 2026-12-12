@@ -1,14 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
-    android:oneshot="false">
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_0" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_1" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_2" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_3" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_4" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_5" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_6" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_7" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_8" android:duration="85" />
-    <item android:drawable="@drawable/widget_sparrow_spectrum_frame_9" android:duration="85" />
-</animation-list>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/widget_sparrow_spectrum_vector">
+
+    <!-- 16 Spectrum Bars & Reflections -->
+    <target android:name="bar_up_0" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_ref_0" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_up_1" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_ref_1" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_up_2" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_ref_2" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_up_3" android:animation="@animator/widget_bar_pulse_d" />
+    <target android:name="bar_ref_3" android:animation="@animator/widget_bar_pulse_d" />
+    <target android:name="bar_up_4" android:animation="@animator/widget_bar_pulse_e" />
+    <target android:name="bar_ref_4" android:animation="@animator/widget_bar_pulse_e" />
+    <target android:name="bar_up_5" android:animation="@animator/widget_bar_pulse_f" />
+    <target android:name="bar_ref_5" android:animation="@animator/widget_bar_pulse_f" />
+    <target android:name="bar_up_6" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_ref_6" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_up_7" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_ref_7" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_up_8" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_ref_8" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_up_9" android:animation="@animator/widget_bar_pulse_d" />
+    <target android:name="bar_ref_9" android:animation="@animator/widget_bar_pulse_d" />
+    <target android:name="bar_up_10" android:animation="@animator/widget_bar_pulse_e" />
+    <target android:name="bar_ref_10" android:animation="@animator/widget_bar_pulse_e" />
+    <target android:name="bar_up_11" android:animation="@animator/widget_bar_pulse_f" />
+    <target android:name="bar_ref_11" android:animation="@animator/widget_bar_pulse_f" />
+    <target android:name="bar_up_12" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_ref_12" android:animation="@animator/widget_bar_pulse_c" />
+    <target android:name="bar_up_13" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_ref_13" android:animation="@animator/widget_bar_pulse_b" />
+    <target android:name="bar_up_14" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_ref_14" android:animation="@animator/widget_bar_pulse_a" />
+    <target android:name="bar_up_15" android:animation="@animator/widget_bar_pulse_e" />
+    <target android:name="bar_ref_15" android:animation="@animator/widget_bar_pulse_e" />
+
+    <!-- Eurasian Sparrow (قۇشقاچ) Smooth 60fps Flight & Wingbeat -->
+    <target android:name="sparrow_flight" android:animation="@animator/widget_sparrow_flight" />
+    <target android:name="sparrow_facing" android:animation="@animator/widget_sparrow_facing" />
+    <target android:name="sparrow_pitch" android:animation="@animator/widget_sparrow_pitch" />
+    <target android:name="sparrow_far_wing" android:animation="@animator/widget_sparrow_wing_far" />
+    <target android:name="sparrow_near_wing" android:animation="@animator/widget_sparrow_wing_near" />
+    <target android:name="sparrow_tail" android:animation="@animator/widget_sparrow_tail" />
+</animated-vector>

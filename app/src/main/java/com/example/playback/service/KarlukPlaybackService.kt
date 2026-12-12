@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.CommandButton
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -47,7 +48,6 @@ class KarlukPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
     private var exoPlayer: ExoPlayer? = null
-    private var notificationTickerJob: Job? = null
     private var widgetTickerJob: Job? = null
     private val serviceExceptionHandler = CoroutineExceptionHandler { _, _ -> }
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + serviceExceptionHandler)
@@ -56,7 +56,12 @@ class KarlukPlaybackService : MediaSessionService() {
         super.onCreate()
         val container = (application as? KarlukMp3ProApp)?.container ?: return
 
-        setMediaNotificationProvider(KarlukMediaNotificationProvider(this))
+        val defaultNotificationProvider = DefaultMediaNotificationProvider.Builder(this)
+            .build()
+            .apply {
+                setSmallIcon(R.drawable.ic_karluk_notification)
+            }
+        setMediaNotificationProvider(defaultNotificationProvider)
 
         val renderersFactory = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
@@ -108,44 +113,50 @@ class KarlukPlaybackService : MediaSessionService() {
                 }
             }
 
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                syncServiceSnapshot(player, container)
+                val activePlaying = isEffectivelyPlaying(player)
+                if (activePlaying) {
+                    startWidgetTicker()
+                } else {
+                    stopWidgetTicker()
+                }
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (!isPlaying) {
+                val activePlaying = isPlaying || isEffectivelyPlaying(player)
+                if (!activePlaying) {
                     runCatching { container.audioProcessor.resetSpectrum() }
                     stopWidgetTicker()
                 } else {
                     startWidgetTicker()
                 }
-                container.playbackController.syncPositionFromService(
-                    songId = player.currentMediaItem?.mediaId?.toLongOrNull(),
-                    positionMs = player.currentPosition,
-                    durationMs = player.duration,
-                    isPlaying = isPlaying
-                )
-                mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
-                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                syncServiceSnapshot(player, container, explicitPlaying = activePlaying)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 refreshSessionCustomLayout()
-                mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
-                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                syncServiceSnapshot(player, container)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
             }
 
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 refreshSessionCustomLayout()
-                mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
+                syncServiceSnapshot(player, container)
                 KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
             }
 
             override fun onRepeatModeChanged(repeatMode: Int) {
                 refreshSessionCustomLayout()
-                mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
-                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                syncServiceSnapshot(player, container)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
             }
 
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-                mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
-                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                syncServiceSnapshot(player, container)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
             }
 
             override fun onPositionDiscontinuity(
@@ -154,13 +165,7 @@ class KarlukPlaybackService : MediaSessionService() {
                 reason: Int
             ) {
                 if (reason == Player.DISCONTINUITY_REASON_SEEK) {
-                    container.playbackController.syncPositionFromService(
-                        songId = player.currentMediaItem?.mediaId?.toLongOrNull(),
-                        positionMs = player.currentPosition,
-                        durationMs = player.duration,
-                        isPlaying = player.isPlaying
-                    )
-                    mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
+                    syncServiceSnapshot(player, container)
                     KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
                 }
             }
@@ -215,12 +220,7 @@ class KarlukPlaybackService : MediaSessionService() {
                                     container.musicRepository.toggleFavorite(songId)
                                     container.playbackController.refreshSongFromRepository(songId)
                                     refreshSessionCustomLayout()
-                                    mediaSession?.let {
-                                        launch(Dispatchers.Main.immediate) {
-                                            runCatching { onUpdateNotification(it, false) }
-                                        }
-                                    }
-                                    KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                                    KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
                                 }
                             }
                         }
@@ -233,8 +233,7 @@ class KarlukPlaybackService : MediaSessionService() {
                             runCatching { container.preferencesRepository.setShuffleEnabled(nextShuffle) }
                         }
                         refreshSessionCustomLayout()
-                        runCatching { onUpdateNotification(session, false) }
-                        KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                        KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
                         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                     }
                     ACTION_CYCLE_REPEAT -> {
@@ -253,8 +252,7 @@ class KarlukPlaybackService : MediaSessionService() {
                             runCatching { container.preferencesRepository.setRepeatMode(nextOption) }
                         }
                         refreshSessionCustomLayout()
-                        runCatching { onUpdateNotification(session, false) }
-                        KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService)
+                        KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
                         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                     }
                 }
@@ -273,7 +271,7 @@ class KarlukPlaybackService : MediaSessionService() {
                 .build()
         }.getOrNull()
 
-        // Automatically keep notification custom action layout & theme/language synced
+        // Automatically keep session custom action layout & widget synced
         serviceScope.launch {
             container.playbackController.playbackState
                 .map {
@@ -282,9 +280,6 @@ class KarlukPlaybackService : MediaSessionService() {
                 .distinctUntilChanged()
                 .collect {
                     refreshSessionCustomLayout()
-                    mediaSession?.takeIf { s -> s.player.mediaItemCount > 0 }?.let {
-                        runCatching { onUpdateNotification(it, false) }
-                    }
                 }
         }
         serviceScope.launch {
@@ -293,9 +288,7 @@ class KarlukPlaybackService : MediaSessionService() {
                 .distinctUntilChanged()
                 .collect {
                     refreshSessionCustomLayout()
-                    mediaSession?.takeIf { s -> s.player.mediaItemCount > 0 }?.let {
-                        runCatching { onUpdateNotification(it, false) }
-                    }
+                    KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
                 }
         }
     }
@@ -344,40 +337,57 @@ class KarlukPlaybackService : MediaSessionService() {
         }
     }
 
+    private fun isEffectivelyPlaying(player: Player): Boolean {
+        return player.isPlaying ||
+            (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING && player.mediaItemCount > 0)
+    }
+
+    private fun syncServiceSnapshot(
+        player: ExoPlayer,
+        container: com.example.AppContainer,
+        explicitPlaying: Boolean? = null
+    ) {
+        val songId = player.currentMediaItem?.mediaId?.toLongOrNull()
+        val posMs = player.currentPosition.coerceAtLeast(0L)
+        val durMs = player.duration.takeIf { it > 0L } ?: 0L
+        val activePlaying = explicitPlaying ?: isEffectivelyPlaying(player)
+        val repeatModeOption = when (player.repeatMode) {
+            Player.REPEAT_MODE_ALL -> RepeatModeOption.ALL
+            Player.REPEAT_MODE_ONE -> RepeatModeOption.ONE
+            else -> RepeatModeOption.OFF
+        }
+        liveSnapshot = LivePlaybackSnapshot(
+            songId = songId,
+            isPlaying = activePlaying,
+            positionMs = posMs,
+            durationMs = durMs,
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatMode = repeatModeOption
+        )
+        container.playbackController.syncPositionFromService(
+            songId = songId,
+            positionMs = posMs,
+            durationMs = durMs,
+            isPlaying = activePlaying
+        )
+    }
+
     private fun startWidgetTicker() {
         val container = (application as? KarlukMp3ProApp)?.container
-
-        if (notificationTickerJob?.isActive != true) {
-            notificationTickerJob = serviceScope.launch {
-                while (isActive) {
-                    val player = exoPlayer
-                    if (player == null || !player.isPlaying) {
-                        notificationTickerJob = null
-                        break
-                    }
-                    val pm = runCatching { getSystemService(PowerManager::class.java) }.getOrNull()
-                    val isInteractive = pm?.isInteractive != false
-                    if (isInteractive) {
-                        val activeSongId = player.currentMediaItem?.mediaId?.toLongOrNull()
-                        container?.playbackController?.syncPositionFromService(
-                            songId = activeSongId,
-                            positionMs = player.currentPosition,
-                            durationMs = player.duration
-                        )
-                        mediaSession?.let { runCatching { onUpdateNotification(it, false) } }
-                    }
-                    delay(1_000L)
-                }
-            }
-        }
 
         if (widgetTickerJob?.isActive != true) {
             widgetTickerJob = serviceScope.launch {
                 var checkCounter = 0
                 var cachedHasWidget = KarlukPlayerWidgetProvider.hasPlacedWidgets(this@KarlukPlaybackService)
                 while (isActive) {
+                    val pm = runCatching { getSystemService(PowerManager::class.java) }.getOrNull()
+                    val isInteractive = pm?.isInteractive != false
+                    val isPowerSave = pm?.isPowerSaveMode == true ||
+                        (container?.preferencesRepository?.getInitialSettingsSync()?.lowPowerMode == true)
+                    delay(if (!isInteractive) 1_500L else if (isPowerSave) 1_000L else 500L)
+
                     val player = exoPlayer
-                    if (player == null || !player.isPlaying) {
+                    if (player == null || !isEffectivelyPlaying(player)) {
                         widgetTickerJob = null
                         break
                     }
@@ -386,30 +396,18 @@ class KarlukPlaybackService : MediaSessionService() {
                     }
                     checkCounter++
 
-                    val pm = runCatching { getSystemService(PowerManager::class.java) }.getOrNull()
-                    val isInteractive = pm?.isInteractive != false
-                    val isPowerSave = pm?.isPowerSaveMode == true ||
-                        (container?.preferencesRepository?.getInitialSettingsSync()?.lowPowerMode == true)
-
+                    if (container != null) {
+                        syncServiceSnapshot(player, container)
+                    }
                     if (isInteractive && cachedHasWidget) {
-                        val activeSongId = player.currentMediaItem?.mediaId?.toLongOrNull()
-                        container?.playbackController?.syncPositionFromService(
-                            songId = activeSongId,
-                            positionMs = player.currentPosition,
-                            durationMs = player.duration,
-                            isPlaying = player.isPlaying
-                        )
                         KarlukPlayerWidgetProvider.requestAnimationFrame(this@KarlukPlaybackService)
                     }
-                    delay(if (!isInteractive) 1_500L else if (isPowerSave) 1_000L else 500L)
                 }
             }
         }
     }
 
     private fun stopWidgetTicker() {
-        notificationTickerJob?.cancel()
-        notificationTickerJob = null
         widgetTickerJob?.cancel()
         widgetTickerJob = null
     }
@@ -444,6 +442,7 @@ class KarlukPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         stopWidgetTicker()
+        liveSnapshot = null
         runCatching {
             val container = (application as? KarlukMp3ProApp)?.container
             container?.audioProcessor?.resetSpectrum()
@@ -461,11 +460,23 @@ class KarlukPlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    data class LivePlaybackSnapshot(
+        val songId: Long?,
+        val isPlaying: Boolean,
+        val positionMs: Long,
+        val durationMs: Long,
+        val shuffleEnabled: Boolean,
+        val repeatMode: RepeatModeOption
+    )
+
     companion object {
         const val EXTRA_OPEN_NOW_PLAYING = "extra_open_now_playing"
         const val ACTION_TOGGLE_FAVORITE = "com.example.karluk.ACTION_TOGGLE_FAVORITE"
         const val ACTION_TOGGLE_SHUFFLE = "com.example.karluk.ACTION_TOGGLE_SHUFFLE"
         const val ACTION_CYCLE_REPEAT = "com.example.karluk.ACTION_CYCLE_REPEAT"
+
+        @Volatile
+        var liveSnapshot: LivePlaybackSnapshot? = null
 
         private val COMMAND_TOGGLE_FAVORITE = SessionCommand(ACTION_TOGGLE_FAVORITE, Bundle.EMPTY)
         private val COMMAND_TOGGLE_SHUFFLE = SessionCommand(ACTION_TOGGLE_SHUFFLE, Bundle.EMPTY)

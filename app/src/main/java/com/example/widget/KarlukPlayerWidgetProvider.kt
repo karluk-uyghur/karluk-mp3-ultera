@@ -6,11 +6,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.util.LruCache
 import android.widget.RemoteViews
+import java.util.concurrent.ConcurrentHashMap
 import com.example.KarlukMp3ProApp
 import com.example.MainActivity
 import com.example.R
@@ -46,6 +48,10 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
+        appWidgetIds.forEach { id ->
+            widgetWidthDpCache.remove(id)
+            lastPartialStates.remove(id)
+        }
         requestUpdate(context.applicationContext, forceFull = true)
     }
 
@@ -56,17 +62,25 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle?
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        widgetWidthDpCache.remove(appWidgetId)
+        lastPartialStates.remove(appWidgetId)
         requestUpdate(context.applicationContext, forceFull = true)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
+        appWidgetIds.forEach { id ->
+            widgetWidthDpCache.remove(id)
+            lastPartialStates.remove(id)
+        }
         lastFullSignature = null
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
         lastFullSignature = null
+        widgetWidthDpCache.clear()
+        lastPartialStates.clear()
         widgetBgCache.evictAll()
         widgetArtworkCache.evictAll()
     }
@@ -151,8 +165,17 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
         private val pendingReschedule = AtomicBoolean(false)
         private val pendingForceFull = AtomicBoolean(false)
 
+        private data class PartialWidgetState(
+            val formattedTime: String,
+            val progressPermille: Int,
+            val horseLeftPx: Int
+        )
+
         @Volatile
         private var lastFullSignature: String? = null
+
+        private val widgetWidthDpCache = ConcurrentHashMap<Int, Int>()
+        private val lastPartialStates = ConcurrentHashMap<Int, PartialWidgetState>()
 
         private val widgetBgCache = object : LruCache<String, Bitmap>(3) {
             override fun sizeOf(key: String, value: Bitmap): Int = 1
@@ -163,6 +186,7 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
 
         fun invalidateArtworkCaches() {
             lastFullSignature = null
+            lastPartialStates.clear()
             widgetBgCache.evictAll()
             widgetArtworkCache.evictAll()
         }
@@ -293,14 +317,23 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             widgetId: Int,
             progressFraction: Float
         ): Int {
-            val opts = runCatching { appWidgetManager.getAppWidgetOptions(widgetId) }.getOrNull()
-            val minWidthDp = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280)
-                ?.takeIf { it > 100 }
-                ?: 280
+            val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val cacheKey = if (isLandscape) -widgetId - 1 else widgetId
+            val widthDp = widgetWidthDpCache[cacheKey] ?: run {
+                val opts = runCatching { appWidgetManager.getAppWidgetOptions(widgetId) }.getOrNull()
+                val key = if (isLandscape) {
+                    AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                } else {
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+                }
+                val resolved = opts?.getInt(key, 280)?.takeIf { it > 100 } ?: 280
+                widgetWidthDpCache[cacheKey] = resolved
+                resolved
+            }
             val density = context.resources.displayMetrics.density
-            // Root LinearLayout uses paddingStart=12dp + paddingEnd=12dp (24dp) and Horseman sprite is 46dp wide
-            val trackWidthDp = (minWidthDp - 24f).coerceAtLeast(120f)
-            val maxTravelPx = ((trackWidthDp - 46f).coerceAtLeast(0f) * density).toInt()
+            // Root LinearLayout uses paddingStart=12dp + paddingEnd=12dp (24dp) and Horseman sprite is 52dp wide
+            val trackWidthDp = (widthDp - 24f).coerceAtLeast(120f)
+            val maxTravelPx = ((trackWidthDp - 52f).coerceAtLeast(0f) * density).toInt()
             return (maxTravelPx * progressFraction.coerceIn(0f, 1f)).toInt().coerceIn(0, maxTravelPx)
         }
 
@@ -315,13 +348,23 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             val settings = container.preferencesRepository.getInitialSettingsSync()
             val playback = container.playbackController.playbackState.value
             val posPair = container.playbackController.playbackPositionFlow.value
+            val serviceSnapshot = KarlukPlaybackService.liveSnapshot
 
-            val currentSong: Song? = playback.currentSong ?: run {
-                val lastId = container.preferencesRepository.getLastSongIdSync()
-                if (lastId > 0L) {
-                    runCatching { container.musicRepository.getSongById(lastId) }.getOrNull()
-                } else {
-                    null
+            val resolvedSongId = serviceSnapshot?.songId ?: playback.currentSong?.id
+            val currentSong: Song? = when {
+                resolvedSongId != null && playback.currentSong?.id == resolvedSongId -> playback.currentSong
+                resolvedSongId != null && resolvedSongId > 0L -> {
+                    runCatching { container.musicRepository.getSongById(resolvedSongId) }.getOrNull()
+                        ?: playback.currentSong
+                }
+                playback.currentSong != null -> playback.currentSong
+                else -> {
+                    val lastId = container.preferencesRepository.getLastSongIdSync()
+                    if (lastId > 0L) {
+                        runCatching { container.musicRepository.getSongById(lastId) }.getOrNull()
+                    } else {
+                        null
+                    }
                 }
             }
 
@@ -340,16 +383,19 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             }
             val formatLabel = currentSong?.formatLabel?.takeIf { it.isNotBlank() } ?: "PRO"
 
-            val posMs = if (playback.currentSong != null) {
-                posPair.first.coerceAtLeast(0L)
-            } else {
-                container.preferencesRepository.getLastPositionMsSync()
+            val posMs = when {
+                serviceSnapshot != null -> serviceSnapshot.positionMs.coerceAtLeast(0L)
+                playback.currentSong != null -> posPair.first.coerceAtLeast(0L)
+                else -> container.preferencesRepository.getLastPositionMsSync()
             }
-            val durMs = if (playback.currentSong != null) {
-                posPair.second.takeIf { it > 0L } ?: currentSong?.duration ?: 0L
-            } else {
-                currentSong?.duration ?: 0L
+            val durMs = when {
+                serviceSnapshot != null && serviceSnapshot.durationMs > 0L -> serviceSnapshot.durationMs
+                playback.currentSong != null -> posPair.second.takeIf { it > 0L } ?: currentSong?.duration ?: 0L
+                else -> currentSong?.duration ?: 0L
             }
+            val isPlaying = serviceSnapshot?.isPlaying ?: playback.isPlaying
+            val shuffleEnabled = serviceSnapshot?.shuffleEnabled ?: playback.shuffleEnabled
+            val repeatMode = serviceSnapshot?.repeatMode ?: playback.repeatMode
             val progressFraction = if (durMs > 0L) {
                 (posMs.toFloat() / durMs.toFloat()).coerceIn(0f, 1f)
             } else {
@@ -361,17 +407,18 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             val cardBgUri = ExternalMediaMetadataHelper.resolveExternalBackgroundUri(currentSong, settings)
             val songId = currentSong?.id ?: -1L
             val widgetIdsKey = widgetIds.joinToString(",")
+            val formattedTotalTime = FormatUtils.formatDuration(durMs)
             val staticSignature = buildString {
                 append(widgetIdsKey).append('|')
                 append(songId).append('|')
                 append(title).append('|')
                 append(subtitle).append('|')
                 append(formatLabel).append('|')
-                append(durMs).append('|')
-                append(playback.isPlaying).append('|')
+                append(formattedTotalTime).append('|')
+                append(isPlaying).append('|')
                 append(currentSong?.isFavorite == true).append('|')
-                append(playback.shuffleEnabled).append('|')
-                append(playback.repeatMode.name).append('|')
+                append(shuffleEnabled).append('|')
+                append(repeatMode.name).append('|')
                 append(settings.language.code).append('|')
                 append(settings.themeAtmosphere.id).append('|')
                 append(settings.accentOption.id).append('|')
@@ -379,23 +426,35 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
                 append(cardBgUri.orEmpty())
             }
 
-            // Lightweight integer/text-only partial update during playback (zero Bitmaps -> never interrupts Launcher animations)
+            // Lightweight diff-only partial update during playback (zero Bitmaps, zero redundant relayouts)
             val canPartialUpdate = !forceFull && lastFullSignature == staticSignature
             if (canPartialUpdate) {
                 val formattedTime = FormatUtils.formatDuration(posMs)
                 var allUpdated = true
                 for (widgetId in widgetIds) {
                     val horseLeftPx = computeHorsemanLeftPaddingPx(context, appWidgetManager, widgetId, progressFraction)
+                    val nextState = PartialWidgetState(formattedTime, progressPermille, horseLeftPx)
+                    val prevState = lastPartialStates[widgetId]
+                    if (prevState == nextState) continue
+
                     val partialViews = RemoteViews(context.packageName, R.layout.widget_karluk_player).apply {
-                        setTextViewText(R.id.widget_time_current, formattedTime)
-                        setProgressBar(R.id.widget_progress_road, 1000, progressPermille, false)
-                        setViewPadding(R.id.widget_horseman_lane, horseLeftPx, 0, 0, 0)
+                        if (prevState == null || prevState.formattedTime != formattedTime) {
+                            setTextViewText(R.id.widget_time_current, formattedTime)
+                        }
+                        if (prevState == null || prevState.progressPermille != progressPermille) {
+                            setProgressBar(R.id.widget_progress_road, 1000, progressPermille, false)
+                        }
+                        if (prevState == null || prevState.horseLeftPx != horseLeftPx) {
+                            setViewPadding(R.id.widget_horseman_lane, horseLeftPx, 0, 0, 0)
+                        }
                     }
                     val ok = runCatching {
                         appWidgetManager.partiallyUpdateAppWidget(widgetId, partialViews)
                         true
                     }.getOrDefault(false)
-                    if (!ok) {
+                    if (ok) {
+                        lastPartialStates[widgetId] = nextState
+                    } else {
                         allUpdated = false
                     }
                 }
@@ -430,7 +489,6 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             val inactiveIconTint = if (useDarkCardForeground) 0xBBE0EEFF.toInt() else 0xAA243D75.toInt()
             val favIconTint = if (currentSong?.isFavorite == true) 0xFFFF5277.toInt() else inactiveIconTint
 
-            val isPlaying = playback.isPlaying
             val animVis = if (isPlaying) android.view.View.VISIBLE else android.view.View.GONE
             val pausedVis = if (isPlaying) android.view.View.GONE else android.view.View.VISIBLE
 
@@ -442,11 +500,11 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
             val nextIntent = createActionPendingIntent(context, ACTION_NEXT, 105)
             val repeatIntent = createActionPendingIntent(context, ACTION_CYCLE_REPEAT, 106)
 
-            val repeatIconRes = when (playback.repeatMode) {
+            val repeatIconRes = when (repeatMode) {
                 RepeatModeOption.ONE -> R.drawable.ic_karluk_repeat_one
                 RepeatModeOption.ALL, RepeatModeOption.OFF -> R.drawable.ic_karluk_repeat
             }
-            val repeatTint = when (playback.repeatMode) {
+            val repeatTint = when (repeatMode) {
                 RepeatModeOption.OFF -> inactiveIconTint
                 RepeatModeOption.ALL, RepeatModeOption.ONE -> foregroundAccentArgb
             }
@@ -510,7 +568,7 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
                     setInt(
                         R.id.widget_btn_shuffle,
                         "setColorFilter",
-                        if (playback.shuffleEnabled) foregroundAccentArgb else inactiveIconTint
+                        if (shuffleEnabled) foregroundAccentArgb else inactiveIconTint
                     )
 
                     // Repeat
@@ -534,7 +592,13 @@ class KarlukPlayerWidgetProvider : AppWidgetProvider() {
                     appWidgetManager.updateAppWidget(widgetId, views)
                     true
                 }.getOrDefault(false)
-                if (!ok) {
+                if (ok) {
+                    lastPartialStates[widgetId] = PartialWidgetState(
+                        formattedTime = FormatUtils.formatDuration(posMs),
+                        progressPermille = progressPermille,
+                        horseLeftPx = horseLeftPx
+                    )
+                } else {
                     allFullUpdated = false
                 }
             }

@@ -305,13 +305,16 @@ class PlaybackController(
             val durMs = player.duration.takeIf { d -> d > 0 } ?: (currentSong?.duration ?: 0L)
             _playbackPositionFlow.value = posMs to durMs
 
+            val activePlaying = player.isPlaying ||
+                (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING && count > 0)
+
             _playbackState.update {
                 it.copy(
                     currentSong = currentSong,
                     queue = queue,
                     currentIndex = currentIdx,
                     status = status,
-                    isPlaying = player.isPlaying,
+                    isPlaying = activePlaying,
                     positionMs = posMs,
                     durationMs = durMs,
                     shuffleEnabled = player.shuffleModeEnabled,
@@ -908,22 +911,34 @@ class PlaybackController(
         isPlaying: Boolean? = null
     ) {
         val currentId = _playbackState.value.currentSong?.id
-        if (songId != null && currentId != null && songId != currentId) return
-        val safePos = positionMs.coerceAtLeast(0L)
-        val safeDur = durationMs.takeIf { it > 0L }
-            ?: _playbackPositionFlow.value.second.takeIf { it > 0L }
-            ?: _playbackState.value.durationMs
-        val prev = _playbackPositionFlow.value
-        if (safePos != prev.first || safeDur != prev.second) {
-            _playbackPositionFlow.value = safePos to safeDur
+        val mappedSong = songId?.let { songMap[it] }
+        val songChanged = songId != null && currentId != null && songId != currentId
+        if (!songChanged || mappedSong != null) {
+            val safePos = positionMs.coerceAtLeast(0L)
+            val safeDur = durationMs.takeIf { it > 0L }
+                ?: mappedSong?.duration?.takeIf { it > 0L }
+                ?: if (!songChanged) {
+                    _playbackPositionFlow.value.second.takeIf { it > 0L } ?: _playbackState.value.durationMs
+                } else {
+                    0L
+                }
+            val prev = _playbackPositionFlow.value
+            if (safePos != prev.first || safeDur != prev.second) {
+                _playbackPositionFlow.value = safePos to safeDur
+            }
         }
-        if (isPlaying != null && _playbackState.value.isPlaying != isPlaying) {
+        val needsSongUpdate = songChanged && mappedSong != null
+        val needsPlayUpdate = isPlaying != null && _playbackState.value.isPlaying != isPlaying
+        if (needsSongUpdate || needsPlayUpdate) {
             _playbackState.update { state ->
+                val resolvedPlaying = isPlaying ?: state.isPlaying
+                val resolvedSong = if (needsSongUpdate) mappedSong else state.currentSong
                 state.copy(
-                    isPlaying = isPlaying,
+                    currentSong = resolvedSong,
+                    isPlaying = resolvedPlaying,
                     status = when {
-                        isPlaying -> PlaybackStatus.PLAYING
-                        state.currentSong != null -> PlaybackStatus.PAUSED
+                        resolvedPlaying -> PlaybackStatus.PLAYING
+                        resolvedSong != null -> PlaybackStatus.PAUSED
                         else -> PlaybackStatus.IDLE
                     }
                 )

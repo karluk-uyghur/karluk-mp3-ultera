@@ -67,13 +67,69 @@
                 android:textSize="10sp" />
         </LinearLayout>
 
-        <ImageView
+        <LinearLayout
             android:id="@+id/notif_compact_mascot"
             android:layout_width="86dp"
             android:layout_height="36dp"
             android:layout_marginEnd="4dp"
-            android:contentDescription="@string/widget_karluk_title"
-            android:scaleType="fitXY" />
+            android:gravity="center_horizontal"
+            android:layoutDirection="ltr"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="20dp">
+
+                <ProgressBar
+                    android:id="@+id/notif_compact_sparrow_anim"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:indeterminate="true"
+                    android:indeterminateDrawable="@drawable/widget_sparrow_spectrum_anim"
+                    android:indeterminateOnly="true"
+                    android:maxHeight="1000dp"
+                    android:maxWidth="1000dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/notif_compact_sparrow_paused"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/widget_karluk_title"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/widget_sparrow_spectrum_paused"
+                    android:visibility="visible" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="26dp"
+                android:layout_height="16dp">
+
+                <ProgressBar
+                    android:id="@+id/notif_compact_horse_anim"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:indeterminate="true"
+                    android:indeterminateDrawable="@drawable/widget_horseman_anim"
+                    android:indeterminateOnly="true"
+                    android:maxHeight="1000dp"
+                    android:maxWidth="1000dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/notif_compact_horse_paused"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/widget_horseman_paused"
+                    android:visibility="visible" />
+            </FrameLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="wrap_content"

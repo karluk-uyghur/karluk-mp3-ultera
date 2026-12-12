@@ -1,54 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="280dp"
-    android:height="42dp"
-    android:viewportWidth="280"
-    android:viewportHeight="42">
+    android:width="320dp"
+    android:height="46dp"
+    android:viewportWidth="320"
+    android:viewportHeight="46">
 
     <!-- Subtle horizon baseline -->
     <path
         android:fillColor="#44FFD45A"
-        android:pathData="M14,34.5 L266,34.5 L266,35.5 L14,35.5 Z" />
+        android:pathData="M10,38.0 L310,38.0 L310,39.0 L10,39.0 Z" />
 
-    <!-- 16 Calm Resting Spectrum Bars (cyan -> emerald -> gold) -->
-    <path android:fillColor="#8800D4FF" android:pathData="M18,28 L26,28 L26,34.5 L18,34.5 Z" />
-    <path android:fillColor="#8800D4FF" android:pathData="M34,26 L42,26 L42,34.5 L34,34.5 Z" />
-    <path android:fillColor="#9900D4FF" android:pathData="M50,23.5 L58,23.5 L58,34.5 L50,34.5 Z" />
-    <path android:fillColor="#9914DFCF" android:pathData="M66,21 L74,21 L74,34.5 L66,34.5 Z" />
-    <path android:fillColor="#AA26E6B8" android:pathData="M82,18.5 L90,18.5 L90,34.5 L82,34.5 Z" />
-    <path android:fillColor="#AA26E6B8" android:pathData="M98,16 L106,16 L106,34.5 L98,34.5 Z" />
-    <path android:fillColor="#BB26E6B8" android:pathData="M114,14 L122,14 L122,34.5 L114,34.5 Z" />
-    <path android:fillColor="#CCFFD45A" android:pathData="M130,12.5 L138,12.5 L138,34.5 L130,34.5 Z" />
-    <path android:fillColor="#CCFFD45A" android:pathData="M146,13 L154,13 L154,34.5 L146,34.5 Z" />
-    <path android:fillColor="#BB26E6B8" android:pathData="M162,15 L170,15 L170,34.5 L162,34.5 Z" />
-    <path android:fillColor="#AA26E6B8" android:pathData="M178,17.5 L186,17.5 L186,34.5 L178,34.5 Z" />
-    <path android:fillColor="#AA26E6B8" android:pathData="M194,20 L202,20 L202,34.5 L194,34.5 Z" />
-    <path android:fillColor="#9914DFCF" android:pathData="M210,22.5 L218,22.5 L218,34.5 L210,34.5 Z" />
-    <path android:fillColor="#9900D4FF" android:pathData="M226,25 L234,25 L234,34.5 L226,34.5 Z" />
-    <path android:fillColor="#8800D4FF" android:pathData="M242,27 L250,27 L250,34.5 L242,34.5 Z" />
-    <path android:fillColor="#8800D4FF" android:pathData="M258,28.5 L266,28.5 L266,34.5 L258,34.5 Z" />
+    <!-- 16 Calm Resting Spectrum Bars (cyan -> emerald -> gold, tallest center bar #8 at y=16.0) -->
+    <path android:fillColor="#8800D4FF" android:pathData="M15,31.5 L24,31.5 L24,38.0 L15,38.0 Z" />
+    <path android:fillColor="#8800D4FF" android:pathData="M33.7,29.5 L42.7,29.5 L42.7,38.0 L33.7,38.0 Z" />
+    <path android:fillColor="#9900D4FF" android:pathData="M52.4,27.0 L61.4,27.0 L61.4,38.0 L52.4,38.0 Z" />
+    <path android:fillColor="#9914DFCF" android:pathData="M71.1,24.5 L80.1,24.5 L80.1,38.0 L71.1,38.0 Z" />
+    <path android:fillColor="#AA26E6B8" android:pathData="M89.8,22.0 L98.8,22.0 L98.8,38.0 L89.8,38.0 Z" />
+    <path android:fillColor="#AA26E6B8" android:pathData="M108.5,19.5 L117.5,19.5 L117.5,38.0 L108.5,38.0 Z" />
+    <path android:fillColor="#BB26E6B8" android:pathData="M127.2,17.5 L136.2,17.5 L136.2,38.0 L127.2,38.0 Z" />
+    <path android:fillColor="#CCFFD45A" android:pathData="M145.9,16.0 L154.9,16.0 L154.9,38.0 L145.9,38.0 Z" />
+    <path android:fillColor="#CCFFD45A" android:pathData="M164.6,16.5 L173.6,16.5 L173.6,38.0 L164.6,38.0 Z" />
+    <path android:fillColor="#BB26E6B8" android:pathData="M183.3,18.5 L192.3,18.5 L192.3,38.0 L183.3,38.0 Z" />
+    <path android:fillColor="#AA26E6B8" android:pathData="M202.0,21.0 L211.0,21.0 L211.0,38.0 L202.0,38.0 Z" />
+    <path android:fillColor="#AA26E6B8" android:pathData="M220.7,23.5 L229.7,23.5 L229.7,38.0 L220.7,38.0 Z" />
+    <path android:fillColor="#9914DFCF" android:pathData="M239.4,26.0 L248.4,26.0 L248.4,38.0 L239.4,38.0 Z" />
+    <path android:fillColor="#9900D4FF" android:pathData="M258.1,28.5 L267.1,28.5 L267.1,38.0 L258.1,38.0 Z" />
+    <path android:fillColor="#8800D4FF" android:pathData="M276.8,30.5 L285.8,30.5 L285.8,38.0 L276.8,38.0 Z" />
+    <path android:fillColor="#8800D4FF" android:pathData="M295.5,32.0 L304.5,32.0 L304.5,38.0 L295.5,38.0 Z" />
 
-    <!-- Eurasian Sparrow (قۇشقاچ) Perched Calmly on Center Bar -->
+    <!-- Delicate Eurasian Sparrow (قۇشقاچ) Perched Firmly on Top of Center Bar #7 (y=16.0) -->
     <group
-        android:translateX="136"
-        android:translateY="7.5">
-        <!-- Tail feathers -->
-        <path android:fillColor="#6B3E26" android:pathData="M-6,1 L-12,4 L-11,5.6 L-5,3 Z" />
-        <!-- Buff breast & body -->
-        <path android:fillColor="#E8D5B8" android:pathData="M-5.5,0.5 C-3,-2 3,-2.5 5.5,0 C7,2 4,4.8 -1,4.8 C-4.8,4.8 -7,2.8 -5.5,0.5 Z" />
-        <!-- Russet back & folded barred wing -->
-        <path android:fillColor="#9C5B34" android:pathData="M-5,0.4 C-2.5,-2 2,-1.8 3.6,0.2 C2,2.6 -2,3 -5,1.6 Z" />
-        <path android:fillColor="#F2DEC4" android:pathData="M-3.4,0.4 L1.2,0.1 L0.6,1.1 L-3.6,1.2 Z" />
-        <path android:fillColor="#3A2419" android:pathData="M-4.6,1.3 L0.8,1.1 L0.2,2.1 L-4.8,2.1 Z" />
-        <!-- Head, Chestnut Crown, White Cheek, Black Ear Spot & Bib -->
-        <path android:fillColor="#8C3B22" android:pathData="M1.8,-2.2 C2.6,-4.4 5.8,-4.5 6.8,-2.4 C5.4,-2.0 3.2,-1.9 1.8,-2.2 Z" />
-        <path android:fillColor="#F7EEDB" android:pathData="M2.2,-2.1 C3.5,-2.1 5.6,-2.1 6.7,-1.2 C6.4,0.2 4.8,0.6 3.2,0.2 Z" />
-        <path android:fillColor="#1A1412" android:pathData="M4.2,-1.1 A0.65,0.65 0 1,1 4.19,-1.1 Z" />
-        <path android:fillColor="#1D1614" android:pathData="M4.8,0.1 C5.8,0.2 6.3,1.2 5.4,2.2 C4.4,2.1 4.1,1.1 4.8,0.1 Z" />
-        <!-- Golden beak & eye -->
-        <path android:fillColor="#D4A45A" android:pathData="M6.6,-2.1 L9.2,-1.4 L6.5,-0.8 Z" />
-        <path android:fillColor="#111111" android:pathData="M5.6,-1.8 A0.48,0.48 0 1,1 5.59,-1.8 Z" />
-        <!-- Tiny perch legs -->
-        <path android:fillColor="#8B5A3C" android:pathData="M-1.5,4.3 L-2,5.3 L-0.8,5.3 L-0.4,4.3 Z M1.2,4.3 L1,5.3 L2.2,5.3 L2.2,4.3 Z" />
+        android:translateX="150.4"
+        android:translateY="12.2"
+        android:scaleX="0.64"
+        android:scaleY="0.64">
+        <!-- Legs & claws gripping bar top (5.9 * 0.64 + 12.2 = 16.0 exact!) -->
+        <path
+            android:pathData="M-1.1,2.6 L-1.7,4.1 L-0.6,5.9 M0.8,2.7 L0.2,4.2 L1.3,5.9 M-0.1,5.9 L3.2,5.9"
+            android:strokeColor="#D99A60"
+            android:strokeLineCap="round"
+            android:strokeWidth="0.95" />
+        <!-- Angled notched tail -->
+        <path android:fillColor="#6B3C1E" android:pathData="M-4.0,1.0 L-9.8,4.0 L-8.2,5.5 L-9.4,6.9 L-3.4,3.3 Z" />
+        <!-- Plump torso & cream belly -->
+        <path android:fillColor="#B57644" android:pathData="M4.9,-2.8 Q0.6,-4.4 -4.0,1.8 Q-0.6,4.7 4.0,1.4 Q5.7,-1.2 4.9,-2.8 Z" />
+        <path android:fillColor="#F3E2C5" android:pathData="M4.7,-2.0 Q3.9,2.2 -1.8,3.7 Q0.8,0.6 4.7,-2.0 Z" />
+        <!-- Folded barred wing -->
+        <path android:fillColor="#8C5229" android:pathData="M1.2,-1.2 Q-1.8,-2.2 -5.4,1.9 Q-2.0,2.8 1.2,0.8 Z" />
+        <path android:pathData="M0.4,-0.6 L-2.8,0.8" android:strokeColor="#FFF3DA" android:strokeLineCap="round" android:strokeWidth="0.95" />
+        <!-- Upright alert head, chestnut crown, cream cheek, ear spot, bib, beak, eye -->
+        <path android:fillColor="#FCEFD6" android:pathData="M3.3,-4.0 A2.75,2.75 0 1,1 3.29,-4.0 Z" />
+        <path android:fillColor="#9E5128" android:pathData="M5.8,-4.6 Q3.5,-7.6 0.5,-3.8 Q3.1,-4.8 5.8,-4.6 Z" />
+        <path android:fillColor="#D92B170C" android:pathData="M2.8,-3.25 A0.72,0.72 0 1,1 2.79,-3.25 Z" />
+        <path android:fillColor="#B82B170C" android:pathData="M4.85,-2.35 A0.82,0.82 0 1,1 4.84,-2.35 Z" />
+        <path android:fillColor="#3C291B" android:pathData="M5.6,-4.9 L8.5,-3.9 L5.5,-3.65 Z" />
+        <path android:fillColor="#D9A35B" android:pathData="M5.5,-3.75 L8.1,-3.8 L5.4,-2.85 Z" />
+        <path android:fillColor="#100B08" android:pathData="M4.35,-4.55 A0.88,0.88 0 1,1 4.34,-4.55 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M4.60,-4.83 A0.30,0.30 0 1,1 4.59,-4.83 Z" />
     </group>
 </vector>

@@ -129,6 +129,10 @@
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/widget_sparrow_spectrum_anim"
                     android:indeterminateOnly="true"
+                    android:maxHeight="1000dp"
+                    android:maxWidth="1000dp"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
                     android:visibility="gone" />
 
                 <ImageView
@@ -143,7 +147,7 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="30dp"
+                android:layout_height="36dp"
                 android:layoutDirection="ltr">
 
                 <ProgressBar
@@ -154,7 +158,7 @@
                     android:layout_gravity="bottom"
                     android:layout_marginStart="6dp"
                     android:layout_marginEnd="6dp"
-                    android:layout_marginBottom="3dp"
+                    android:layout_marginBottom="2dp"
                     android:indeterminate="false"
                     android:indeterminateOnly="false"
                     android:max="1000"
@@ -164,25 +168,29 @@
                 <LinearLayout
                     android:id="@+id/widget_horseman_lane"
                     android:layout_width="match_parent"
-                    android:layout_height="28dp"
+                    android:layout_height="34dp"
                     android:layout_gravity="bottom"
-                    android:layout_marginBottom="2dp"
+                    android:layout_marginBottom="1dp"
                     android:layoutDirection="ltr"
                     android:orientation="horizontal">
 
                     <ProgressBar
                         android:id="@+id/widget_horseman_anim"
-                        android:layout_width="46dp"
-                        android:layout_height="28dp"
+                        android:layout_width="52dp"
+                        android:layout_height="34dp"
                         android:indeterminate="true"
                         android:indeterminateDrawable="@drawable/widget_horseman_anim"
                         android:indeterminateOnly="true"
+                        android:maxHeight="1000dp"
+                        android:maxWidth="1000dp"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
                         android:visibility="gone" />
 
                     <ImageView
                         android:id="@+id/widget_horseman_paused"
-                        android:layout_width="46dp"
-                        android:layout_height="28dp"
+                        android:layout_width="52dp"
+                        android:layout_height="34dp"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter"
                         android:src="@drawable/widget_horseman_paused"
@@ -205,8 +213,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
                 android:gravity="start"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="00:00"
                 android:textColor="#CCE6F2FF"
                 android:textSize="10.5sp"
@@ -216,8 +226,10 @@
                 android:id="@+id/widget_time_total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:gravity="end"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="00:00"
                 android:textColor="#99CBE0FF"
                 android:textSize="10.5sp"
