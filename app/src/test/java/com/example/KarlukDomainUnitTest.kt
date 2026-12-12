@@ -456,40 +456,6 @@ class KarlukDomainUnitTest {
     }
 
     @Test
-    fun `qutadghu 50-wisdom agent exposes exactly 50 curated wisdoms across 3 balanced categories`() {
-        val all = com.example.data.books.QutadghuWisdomAgent.getWisdoms()
-        assertEquals("Expected exactly 50 curated wisdoms", 50, all.size)
-        assertEquals(50, all.map { it.id }.toSet().size)
-
-        val ethics = com.example.data.books.QutadghuWisdomAgent.getByCategory(com.example.data.books.WisdomCategory.ETHICS)
-        val statecraft = com.example.data.books.QutadghuWisdomAgent.getByCategory(com.example.data.books.WisdomCategory.STATECRAFT)
-        val social = com.example.data.books.QutadghuWisdomAgent.getByCategory(com.example.data.books.WisdomCategory.SOCIAL)
-        val allViaFilter = com.example.data.books.QutadghuWisdomAgent.getByCategory(com.example.data.books.WisdomCategory.ALL)
-
-        assertEquals(18, ethics.size)
-        assertEquals(16, statecraft.size)
-        assertEquals(16, social.size)
-        assertEquals(50, allViaFilter.size)
-
-        all.forEach { item ->
-            assertTrue("Blank title for wisdom ${item.id}", item.title.isNotBlank())
-            assertTrue("Blank text for wisdom ${item.id}", item.text.isNotBlank())
-            assertTrue("Blank source for wisdom ${item.id}", item.source.isNotBlank())
-        }
-    }
-
-    @Test
-    fun `qutadghu 50-wisdom bundle never contains forbidden philosophy term`() {
-        val all = com.example.data.books.QutadghuWisdomAgent.getWisdoms()
-        assertEquals(50, all.size)
-        all.forEach { item ->
-            assertFalse("Forbidden philosophy term in title #${item.id}", item.title.contains("پەلسەپ"))
-            assertFalse("Forbidden philosophy term in text #${item.id}", item.text.contains("پەلسەپ"))
-            assertFalse("Forbidden philosophy term in source #${item.id}", item.source.contains("پەلسەپ"))
-        }
-    }
-
-    @Test
     fun `halal audio filter agent strictly blocks beatbox dj instruments and songs without blocking nasheeds or audio dawah`() {
         val agent = com.example.data.media.HalalAudioFilterAgent
 

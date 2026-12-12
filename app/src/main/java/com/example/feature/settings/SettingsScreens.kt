@@ -170,7 +170,7 @@ fun SettingsScreen(
     val isNightMode = settings.themeAtmosphere != ThemeAtmosphere.SILVER_FROST
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
-    var telegramClients by remember { mutableStateOf(AppUpdateChecker.getInstalledTelegramClients(context)) }
+    var telegramClients by remember { mutableStateOf<List<AppUpdateChecker.TelegramClientOption>>(emptyList()) }
 
     // Rich Islamic & Uyghur jewel palette for Settings motif medallions
     val motifGold = if (isLight) Color(0xFFB87400) else Color(0xFFF6B93B)
@@ -195,7 +195,7 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                item {
+                item(key = "day_night", contentType = "switch_row") {
                     SettingsSwitchRow(
                         icon = if (isNightMode) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
                         title = stringResource(if (isNightMode) R.string.theme_night_mode else R.string.theme_day_mode),
@@ -207,7 +207,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "language", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Language,
                         title = stringResource(R.string.settings_language),
@@ -219,7 +219,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "theme_studio", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Palette,
                         title = stringResource(R.string.settings_theme_studio),
@@ -231,7 +231,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "equalizer", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Equalizer,
                         title = stringResource(R.string.settings_equalizer),
@@ -243,7 +243,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "sleep_timer", contentType = "action_row") {
                     val sleepSubtitle = when {
                         sleepAfterCurrentTrack -> stringResource(R.string.sleep_timer_end_track)
                         sleepTimerRemainingMs > 0L -> stringResource(
@@ -263,7 +263,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "resume_playback", contentType = "switch_row") {
                     SettingsSwitchRow(
                         icon = Icons.Rounded.PlayCircle,
                         title = stringResource(R.string.settings_resume_playback),
@@ -274,7 +274,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "gapless", contentType = "switch_row") {
                     SettingsSwitchRow(
                         icon = Icons.Rounded.PlayArrow,
                         title = stringResource(R.string.settings_gapless),
@@ -285,7 +285,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "auto_scan", contentType = "switch_row") {
                     SettingsSwitchRow(
                         icon = Icons.Rounded.Refresh,
                         title = stringResource(R.string.settings_auto_scan),
@@ -296,7 +296,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "storage", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Storage,
                         title = stringResource(R.string.settings_storage),
@@ -308,7 +308,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "trash", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.DeleteOutline,
                         title = stringResource(R.string.trash_title),
@@ -320,7 +320,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "clear_history", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.DeleteSweep,
                         title = stringResource(R.string.history_clear),
@@ -332,7 +332,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "share_app", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Share,
                         title = stringResource(R.string.settings_share_app),
@@ -352,7 +352,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "updates", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.SystemUpdate,
                         title = stringResource(R.string.settings_updates),
@@ -368,7 +368,7 @@ fun SettingsScreen(
                     )
                 }
 
-                item {
+                item(key = "about", contentType = "action_row") {
                     SettingsActionRow(
                         icon = Icons.Rounded.Info,
                         title = stringResource(R.string.settings_about),
@@ -1685,52 +1685,6 @@ fun AboutScreen(
                         )
                     }
 
-                    GlassCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("about_qutadghu_card"),
-                        shape = RoundedCornerShape(22.dp),
-                        highlighted = true
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                com.example.core.designsystem.IdKahMosqueEmblem(
-                                    size = 34.dp,
-                                    glowActive = true,
-                                    isLightTheme = tokens.isLightTheme
-                                )
-                                Text(
-                                    text = stringResource(R.string.about_qutadghu_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (tokens.isLightTheme) Color(0xFFB37400) else com.example.core.designsystem.IdKahGoldLight,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Text(
-                                text = stringResource(R.string.about_qutadghu_intro),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = tokens.textPrimary,
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = stringResource(R.string.about_qutadghu_purpose),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = tokens.textSecondary,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-
                     GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
                         Row(
                             modifier = Modifier
@@ -1844,7 +1798,7 @@ fun AppUpdateScreen(
     val tokens = LocalKarlukTokens.current
     val context = LocalContext.current
     val targetChannelUrl = updateInfo?.downloadUrl ?: AppUpdateChecker.TELEGRAM_CHANNEL_URL
-    var telegramClients by remember { mutableStateOf(AppUpdateChecker.getInstalledTelegramClients(context)) }
+    var telegramClients by remember { mutableStateOf<List<AppUpdateChecker.TelegramClientOption>>(emptyList()) }
     var showClientChooser by remember { mutableStateOf(false) }
 
     fun triggerOpenChannel() {

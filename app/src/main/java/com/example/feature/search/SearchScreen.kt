@@ -51,7 +51,6 @@ import com.example.core.designsystem.KarlukBackground
 import com.example.core.designsystem.KarlukTopBar
 import com.example.core.designsystem.LocalKarlukTokens
 import com.example.core.designsystem.SongRowItem
-import com.example.domain.model.PlaybackState
 import com.example.domain.model.Playlist
 import com.example.domain.model.Song
 import com.example.feature.common.AddToPlaylistDialog
@@ -65,7 +64,8 @@ fun SearchScreen(
     allSongs: List<Song>,
     playlists: List<Playlist>,
     searchHistory: List<String>,
-    playbackState: PlaybackState,
+    activeSongId: Long?,
+    isPlaying: Boolean,
     onBack: () -> Unit,
     onSaveSearchQuery: (String) -> Unit,
     onClearSearchHistory: () -> Unit,
@@ -189,11 +189,15 @@ fun SearchScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        itemsIndexed(results, key = { _, s -> s.id }) { idx, song ->
+                        itemsIndexed(
+                            items = results,
+                            key = { _, s -> s.id },
+                            contentType = { _, _ -> "song_row" }
+                        ) { idx, song ->
                             SongRowItem(
                                 song = song,
-                                isCurrent = playbackState.currentSong?.id == song.id,
-                                isPlaying = playbackState.isPlaying,
+                                isCurrent = activeSongId == song.id,
+                                isPlaying = isPlaying,
                                 onClick = {
                                     onSaveSearchQuery(query)
                                     onPlaySongs(results, idx)

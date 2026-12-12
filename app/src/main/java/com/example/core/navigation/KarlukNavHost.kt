@@ -202,7 +202,7 @@ fun KarlukNavHost(
         val onOnboarding = navController.currentDestination?.hasRoute<AppRoute.Onboarding>() == true
         if (granted) {
             onboardingPermissionDenied = false
-            viewModel.rescanMedia()
+            viewModel.onAudioPermissionGranted()
             if (onOnboarding) {
                 viewModel.setOnboardingCompleted(true)
                 runCatching {
@@ -520,12 +520,13 @@ fun KarlukNavHost(
                                 ) { page ->
                                     when (page) {
                                         0 -> {
-                                            val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                            val playbackState by viewModel.stablePlaybackState.collectAsStateWithLifecycle()
                                             val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
                                             val historySongs by viewModel.historySongs.collectAsStateWithLifecycle()
                                             val isNightMode = userSettings.themeAtmosphere != ThemeAtmosphere.SILVER_FROST
                                             HomeDashboardScreen(
                                                 playbackState = playbackState,
+                                                playbackPositionFlow = viewModel.playbackPositionFlow,
                                                 spectrumFlow = viewModel.spectrumFlow,
                                                 allSongsCount = allSongs.size,
                                                 recentSongs = historySongs,
@@ -710,9 +711,10 @@ fun KarlukNavHost(
                             }
 
                             composable<AppRoute.NowPlaying> {
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val playbackState by viewModel.stablePlaybackState.collectAsStateWithLifecycle()
                                 NowPlayingScreen(
                                     playbackState = playbackState,
+                                    playbackPositionFlow = viewModel.playbackPositionFlow,
                                     spectrumFlow = viewModel.spectrumFlow,
                                     onBack = { navController.popBackStack() },
                                     onTogglePlayPause = { viewModel.togglePlayPause() },
@@ -750,11 +752,11 @@ fun KarlukNavHost(
 
                             composable<AppRoute.Equalizer> {
                                 val audioEffectsState by viewModel.audioEffectsState.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 EqualizerScreen(
                                     effectsState = audioEffectsState,
                                     spectrumFlow = viewModel.spectrumFlow,
-                                    isPlaying = playbackState.isPlaying,
+                                    isPlaying = activeSongState.second,
                                     onBack = { navController.popBackStack() },
                                     onToggleEqualizer = { viewModel.setEqualizerEnabled(it) },
                                     onSetBandLevel = { idx, lvl -> viewModel.setEqualizerBand(idx, lvl) },
@@ -770,12 +772,13 @@ fun KarlukNavHost(
                                 val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
                                 val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 SearchScreen(
                                     allSongs = allSongs,
                                     playlists = playlists,
                                     searchHistory = searchHistory,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     onBack = { navController.popBackStack() },
                                     onSaveSearchQuery = { viewModel.saveSearchQuery(it) },
                                     onClearSearchHistory = { viewModel.clearSearchHistory() },
@@ -791,9 +794,10 @@ fun KarlukNavHost(
                             }
 
                             composable<AppRoute.Queue> {
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val queueState by viewModel.queueState.collectAsStateWithLifecycle()
                                 QueueScreen(
-                                    playbackState = playbackState,
+                                    queue = queueState.first,
+                                    currentIndex = queueState.second,
                                     onBack = { navController.popBackStack() },
                                     onSkipToIndex = { viewModel.skipToQueueIndex(it) },
                                     onMoveItem = { from, to -> viewModel.moveQueueItem(from, to) },
@@ -807,11 +811,12 @@ fun KarlukNavHost(
                                 val route = backStackEntry.toRoute<AppRoute.History>()
                                 val historySongs by viewModel.historySongs.collectAsStateWithLifecycle()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 HistoryScreen(
                                     historySongs = historySongs,
                                     playlists = playlists,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     initialSelectionMode = route.selectToClear,
                                     onBack = { navController.popBackStack() },
                                     onClearHistory = { viewModel.clearHistory() },
@@ -884,10 +889,11 @@ fun KarlukNavHost(
 
                             composable<AppRoute.FilteredMusic> {
                                 val filteredMusicSongs by viewModel.filteredMusicSongs.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 FilteredMusicScreen(
                                     songs = filteredMusicSongs,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     onBack = { navController.popBackStack() },
                                     onPreviewSongs = { list, idx -> viewModel.playSongs(list, idx) },
                                     onApproveMoveToNasheeds = { ids -> viewModel.approveFilteredSongsAsNasheed(ids) },
@@ -933,13 +939,14 @@ fun KarlukNavHost(
                             composable<AppRoute.PlaylistDetail> { backStackEntry ->
                                 val route = backStackEntry.toRoute<AppRoute.PlaylistDetail>()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 val playlist = playlists.firstOrNull { it.id == route.playlistId }
                                 CollectionDetailScreen(
                                     title = playlist?.name ?: stringResource(R.string.tab_playlists),
                                     songs = playlist?.songs.orEmpty(),
                                     playlists = playlists,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     playlistId = route.playlistId,
                                     onBack = { navController.popBackStack() },
                                     onPlaySongs = { list, idx -> viewModel.playSongs(list, idx) },
@@ -959,7 +966,7 @@ fun KarlukNavHost(
                                 val route = backStackEntry.toRoute<AppRoute.AlbumDetail>()
                                 val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 val albumSongs = remember(allSongs, route.albumName) {
                                     allSongs.filter { it.album == route.albumName }
                                 }
@@ -967,7 +974,8 @@ fun KarlukNavHost(
                                     title = localizedAlbumName(route.albumName),
                                     songs = albumSongs,
                                     playlists = playlists,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     onBack = { navController.popBackStack() },
                                     onPlaySongs = { list, idx -> viewModel.playSongs(list, idx) },
                                     onShuffleSongs = { list -> viewModel.shuffleAndPlay(list) },
@@ -985,7 +993,7 @@ fun KarlukNavHost(
                                 val route = backStackEntry.toRoute<AppRoute.ArtistDetail>()
                                 val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 val artistSongs = remember(allSongs, route.artistName) {
                                     allSongs.filter { it.artist == route.artistName }
                                 }
@@ -993,7 +1001,8 @@ fun KarlukNavHost(
                                     title = localizedArtistName(route.artistName),
                                     songs = artistSongs,
                                     playlists = playlists,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     onBack = { navController.popBackStack() },
                                     onPlaySongs = { list, idx -> viewModel.playSongs(list, idx) },
                                     onShuffleSongs = { list -> viewModel.shuffleAndPlay(list) },
@@ -1011,7 +1020,7 @@ fun KarlukNavHost(
                                 val route = backStackEntry.toRoute<AppRoute.FolderDetail>()
                                 val allSongs by viewModel.allSongs.collectAsStateWithLifecycle()
                                 val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-                                val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+                                val activeSongState by viewModel.activeSongState.collectAsStateWithLifecycle()
                                 val folderSongs = remember(allSongs, route.folderPath) {
                                     allSongs.filter { it.folderPath == route.folderPath }
                                 }
@@ -1019,7 +1028,8 @@ fun KarlukNavHost(
                                     title = route.folderName,
                                     songs = folderSongs,
                                     playlists = playlists,
-                                    playbackState = playbackState,
+                                    activeSongId = activeSongState.first,
+                                    isPlaying = activeSongState.second,
                                     canExcludeFolder = true,
                                     onBack = { navController.popBackStack() },
                                     onPlaySongs = { list, idx -> viewModel.playSongs(list, idx) },
@@ -1080,7 +1090,7 @@ private fun UpdateDialogHost(
                 val info = updateInfo
                 val targetChannelUrl = info?.downloadUrl ?: com.example.data.update.AppUpdateChecker.TELEGRAM_CHANNEL_URL
                 var installedClients by remember {
-                    mutableStateOf(com.example.data.update.AppUpdateChecker.getInstalledTelegramClients(context))
+                    mutableStateOf<List<com.example.data.update.AppUpdateChecker.TelegramClientOption>>(emptyList())
                 }
                 var showUpdateClientPicker by remember { mutableStateOf(false) }
 

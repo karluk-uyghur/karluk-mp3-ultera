@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -131,51 +132,53 @@ fun AddFilesScreen(
                                     tint = tokens.textPrimary
                                 )
                             }
-                            DropdownMenu(
-                                expanded = topMenuOpen,
-                                onDismissRequest = { topMenuOpen = false }
-                            ) {
-                                if (safFolders.isNotEmpty()) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.files_clear_added_folders),
-                                                color = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.DeleteOutline,
-                                                contentDescription = null,
-                                                tint = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        onClick = {
-                                            topMenuOpen = false
-                                            onRemoveAllSafFolders()
-                                        }
-                                    )
-                                }
-                                if (importedSongs.isNotEmpty()) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.action_delete),
-                                                color = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.DeleteOutline,
-                                                contentDescription = null,
-                                                tint = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        onClick = {
-                                            topMenuOpen = false
-                                            onRemoveAllImportedSongs(importedSongs.map { it.id })
-                                        }
-                                    )
+                            if (topMenuOpen) {
+                                DropdownMenu(
+                                    expanded = true,
+                                    onDismissRequest = { topMenuOpen = false }
+                                ) {
+                                    if (safFolders.isNotEmpty()) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = stringResource(R.string.files_clear_added_folders),
+                                                    color = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Rounded.DeleteOutline,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            onClick = {
+                                                topMenuOpen = false
+                                                onRemoveAllSafFolders()
+                                            }
+                                        )
+                                    }
+                                    if (importedSongs.isNotEmpty()) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = stringResource(R.string.action_delete),
+                                                    color = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Rounded.DeleteOutline,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            onClick = {
+                                                topMenuOpen = false
+                                                onRemoveAllImportedSongs(importedSongs.map { it.id })
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -189,7 +192,7 @@ fun AddFilesScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Supported Formats Banner
-                item {
+                item(key = "formats_banner", contentType = "banner") {
                     GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -210,7 +213,7 @@ fun AddFilesScreen(
                 }
 
                 // Primary Import Actions
-                item {
+                item(key = "action_pick_audio", contentType = "action_card") {
                     ActionImportCard(
                         icon = Icons.Rounded.AudioFile,
                         title = stringResource(R.string.files_pick_audio),
@@ -230,7 +233,7 @@ fun AddFilesScreen(
                     )
                 }
 
-                item {
+                item(key = "action_pick_folder", contentType = "action_card") {
                     ActionImportCard(
                         icon = Icons.Rounded.DriveFolderUpload,
                         title = stringResource(R.string.files_pick_folder),
@@ -241,7 +244,7 @@ fun AddFilesScreen(
                     )
                 }
 
-                item {
+                item(key = "action_scan_device", contentType = "action_card") {
                     ActionImportCard(
                         icon = Icons.Rounded.Refresh,
                         title = stringResource(R.string.files_scan_device),
@@ -261,7 +264,7 @@ fun AddFilesScreen(
 
                 // Auto-created "Filtered Music" (مۇزىكىلار) Folder Card
                 if (filteredMusicCount > 0) {
-                    item {
+                    item(key = "filtered_music_card", contentType = "filtered_card") {
                         GlassCard(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -308,7 +311,7 @@ fun AddFilesScreen(
 
                 // Added Individual Nasheed Files with 3-dots Delete menu
                 if (importedSongs.isNotEmpty()) {
-                    item {
+                    item(key = "header_imported", contentType = "section_header") {
                         Text(
                             text = stringResource(R.string.files_imported_files),
                             style = MaterialTheme.typography.titleMedium,
@@ -316,9 +319,12 @@ fun AddFilesScreen(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                    items(importedSongs, key = { "imp_${it.id}" }) { song ->
+                    itemsIndexed(
+                        items = importedSongs,
+                        key = { _, it -> "imp_${it.id}" },
+                        contentType = { _, _ -> "imported_song_row" }
+                    ) { idx, song ->
                         var menuOpen by remember { mutableStateOf(false) }
-                        val idx = importedSongs.indexOfFirst { it.id == song.id }.coerceAtLeast(0)
                         GlassCard(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -360,37 +366,39 @@ fun AddFilesScreen(
                                             tint = tokens.textSecondary
                                         )
                                     }
-                                    DropdownMenu(
-                                        expanded = menuOpen,
-                                        onDismissRequest = { menuOpen = false }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.action_play)) },
-                                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = tokens.accentPrimary) },
-                                            onClick = {
-                                                menuOpen = false
-                                                onPlaySong(importedSongs, idx)
-                                            }
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    text = stringResource(R.string.action_delete),
-                                                    color = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    Icons.Rounded.DeleteOutline,
-                                                    contentDescription = null,
-                                                    tint = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            onClick = {
-                                                menuOpen = false
-                                                deleteSongTarget = song
-                                            }
-                                        )
+                                    if (menuOpen) {
+                                        DropdownMenu(
+                                            expanded = true,
+                                            onDismissRequest = { menuOpen = false }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.action_play)) },
+                                                leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = tokens.accentPrimary) },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    onPlaySong(importedSongs, idx)
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_delete),
+                                                        color = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        Icons.Rounded.DeleteOutline,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    deleteSongTarget = song
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -400,7 +408,7 @@ fun AddFilesScreen(
 
                 // Added SAF Folders with 3-dots Delete menu
                 if (safFolders.isNotEmpty()) {
-                    item {
+                    item(key = "header_saf", contentType = "section_header") {
                         Text(
                             text = stringResource(R.string.files_added_folders),
                             style = MaterialTheme.typography.titleMedium,
@@ -408,7 +416,7 @@ fun AddFilesScreen(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                    items(safFolders, key = { it.treeUri }) { folder ->
+                    items(safFolders, key = { it.treeUri }, contentType = { "saf_folder_row" }) { folder ->
                         var menuOpen by remember { mutableStateOf(false) }
                         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                             Row(
@@ -438,29 +446,31 @@ fun AddFilesScreen(
                                             tint = tokens.textSecondary
                                         )
                                     }
-                                    DropdownMenu(
-                                        expanded = menuOpen,
-                                        onDismissRequest = { menuOpen = false }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    text = stringResource(R.string.action_delete),
-                                                    color = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.DeleteOutline,
-                                                    contentDescription = stringResource(R.string.action_delete),
-                                                    tint = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            onClick = {
-                                                menuOpen = false
-                                                onRemoveSafFolder(folder.treeUri)
-                                            }
-                                        )
+                                    if (menuOpen) {
+                                        DropdownMenu(
+                                            expanded = true,
+                                            onDismissRequest = { menuOpen = false }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_delete),
+                                                        color = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.DeleteOutline,
+                                                        contentDescription = stringResource(R.string.action_delete),
+                                                        tint = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    onRemoveSafFolder(folder.treeUri)
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -470,7 +480,7 @@ fun AddFilesScreen(
 
                 // Device Folders Browser with 3-dots Delete / Hide menu
                 if (deviceFolders.isNotEmpty()) {
-                    item {
+                    item(key = "header_device_folders", contentType = "section_header") {
                         Text(
                             text = stringResource(R.string.tab_folders),
                             style = MaterialTheme.typography.titleMedium,
@@ -478,7 +488,7 @@ fun AddFilesScreen(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                    items(deviceFolders, key = { it.path }) { folder ->
+                    items(deviceFolders, key = { it.path }, contentType = { "device_folder_row" }) { folder ->
                         var menuOpen by remember { mutableStateOf(false) }
                         GlassCard(
                             modifier = Modifier.fillMaxWidth(),
@@ -518,29 +528,31 @@ fun AddFilesScreen(
                                             tint = tokens.textSecondary
                                         )
                                     }
-                                    DropdownMenu(
-                                        expanded = menuOpen,
-                                        onDismissRequest = { menuOpen = false }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    text = stringResource(R.string.action_delete),
-                                                    color = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.DeleteOutline,
-                                                    contentDescription = stringResource(R.string.action_delete),
-                                                    tint = Color(0xFFFF5E7E)
-                                                )
-                                            },
-                                            onClick = {
-                                                menuOpen = false
-                                                onExcludeFolder(folder.path, folder.name)
-                                            }
-                                        )
+                                    if (menuOpen) {
+                                        DropdownMenu(
+                                            expanded = true,
+                                            onDismissRequest = { menuOpen = false }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_delete),
+                                                        color = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.DeleteOutline,
+                                                        contentDescription = stringResource(R.string.action_delete),
+                                                        tint = Color(0xFFFF5E7E)
+                                                    )
+                                                },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    onExcludeFolder(folder.path, folder.name)
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -550,7 +562,7 @@ fun AddFilesScreen(
 
                 // Excluded Folders
                 if (excludedFolders.isNotEmpty()) {
-                    item {
+                    item(key = "header_excluded", contentType = "section_header") {
                         Text(
                             text = stringResource(R.string.files_excluded_folders),
                             style = MaterialTheme.typography.titleMedium,
@@ -558,7 +570,7 @@ fun AddFilesScreen(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                    items(excludedFolders, key = { it.folderPath }) { folder ->
+                    items(excludedFolders, key = { it.folderPath }, contentType = { "excluded_folder_row" }) { folder ->
                         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(12.dp),

@@ -21,8 +21,6 @@ import androidx.media3.session.MediaSessionService
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.common.KarlukLocalLogger
-import com.example.data.books.QutadghuWisdomAgent
-import com.example.data.books.WisdomCategory
 import com.example.domain.model.AppLanguage
 import com.example.localization.LocaleHelper
 import com.example.playback.service.KarlukPlaybackService
@@ -112,16 +110,14 @@ class KarlukV2QualityAndSecurityTest {
     }
 
     @Test
-    fun `clean wipe clears reading progress cached artwork and local logs safely`() = runBlocking {
+    fun `clean wipe clears cached preferences artwork and local logs safely`() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
         val prefs = app.container.preferencesRepository
         val logger = app.container.logger
 
-        prefs.toggleBookmarkedChapter("novel_08")
-        prefs.setLastReadChapterId("law_02")
+        prefs.setFontScale(1.25f)
         logger.logEvent(KarlukLocalLogger.Level.INFO, "test", "before clean wipe")
         assertTrue(logger.totalLogBytes() > 0L)
-        assertTrue("novel_08" in prefs.getBookmarkedChaptersSync())
 
         val vm = MainViewModel(app.container)
         vm.cleanAllAppDataAndLogs()
@@ -129,11 +125,9 @@ class KarlukV2QualityAndSecurityTest {
         // Allow IO coroutine to flush cleanly
         repeat(20) {
             Thread.sleep(25)
-            if (prefs.getBookmarkedChaptersSync().isEmpty() && logger.totalLogBytes() == 0L) return@repeat
+            if (logger.totalLogBytes() == 0L) return@repeat
         }
 
-        assertTrue(prefs.getBookmarkedChaptersSync().isEmpty())
-        assertEquals(null, prefs.getLastReadChapterIdSync())
         assertEquals(0L, logger.totalLogBytes())
     }
 
@@ -165,12 +159,10 @@ class KarlukV2QualityAndSecurityTest {
         assertEquals(LayoutDirection.Ltr, LocaleHelper.layoutDirectionFor(AppLanguage.ENGLISH))
 
         val requiredStringIds = listOf(
-            R.string.idkah_50_wisdoms_title,
-            R.string.idkah_50_wisdoms_subtitle,
-            R.string.wisdom_cat_all,
-            R.string.wisdom_cat_ethics,
-            R.string.wisdom_cat_statecraft,
-            R.string.wisdom_cat_social,
+            R.string.home_quick_library,
+            R.string.home_quick_favorites,
+            R.string.home_quick_equalizer,
+            R.string.home_quick_files,
             R.string.settings_clean_wipe,
             R.string.settings_clean_wipe_done,
             R.string.update_offline_manual_note,
@@ -199,24 +191,18 @@ class KarlukV2QualityAndSecurityTest {
     }
 
     @Test
-    fun `performance baseline stays fast for 50-wisdom loading and MainViewModel initialization`() {
+    fun `performance baseline stays fast for MainViewModel initialization`() {
         val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
         val runtime = Runtime.getRuntime()
         val memBefore = runtime.totalMemory() - runtime.freeMemory()
 
         val startNs = System.nanoTime()
         val vm = MainViewModel(app.container)
-        val ethics = QutadghuWisdomAgent.getByCategory(WisdomCategory.ETHICS)
-        val statecraft = QutadghuWisdomAgent.getByCategory(WisdomCategory.STATECRAFT)
-        val social = QutadghuWisdomAgent.getByCategory(WisdomCategory.SOCIAL)
         val elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0
         val memAfter = runtime.totalMemory() - runtime.freeMemory()
         val deltaMb = kotlin.math.max(0.0, (memAfter - memBefore) / (1024.0 * 1024.0))
 
-        assertEquals(18, ethics.size)
-        assertEquals(16, statecraft.size)
-        assertEquals(16, social.size)
-        assertTrue("Init + 50-wisdom filter exceeded 1500ms budget: ${elapsedMs}ms", elapsedMs < 1500.0)
+        assertTrue("MainViewModel init exceeded 1500ms budget: ${elapsedMs}ms", elapsedMs < 1500.0)
         assertEquals("2.0.0", BuildConfig.VERSION_NAME)
         assertEquals(6, BuildConfig.VERSION_CODE)
         assertTrue("Unexpected heap spike: ${deltaMb}MB", deltaMb < 64.0)
@@ -246,7 +232,7 @@ class KarlukV2QualityAndSecurityTest {
         val vault = com.example.core.security.KarlukCryptoVault(app)
         vault.secureShredAll()
 
-        val secretPayload = """{"bookmarks":["novel_08","law_05"],"note":"قۇتادغۇبىلىك"}""".toByteArray(Charsets.UTF_8)
+        val secretPayload = """{"playlists":["favorites","nasheeds"],"note":"karluk_audio"}""".toByteArray(Charsets.UTF_8)
         assertTrue(vault.writeEncrypted("test_state.enc", secretPayload))
         assertTrue(vault.hasEncryptedSnapshot("test_state.enc"))
 
@@ -255,7 +241,7 @@ class KarlukV2QualityAndSecurityTest {
 
         // Verify raw ciphertext does not contain plaintext and rejects bit-flip tampering
         val rawEncrypted = vault.encrypt(secretPayload)
-        assertFalse(rawEncrypted.toString(Charsets.UTF_8).contains("novel_08"))
+        assertFalse(rawEncrypted.toString(Charsets.UTF_8).contains("karluk_audio"))
         val tampered = rawEncrypted.copyOf()
         tampered[tampered.lastIndex] = (tampered[tampered.lastIndex].toInt() xor 0xFF).toByte()
         var tamperRejected = false
@@ -278,31 +264,23 @@ class KarlukV2QualityAndSecurityTest {
         val manager = app.container.dataSovereigntyManager
 
         prefs.setFontScale(1.22f)
-        prefs.toggleBookmarkedChapter("law_05")
-        prefs.setLastReadChapterId("novel_12")
         app.container.database.karlukDao().upsertSearchHistory(
-            com.example.data.database.SearchHistoryEntity(query = "ئادالەت", searchedAt = 123456L)
+            com.example.data.database.SearchHistoryEntity(query = "نەشىد", searchedAt = 123456L)
         )
 
         val json = manager.exportToJson()
         assertTrue(json.contains("karluk_mp3_pro_sovereignty_v1"))
-        assertTrue(json.contains("law_05"))
-        assertTrue(json.contains("novel_12"))
-        assertTrue(json.contains("ئادالەت"))
+        assertTrue(json.contains("نەشىد"))
 
         val markdown = manager.exportToMarkdown()
         assertTrue(markdown.contains("# Karluk MP3 Pro"))
         assertTrue(markdown.contains("AES-256-GCM"))
-        assertTrue(markdown.contains("law_05"))
 
         // Wipe state then import JSON back and confirm restoration
         manager.cleanUninstallWipe()
-        assertTrue(prefs.getBookmarkedChaptersSync().isEmpty())
-
         val importResult = manager.importFromJson(json)
         assertTrue(importResult.isSuccess)
-        assertTrue("law_05" in prefs.getBookmarkedChaptersSync())
-        assertEquals("novel_12", prefs.getLastReadChapterIdSync())
+        assertEquals(1.22f, prefs.getInitialSettingsSync().fontScale, 0.01f)
 
         // Validate SQLite magic header check
         val validHeader = "SQLite format 3\u0000extra".toByteArray(Charsets.US_ASCII)
@@ -312,7 +290,7 @@ class KarlukV2QualityAndSecurityTest {
     }
 
     @Test
-    fun `e2e five-tab nav home 50-wisdom carousel settings background relocation and updates check`() {
+    fun `e2e five-tab nav clean original mp3 home settings background relocation and updates check`() {
         val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
         app.container.preferencesRepository.setOnboardingCompletedSync(true)
@@ -325,53 +303,22 @@ class KarlukV2QualityAndSecurityTest {
             composeRule.waitForIdle()
             advancePastSplash("main_horizontal_pager")
 
-            // Lean 5-tab navigation (no dedicated Qutadghu tab) with >= 48dp touch targets
+            // Lean 5-tab navigation with >= 48dp touch targets
             composeRule.onNodeWithTag("nav_home").assertExists().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
             composeRule.onNodeWithTag("nav_library").assertExists()
             composeRule.onNodeWithTag("nav_favorites").assertExists()
             composeRule.onNodeWithTag("nav_add_files").assertExists()
             composeRule.onNodeWithTag("nav_settings").assertExists()
-            assertTrue(composeRule.onAllNodesWithTag("nav_idkah").fetchSemanticsNodes().isEmpty())
 
-            // Hero cyclist seek bar exists
+            // Original MP3 player Home screen: hero horseman seek bar + quick shortcuts, zero book cards
+            composeRule.onNodeWithTag("home_hero_player_card").assertExists()
             composeRule.onNodeWithTag("home_seek_slider").assertExists()
-
-            // Home Id Kah 50-Wisdom rotating card: 3 categories + prev/pause/next controls, no full-book CTA
-            composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("qb_carousel_next_btn"))
-            assertTrue(composeRule.onAllNodesWithTag("qb_home_open_btn").fetchSemanticsNodes().isEmpty())
-            assertTrue(composeRule.onAllNodesWithTag("qb_intro_video_mute_btn").fetchSemanticsNodes().isEmpty())
-
-            composeRule.onNodeWithTag("wisdom_cat_ethics").performScrollTo().assertExists().performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("wisdom_cat_statecraft").performScrollTo().assertExists().performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("wisdom_cat_social").performScrollTo().assertExists().performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("wisdom_cat_all").performScrollTo().assertExists().performClick()
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag("qb_carousel_prev_btn")
-                .performScrollTo()
-                .assertExists()
-                .assertWidthIsAtLeast(48.dp)
-                .assertHeightIsAtLeast(48.dp)
-                .performClick()
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag("qb_carousel_pause_btn")
-                .performScrollTo()
-                .assertExists()
-                .assertWidthIsAtLeast(48.dp)
-                .assertHeightIsAtLeast(48.dp)
-                .performClick()
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag("qb_carousel_next_btn")
-                .performScrollTo()
-                .assertWidthIsAtLeast(48.dp)
-                .assertHeightIsAtLeast(48.dp)
-                .performClick()
-            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_quick_library"))
+            composeRule.onNodeWithTag("home_quick_library").assertExists()
+            composeRule.onNodeWithTag("home_quick_favorites").assertExists()
+            composeRule.onNodeWithTag("home_quick_equalizer").assertExists()
+            composeRule.onNodeWithTag("home_quick_add_files").assertExists()
+            assertTrue(composeRule.onAllNodesWithTag("home_qutadghu_card").fetchSemanticsNodes().isEmpty())
 
             // Switch to Settings: verify background picker moved OUT of Settings into ThemeStudio
             composeRule.onNodeWithTag("nav_settings").performClick()
@@ -403,7 +350,7 @@ class KarlukV2QualityAndSecurityTest {
             composeRule.onNodeWithTag("update_client_cancel_btn").performClick()
             composeRule.waitForIdle()
 
-            // Navigate back to Settings and verify About screen still works
+            // Navigate back to Settings and verify About screen omits any Qutadghu card
             composeRule.onNodeWithTag("top_bar_back_button").performClick()
             composeRule.waitForIdle()
 
@@ -416,7 +363,8 @@ class KarlukV2QualityAndSecurityTest {
             composeRule.onNodeWithTag("settings_about_row").performClick()
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithTag("about_qutadghu_card").assertExists()
+            composeRule.onNodeWithTag("about_scroll_column").assertExists()
+            assertTrue(composeRule.onAllNodesWithTag("about_qutadghu_card").fetchSemanticsNodes().isEmpty())
         }
     }
 }

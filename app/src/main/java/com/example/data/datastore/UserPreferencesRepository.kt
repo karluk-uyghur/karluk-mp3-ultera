@@ -88,8 +88,6 @@ class UserPreferencesRepository(private val context: Context) {
         val LOUD_ENABLED = booleanPreferencesKey("loud_enabled")
         val LOUD_GAIN = intPreferencesKey("loud_gain")
         val BALANCE = floatPreferencesKey("balance")
-        val QB_BOOKMARKED_CHAPTERS = stringPreferencesKey("qb_bookmarked_chapters")
-        val QB_LAST_READ_CHAPTER_ID = stringPreferencesKey("qb_last_read_chapter_id")
     }
 
     private fun safeMirrorString(key: String, default: String? = null): String? =
@@ -192,28 +190,6 @@ class UserPreferencesRepository(private val context: Context) {
         }
         .catch { emit(SavedEqualizerPrefs()) }
 
-    val bookmarkedChaptersFlow: Flow<Set<String>> = context.dataStore.data
-        .catch { emit(emptyPreferences()) }
-        .map { prefs ->
-            val raw = prefs[Keys.QB_BOOKMARKED_CHAPTERS]
-                ?: safeMirrorString("qb_bookmarked_chapters", "").orEmpty()
-            if (raw.isBlank()) {
-                emptySet()
-            } else {
-                raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-            }
-        }
-        .catch { emit(getBookmarkedChaptersSync()) }
-
-    val lastReadChapterIdFlow: Flow<String?> = context.dataStore.data
-        .catch { emit(emptyPreferences()) }
-        .map { prefs ->
-            (prefs[Keys.QB_LAST_READ_CHAPTER_ID]
-                ?: safeMirrorString("qb_last_read_chapter_id", null))
-                ?.takeIf { it.isNotBlank() }
-        }
-        .catch { emit(getLastReadChapterIdSync()) }
-
     fun getSavedLanguageSync(): AppLanguage {
         val code = safeMirrorString("lang_code", AppLanguage.UYGHUR.code) ?: AppLanguage.UYGHUR.code
         return AppLanguage.fromCode(code)
@@ -251,15 +227,6 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     fun getResumePlaybackSync(): Boolean = safeMirrorBool("resume_playback", true)
-
-    fun getBookmarkedChaptersSync(): Set<String> {
-        val raw = safeMirrorString("qb_bookmarked_chapters", "").orEmpty()
-        if (raw.isBlank()) return emptySet()
-        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    }
-
-    fun getLastReadChapterIdSync(): String? =
-        safeMirrorString("qb_last_read_chapter_id", null)?.takeIf { it.isNotBlank() }
 
     fun getInitialSettingsSync(): UserSettings {
         return runCatching {
@@ -491,32 +458,13 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun toggleBookmarkedChapter(sectionId: String) {
-        if (sectionId.isBlank()) return
-        val current = getBookmarkedChaptersSync().toMutableSet()
-        if (!current.add(sectionId)) {
-            current.remove(sectionId)
-        }
-        val serialized = current.sorted().joinToString(",")
-        runCatching { localeMirrorPrefs.edit().putString("qb_bookmarked_chapters", serialized).apply() }
-        safeEdit { it[Keys.QB_BOOKMARKED_CHAPTERS] = serialized }
-    }
-
-    suspend fun setLastReadChapterId(sectionId: String) {
-        if (sectionId.isBlank()) return
-        runCatching { localeMirrorPrefs.edit().putString("qb_last_read_chapter_id", sectionId).apply() }
-        safeEdit { it[Keys.QB_LAST_READ_CHAPTER_ID] = sectionId }
-    }
-
-    suspend fun clearCachedPreferencesAndBookProgress() = withContext(Dispatchers.IO) {
+    suspend fun clearCachedPreferences() = withContext(Dispatchers.IO) {
         val bgDir = File(context.filesDir, "backgrounds")
         if (bgDir.exists()) {
             bgDir.listFiles()?.forEach { it.delete() }
         }
         runCatching {
             localeMirrorPrefs.edit()
-                .remove("qb_bookmarked_chapters")
-                .remove("qb_last_read_chapter_id")
                 .remove("last_song_id")
                 .remove("last_position_ms")
                 .remove("last_queue_ids")
@@ -524,8 +472,6 @@ class UserPreferencesRepository(private val context: Context) {
                 .commit()
         }
         safeEdit {
-            it.remove(Keys.QB_BOOKMARKED_CHAPTERS)
-            it.remove(Keys.QB_LAST_READ_CHAPTER_ID)
             it.remove(Keys.LAST_SONG_ID)
             it.remove(Keys.LAST_POSITION_MS)
             it.remove(Keys.LAST_QUEUE_IDS)

@@ -139,7 +139,11 @@ fun FavoritesScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    itemsIndexed(favoriteSongs, key = { _, song -> song.id }) { index, song ->
+                    itemsIndexed(
+                        items = favoriteSongs,
+                        key = { _, song -> song.id },
+                        contentType = { _, _ -> "song_row" }
+                    ) { index, song ->
                         SongRowItem(
                             song = song,
                             isCurrent = activeSongId == song.id,

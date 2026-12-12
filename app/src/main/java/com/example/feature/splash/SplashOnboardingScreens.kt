@@ -170,18 +170,22 @@ fun SplashScreen(
 
     LaunchedEffect(welcomeTitle) {
         logoVisible = true
-        delay(160L)
+        delay(90L)
         for (i in 1..brandTitle.length) {
             visibleCharCount = i
-            delay(56L)
+            delay(28L)
         }
-        delay(140L)
+        delay(80L)
         welcomeDividerVisible = true
-        for (i in 1..welcomeCharBoundaries.size) {
-            welcomeVisibleCharCount = i
-            delay(42L)
+        val step = if (welcomeCharBoundaries.size > 16) 2 else 1
+        var idx = step
+        while (idx < welcomeCharBoundaries.size) {
+            welcomeVisibleCharCount = idx
+            delay(22L)
+            idx += step
         }
-        delay(950L)
+        welcomeVisibleCharCount = welcomeCharBoundaries.size
+        delay(if (latestCompleted) 420L else 620L)
         navigateNext()
     }
 

@@ -294,8 +294,10 @@ class MusicRepository(
             }
         }
 
-        // Re-evaluate unapproved stored tracks in both directions (mark music/DJ, unmark Dawah/Ahang/Nasheed)
+        // Re-evaluate unapproved stored tracks in bulk batches (avoiding per-row DB writes)
         val remainingStored = dao.getAllSongsOnce()
+        val toMarkFiltered = ArrayList<Long>()
+        val toUnmarkFiltered = ArrayList<Long>()
         for (song in remainingStored) {
             if (song.isUserApprovedNasheed) continue
             val shouldFilter = AudioContentFilter.isExcludedMusicTrack(
@@ -307,12 +309,43 @@ class MusicRepository(
                 folderPath = song.folderPath
             )
             if (shouldFilter && !song.isFilteredMusic) {
-                dao.markSongAsFilteredMusic(song.id)
+                toMarkFiltered.add(song.id)
             } else if (!shouldFilter && song.isFilteredMusic) {
-                dao.unmarkSongAsFilteredMusic(song.id)
+                toUnmarkFiltered.add(song.id)
             }
         }
-        return dao.getAllSongsOnce().count { !it.isFilteredMusic }
+        if (toMarkFiltered.isNotEmpty()) {
+            toMarkFiltered.chunked(500).forEach { dao.markSongsAsFilteredMusicBatch(it) }
+        }
+        if (toUnmarkFiltered.isNotEmpty()) {
+            toUnmarkFiltered.chunked(500).forEach { dao.unmarkSongsAsFilteredMusicBatch(it) }
+        }
+        val filteredNow = toMarkFiltered.toHashSet()
+        val unfilteredNow = toUnmarkFiltered.toHashSet()
+        return remainingStored.count { song ->
+            when {
+                song.id in filteredNow -> false
+                song.id in unfilteredNow -> true
+                else -> !song.isFilteredMusic
+            }
+        }
+    }
+
+    /**
+     * Background artwork pass run AFTER nasheeds are already displayed in the UI.
+     */
+    suspend fun hydrateMissingArtworkInBackground() = withContext(Dispatchers.IO) {
+        val missing = dao.getAllSongsOnce()
+            .asSequence()
+            .filter { !it.isSafTrack && !it.isFilteredMusic && it.artworkUri.isNullOrBlank() }
+            .map { it.id to it.uri }
+            .toList()
+        if (missing.isEmpty()) return@withContext
+        mediaScanner.extractMissingArtworkForBatch(missing) { batch ->
+            batch.forEach { (songId, artUri) ->
+                dao.updateSongArtworkUri(songId, artUri)
+            }
+        }
     }
 
     suspend fun addSafFolder(treeUri: Uri): Int {

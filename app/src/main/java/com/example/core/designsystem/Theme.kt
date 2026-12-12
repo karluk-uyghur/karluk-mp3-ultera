@@ -9,6 +9,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -150,187 +151,191 @@ fun KarlukTheme(
 ) {
     val isLight = settings.themeAtmosphere == ThemeAtmosphere.SILVER_FROST
 
-    val accentColor = when (settings.accentOption) {
-        AccentOption.CYAN -> Color(0xFF00D4FF)
-        AccentOption.ROYAL_BLUE -> Color(0xFF2D7DFF)
-        AccentOption.VIOLET -> Color(0xFF9162FF)
-        AccentOption.EMERALD -> Color(0xFF14E39D)
+    val tokens = remember(settings) {
+        val accentColor = when (settings.accentOption) {
+            AccentOption.CYAN -> Color(0xFF00D4FF)
+            AccentOption.ROYAL_BLUE -> Color(0xFF2D7DFF)
+            AccentOption.VIOLET -> Color(0xFF9162FF)
+            AccentOption.EMERALD -> Color(0xFF14E39D)
+        }
+        val secondaryAccent = when (settings.accentOption) {
+            AccentOption.CYAN -> Color(0xFF1E6BFF)
+            AccentOption.ROYAL_BLUE -> Color(0xFF00D4FF)
+            AccentOption.VIOLET -> Color(0xFF00D4FF)
+            AccentOption.EMERALD -> Color(0xFF1E6BFF)
+        }
+        val (bgTop, bgMiddle, bgBottom) = when (settings.themeAtmosphere) {
+            ThemeAtmosphere.DEEP_NAVY -> Triple(Color(0xFF040B1F), Color(0xFF081840), Color(0xFF0B224E))
+            ThemeAtmosphere.MIDNIGHT_VIOLET -> Triple(Color(0xFF08061C), Color(0xFF140D3A), Color(0xFF1D134D))
+            ThemeAtmosphere.ROYAL_OCEAN -> Triple(Color(0xFF031129), Color(0xFF0A2658), Color(0xFF123A7D))
+            ThemeAtmosphere.SILVER_FROST -> Triple(Color(0xFFEEF4FF), Color(0xFFDCE8FC), Color(0xFFCADBFA))
+        }
+        val (textPrimary, textSecondary) = resolveTextColorPair(
+            option = settings.textColorOption,
+            isLight = isLight,
+            customTextColorArgb = settings.customTextColorArgb
+        )
+        val hasCustomTextColor = settings.textColorOption != TextColorOption.AUTO || settings.customTextColorArgb != 0L
+        val fontScale = settings.fontScale.coerceIn(0.85f, 1.40f)
+        val glassSpec = resolveGlassAlphaSpec(settings.glassOpacity, isLight)
+        if (isLight) {
+            KarlukDesignTokens(
+                bgTop = bgTop,
+                bgMiddle = bgMiddle,
+                bgBottom = bgBottom,
+                accentPrimary = if (settings.accentOption == AccentOption.CYAN) Color(0xFF0088CC) else accentColor,
+                accentSecondary = secondaryAccent,
+                accentViolet = Color(0xFF6B3DF5),
+                emerald = Color(0xFF0B9E6B),
+                glassSurface = Color.White.copy(alpha = glassSpec.surfaceAlpha),
+                glassSurfaceElevated = Color.White.copy(alpha = glassSpec.elevatedAlpha),
+                navBarSurface = Color(0xFFF4F8FF).copy(alpha = glassSpec.navBarAlpha),
+                glassBorder = Color(0xFF1E448A).copy(alpha = glassSpec.borderAlpha),
+                glassBorderBright = accentColor.copy(alpha = 0.65f),
+                textPrimary = textPrimary,
+                textSecondary = textSecondary,
+                isLightTheme = true,
+                glassOpacity = glassSpec.clampedOpacity,
+                reducedMotion = settings.reducedMotion,
+                lowPowerMode = settings.lowPowerMode,
+                customBackgroundUri = settings.customBackgroundUri,
+                hasCustomTextColor = hasCustomTextColor,
+                fontScale = fontScale
+            )
+        } else {
+            KarlukDesignTokens(
+                bgTop = bgTop,
+                bgMiddle = bgMiddle,
+                bgBottom = bgBottom,
+                accentPrimary = accentColor,
+                accentSecondary = secondaryAccent,
+                accentViolet = Color(0xFF7C4DFF),
+                emerald = Color(0xFF12E29C),
+                glassSurface = Color(0xFF142B63).copy(alpha = glassSpec.surfaceAlpha),
+                glassSurfaceElevated = Color(0xFF1A3880).copy(alpha = glassSpec.elevatedAlpha),
+                navBarSurface = Color(0xFF0A1B46).copy(alpha = glassSpec.navBarAlpha),
+                glassBorder = Color(0xFFD8E6FF).copy(alpha = glassSpec.borderAlpha),
+                glassBorderBright = accentColor.copy(alpha = 0.60f),
+                textPrimary = textPrimary,
+                textSecondary = textSecondary,
+                isLightTheme = false,
+                glassOpacity = glassSpec.clampedOpacity,
+                reducedMotion = settings.reducedMotion,
+                lowPowerMode = settings.lowPowerMode,
+                customBackgroundUri = settings.customBackgroundUri,
+                hasCustomTextColor = hasCustomTextColor,
+                fontScale = fontScale
+            )
+        }
     }
 
-    val secondaryAccent = when (settings.accentOption) {
-        AccentOption.CYAN -> Color(0xFF1E6BFF)
-        AccentOption.ROYAL_BLUE -> Color(0xFF00D4FF)
-        AccentOption.VIOLET -> Color(0xFF00D4FF)
-        AccentOption.EMERALD -> Color(0xFF1E6BFF)
-    }
-
-    val (bgTop, bgMiddle, bgBottom) = when (settings.themeAtmosphere) {
-        ThemeAtmosphere.DEEP_NAVY -> Triple(Color(0xFF040B1F), Color(0xFF081840), Color(0xFF0B224E))
-        ThemeAtmosphere.MIDNIGHT_VIOLET -> Triple(Color(0xFF08061C), Color(0xFF140D3A), Color(0xFF1D134D))
-        ThemeAtmosphere.ROYAL_OCEAN -> Triple(Color(0xFF031129), Color(0xFF0A2658), Color(0xFF123A7D))
-        ThemeAtmosphere.SILVER_FROST -> Triple(Color(0xFFEEF4FF), Color(0xFFDCE8FC), Color(0xFFCADBFA))
-    }
-
-    val (textPrimary, textSecondary) = resolveTextColorPair(
-        option = settings.textColorOption,
-        isLight = isLight,
-        customTextColorArgb = settings.customTextColorArgb
-    )
-
-    val hasCustomTextColor = settings.textColorOption != TextColorOption.AUTO || settings.customTextColorArgb != 0L
-    val fontScale = settings.fontScale.coerceIn(0.85f, 1.40f)
-    val glassSpec = resolveGlassAlphaSpec(settings.glassOpacity, isLight)
-    val tokens = if (isLight) {
-        KarlukDesignTokens(
-            bgTop = bgTop,
-            bgMiddle = bgMiddle,
-            bgBottom = bgBottom,
-            accentPrimary = if (settings.accentOption == AccentOption.CYAN) Color(0xFF0088CC) else accentColor,
-            accentSecondary = secondaryAccent,
-            accentViolet = Color(0xFF6B3DF5),
-            emerald = Color(0xFF0B9E6B),
-            glassSurface = Color.White.copy(alpha = glassSpec.surfaceAlpha),
-            glassSurfaceElevated = Color.White.copy(alpha = glassSpec.elevatedAlpha),
-            navBarSurface = Color(0xFFF4F8FF).copy(alpha = glassSpec.navBarAlpha),
-            glassBorder = Color(0xFF1E448A).copy(alpha = glassSpec.borderAlpha),
-            glassBorderBright = accentColor.copy(alpha = 0.65f),
-            textPrimary = textPrimary,
-            textSecondary = textSecondary,
-            isLightTheme = true,
-            glassOpacity = glassSpec.clampedOpacity,
-            reducedMotion = settings.reducedMotion,
-            lowPowerMode = settings.lowPowerMode,
-            customBackgroundUri = settings.customBackgroundUri,
-            hasCustomTextColor = hasCustomTextColor,
-            fontScale = fontScale
-        )
-    } else {
-        KarlukDesignTokens(
-            bgTop = bgTop,
-            bgMiddle = bgMiddle,
-            bgBottom = bgBottom,
-            accentPrimary = accentColor,
-            accentSecondary = secondaryAccent,
-            accentViolet = Color(0xFF7C4DFF),
-            emerald = Color(0xFF12E29C),
-            glassSurface = Color(0xFF142B63).copy(alpha = glassSpec.surfaceAlpha),
-            glassSurfaceElevated = Color(0xFF1A3880).copy(alpha = glassSpec.elevatedAlpha),
-            navBarSurface = Color(0xFF0A1B46).copy(alpha = glassSpec.navBarAlpha),
-            glassBorder = Color(0xFFD8E6FF).copy(alpha = glassSpec.borderAlpha),
-            glassBorderBright = accentColor.copy(alpha = 0.60f),
-            textPrimary = textPrimary,
-            textSecondary = textSecondary,
-            isLightTheme = false,
-            glassOpacity = glassSpec.clampedOpacity,
-            reducedMotion = settings.reducedMotion,
-            lowPowerMode = settings.lowPowerMode,
-            customBackgroundUri = settings.customBackgroundUri,
-            hasCustomTextColor = hasCustomTextColor,
-            fontScale = fontScale
-        )
-    }
-
-    val colorScheme: ColorScheme = if (isLight) {
-        lightColorScheme(
-            primary = tokens.accentPrimary,
-            onPrimary = Color.White,
-            secondary = tokens.accentSecondary,
-            onSecondary = Color.White,
-            tertiary = tokens.accentViolet,
-            background = bgMiddle,
-            onBackground = tokens.textPrimary,
-            surface = tokens.glassSurfaceElevated,
-            onSurface = tokens.textPrimary,
-            surfaceVariant = tokens.glassSurface,
-            onSurfaceVariant = tokens.textSecondary,
-            outline = tokens.glassBorder,
-            error = Color(0xFFD9385A)
-        )
-    } else {
-        darkColorScheme(
-            primary = tokens.accentPrimary,
-            onPrimary = Color(0xFF041126),
-            secondary = tokens.accentSecondary,
-            onSecondary = Color.White,
-            tertiary = tokens.accentViolet,
-            background = bgMiddle,
-            onBackground = tokens.textPrimary,
-            surface = Color(0xFF0C1E4A),
-            onSurface = tokens.textPrimary,
-            surfaceVariant = Color(0xFF12285E),
-            onSurfaceVariant = tokens.textSecondary,
-            outline = tokens.glassBorder,
-            error = Color(0xFFFF5E7E)
-        )
+    val colorScheme: ColorScheme = remember(tokens) {
+        if (isLight) {
+            lightColorScheme(
+                primary = tokens.accentPrimary,
+                onPrimary = Color.White,
+                secondary = tokens.accentSecondary,
+                onSecondary = Color.White,
+                tertiary = tokens.accentViolet,
+                background = tokens.bgMiddle,
+                onBackground = tokens.textPrimary,
+                surface = tokens.glassSurfaceElevated,
+                onSurface = tokens.textPrimary,
+                surfaceVariant = tokens.glassSurface,
+                onSurfaceVariant = tokens.textSecondary,
+                outline = tokens.glassBorder,
+                error = Color(0xFFD9385A)
+            )
+        } else {
+            darkColorScheme(
+                primary = tokens.accentPrimary,
+                onPrimary = Color(0xFF041126),
+                secondary = tokens.accentSecondary,
+                onSecondary = Color.White,
+                tertiary = tokens.accentViolet,
+                background = tokens.bgMiddle,
+                onBackground = tokens.textPrimary,
+                surface = Color(0xFF0C1E4A),
+                onSurface = tokens.textPrimary,
+                surfaceVariant = Color(0xFF12285E),
+                onSurfaceVariant = tokens.textSecondary,
+                outline = tokens.glassBorder,
+                error = Color(0xFFFF5E7E)
+            )
+        }
     }
 
     val isRtlLang = settings.language == AppLanguage.UYGHUR || settings.language == AppLanguage.ARABIC
-    val displayFamily = if (isRtlLang) NotoArabicFont else SpaceGroteskFont
-    val bodyFamily = if (isRtlLang) NotoArabicFont else PlusJakartaFont
-
-    val typography = Typography(
-        headlineLarge = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = (28f * fontScale).sp,
-            lineHeight = (36f * fontScale).sp
-        ),
-        headlineMedium = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = (22f * fontScale).sp,
-            lineHeight = (30f * fontScale).sp
-        ),
-        titleLarge = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = (19f * fontScale).sp,
-            lineHeight = (26f * fontScale).sp
-        ),
-        titleMedium = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = (16f * fontScale).sp,
-            lineHeight = (22f * fontScale).sp
-        ),
-        bodyLarge = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = (15f * fontScale).sp,
-            lineHeight = (22f * fontScale).sp
-        ),
-        bodyMedium = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = (13f * fontScale).sp,
-            lineHeight = (19f * fontScale).sp
-        ),
-        labelLarge = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = (13f * fontScale).sp,
-            lineHeight = (18f * fontScale).sp
-        ),
-        labelMedium = TextStyle(
-            fontFamily = JetBrainsMonoFont,
-            fontWeight = FontWeight.Medium,
-            fontSize = (11f * fontScale).sp,
-            lineHeight = (15f * fontScale).sp
-        ),
-        labelSmall = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = (11f * fontScale).sp,
-            lineHeight = (14f * fontScale).sp
+    val typography = remember(isRtlLang, tokens.fontScale) {
+        val displayFamily = if (isRtlLang) NotoArabicFont else SpaceGroteskFont
+        val bodyFamily = if (isRtlLang) NotoArabicFont else PlusJakartaFont
+        val fontScale = tokens.fontScale
+        Typography(
+            headlineLarge = TextStyle(
+                fontFamily = displayFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = (28f * fontScale).sp,
+                lineHeight = (36f * fontScale).sp
+            ),
+            headlineMedium = TextStyle(
+                fontFamily = displayFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = (22f * fontScale).sp,
+                lineHeight = (30f * fontScale).sp
+            ),
+            titleLarge = TextStyle(
+                fontFamily = displayFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (19f * fontScale).sp,
+                lineHeight = (26f * fontScale).sp
+            ),
+            titleMedium = TextStyle(
+                fontFamily = bodyFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (16f * fontScale).sp,
+                lineHeight = (22f * fontScale).sp
+            ),
+            bodyLarge = TextStyle(
+                fontFamily = bodyFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = (15f * fontScale).sp,
+                lineHeight = (22f * fontScale).sp
+            ),
+            bodyMedium = TextStyle(
+                fontFamily = bodyFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = (13f * fontScale).sp,
+                lineHeight = (19f * fontScale).sp
+            ),
+            labelLarge = TextStyle(
+                fontFamily = bodyFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (13f * fontScale).sp,
+                lineHeight = (18f * fontScale).sp
+            ),
+            labelMedium = TextStyle(
+                fontFamily = JetBrainsMonoFont,
+                fontWeight = FontWeight.Medium,
+                fontSize = (11f * fontScale).sp,
+                lineHeight = (15f * fontScale).sp
+            ),
+            labelSmall = TextStyle(
+                fontFamily = bodyFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = (11f * fontScale).sp,
+                lineHeight = (14f * fontScale).sp
+            )
         )
-    )
+    }
 
-    val shapes = Shapes(
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(30.dp)
-    )
+    val shapes = remember {
+        Shapes(
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(18.dp),
+            large = RoundedCornerShape(24.dp),
+            extraLarge = RoundedCornerShape(30.dp)
+        )
+    }
 
     CompositionLocalProvider(LocalKarlukTokens provides tokens) {
         MaterialTheme(

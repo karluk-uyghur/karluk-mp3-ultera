@@ -47,8 +47,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,11 +78,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.common.FormatUtils
 import com.example.core.common.ShareUtils
-import com.example.core.designsystem.CyclistProgressBar
 import com.example.core.designsystem.DeleteConfirmDialog
 import com.example.core.designsystem.FormatBadge
 import com.example.core.designsystem.GlassCard
 import com.example.core.designsystem.GlowingPlayButton
+import com.example.core.designsystem.HorsemanProgressBar
 import com.example.core.designsystem.KarlukBackground
 import com.example.core.designsystem.KarlukTopBar
 import com.example.core.designsystem.LocalKarlukTokens
@@ -99,12 +97,14 @@ import com.example.domain.model.RepeatModeOption
 import com.example.domain.model.Song
 import com.example.feature.common.RenameSongDialog
 import com.example.feature.common.ShareTargetDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
 
 @Composable
 fun NowPlayingScreen(
     playbackState: PlaybackState,
+    playbackPositionFlow: StateFlow<Pair<Long, Long>>,
     spectrumFlow: StateFlow<FloatArray>,
     onBack: () -> Unit,
     onTogglePlayPause: () -> Unit,
@@ -138,7 +138,7 @@ fun NowPlayingScreen(
     var deleteTarget by remember { mutableStateOf<Song?>(null) }
     var swipeOffsetX by remember { mutableFloatStateOf(0f) }
     val swipeThresholdPx = with(density) { 80.dp.toPx() }
-    var telegramClients by remember { mutableStateOf(AppUpdateChecker.getInstalledTelegramClients(context)) }
+    var telegramClients by remember { mutableStateOf<List<AppUpdateChecker.TelegramClientOption>>(emptyList()) }
 
     val songBgPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -195,15 +195,17 @@ fun NowPlayingScreen(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text("${playbackState.playbackSpeed}x", color = tokens.textPrimary)
                             }
-                            DropdownMenu(expanded = speedMenuOpen, onDismissRequest = { speedMenuOpen = false }) {
-                                listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f).forEach { spd ->
-                                    DropdownMenuItem(
-                                        text = { Text("${spd}x") },
-                                        onClick = {
-                                            onChangeSpeed(spd)
-                                            speedMenuOpen = false
-                                        }
-                                    )
+                            if (speedMenuOpen) {
+                                DropdownMenu(expanded = true, onDismissRequest = { speedMenuOpen = false }) {
+                                    listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f).forEach { spd ->
+                                        DropdownMenuItem(
+                                            text = { Text("${spd}x") },
+                                            onClick = {
+                                                onChangeSpeed(spd)
+                                                speedMenuOpen = false
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -300,46 +302,48 @@ fun NowPlayingScreen(
                                     }
                                 }
 
-                                DropdownMenu(
-                                    expanded = bgMenuOpen,
-                                    onDismissRequest = { bgMenuOpen = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.now_playing_custom_bg_change)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.AddPhotoAlternate,
-                                                contentDescription = null,
-                                                tint = tokens.accentPrimary
-                                            )
-                                        },
-                                        onClick = {
-                                            bgMenuOpen = false
-                                            pendingSongIdForBg = song.id
-                                            songBgPickerLauncher.launch(
-                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                            )
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(R.string.now_playing_custom_bg_reset),
-                                                color = Color(0xFFFF6E8A)
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.DeleteOutline,
-                                                contentDescription = null,
-                                                tint = Color(0xFFFF6E8A)
-                                            )
-                                        },
-                                        onClick = {
-                                            bgMenuOpen = false
-                                            onClearSongBackground(song.id)
-                                        }
-                                    )
+                                if (bgMenuOpen) {
+                                    DropdownMenu(
+                                        expanded = true,
+                                        onDismissRequest = { bgMenuOpen = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.now_playing_custom_bg_change)) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Rounded.AddPhotoAlternate,
+                                                    contentDescription = null,
+                                                    tint = tokens.accentPrimary
+                                                )
+                                            },
+                                            onClick = {
+                                                bgMenuOpen = false
+                                                pendingSongIdForBg = song.id
+                                                songBgPickerLauncher.launch(
+                                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                                )
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    stringResource(R.string.now_playing_custom_bg_reset),
+                                                    color = Color(0xFFFF6E8A)
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Rounded.DeleteOutline,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFFFF6E8A)
+                                                )
+                                            },
+                                            onClick = {
+                                                bgMenuOpen = false
+                                                onClearSongBackground(song.id)
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -403,43 +407,45 @@ fun NowPlayingScreen(
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
-                                DropdownMenu(
-                                    expanded = pencilMenuOpen,
-                                    onDismissRequest = { pencilMenuOpen = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.rename_nasheed_title)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Edit,
-                                                contentDescription = null,
-                                                tint = tokens.accentPrimary
-                                            )
-                                        },
-                                        onClick = {
-                                            pencilMenuOpen = false
-                                            renameTarget = song
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(R.string.action_delete),
-                                                color = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Rounded.DeleteOutline,
-                                                contentDescription = null,
-                                                tint = Color(0xFFFF5E7E)
-                                            )
-                                        },
-                                        onClick = {
-                                            pencilMenuOpen = false
-                                            deleteTarget = song
-                                        }
-                                    )
+                                if (pencilMenuOpen) {
+                                    DropdownMenu(
+                                        expanded = true,
+                                        onDismissRequest = { pencilMenuOpen = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.rename_nasheed_title)) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Edit,
+                                                    contentDescription = null,
+                                                    tint = tokens.accentPrimary
+                                                )
+                                            },
+                                            onClick = {
+                                                pencilMenuOpen = false
+                                                renameTarget = song
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = stringResource(R.string.action_delete),
+                                                    color = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.DeleteOutline,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFFFF5E7E)
+                                                )
+                                            },
+                                            onClick = {
+                                                pencilMenuOpen = false
+                                                deleteTarget = song
+                                            }
+                                        )
+                                    }
                                 }
                             }
                             IconButton(
@@ -489,36 +495,12 @@ fun NowPlayingScreen(
 
                     // Seek slider & playback controls stay LTR in all locales
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        val duration = playbackState.durationMs.coerceAtLeast(1L)
-                        var isSeeking by remember { mutableStateOf(false) }
-                        var seekFraction by remember { mutableFloatStateOf(0f) }
-                        val liveFraction = (playbackState.positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-
-                        CyclistProgressBar(
-                            value = if (isSeeking) seekFraction else liveFraction,
+                        NowPlayingSeekBarSection(
+                            playbackPositionFlow = playbackPositionFlow,
                             isPlaying = playbackState.isPlaying,
                             enabled = song != null,
-                            onValueChange = {
-                                isSeeking = true
-                                seekFraction = it
-                            },
-                            onValueChangeFinished = {
-                                isSeeking = false
-                                onSeekTo((seekFraction * duration).toLong())
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("now_playing_seek")
+                            onSeekTo = onSeekTo
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            val shownPos = if (isSeeking) (seekFraction * duration).toLong() else playbackState.positionMs
-                            Text(FormatUtils.formatDuration(shownPos), style = MaterialTheme.typography.labelMedium, color = tokens.textSecondary)
-                            Text(FormatUtils.formatDuration(playbackState.durationMs), style = MaterialTheme.typography.labelMedium, color = tokens.textSecondary)
-                        }
 
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -632,6 +614,57 @@ private fun ToolActionButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun NowPlayingSeekBarSection(
+    playbackPositionFlow: StateFlow<Pair<Long, Long>>,
+    isPlaying: Boolean,
+    enabled: Boolean,
+    onSeekTo: (Long) -> Unit
+) {
+    val tokens = LocalKarlukTokens.current
+    val posPair by playbackPositionFlow.collectAsStateWithLifecycle()
+    val positionMs = posPair.first
+    val durationMs = posPair.second
+    val safeDuration = durationMs.coerceAtLeast(1L)
+    var isSeeking by remember { mutableStateOf(false) }
+    var seekFraction by remember { mutableFloatStateOf(0f) }
+    val liveFraction = (positionMs.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
+
+    HorsemanProgressBar(
+        value = if (isSeeking) seekFraction else liveFraction,
+        isPlaying = isPlaying,
+        enabled = enabled,
+        onValueChange = {
+            isSeeking = true
+            seekFraction = it
+        },
+        onValueChangeFinished = {
+            isSeeking = false
+            onSeekTo((seekFraction * safeDuration).toLong())
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("now_playing_seek")
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        val shownPos = if (isSeeking) (seekFraction * safeDuration).toLong() else positionMs
+        Text(
+            FormatUtils.formatDuration(shownPos),
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.textSecondary
+        )
+        Text(
+            FormatUtils.formatDuration(durationMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.textSecondary
         )
     }
 }

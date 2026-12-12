@@ -462,7 +462,7 @@ fun LibraryScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            items(albums, key = { it.name }) { album ->
+                            items(albums, key = { it.name }, contentType = { "album_card" }) { album ->
                                 GlassCard(
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = { onOpenAlbum(album.name) }
@@ -510,7 +510,7 @@ fun LibraryScreen(
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 120.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            items(artists, key = { it.name }) { artist ->
+                            items(artists, key = { it.name }, contentType = { "artist_row" }) { artist ->
                                 GlassCard(
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = { onOpenArtist(artist.name) }
@@ -548,7 +548,7 @@ fun LibraryScreen(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 120.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        item {
+                        item(key = "folders_pick_action", contentType = "action") {
                             OutlinedButton(
                                 onClick = onOpenAddFiles,
                                 modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
@@ -560,7 +560,7 @@ fun LibraryScreen(
                             }
                         }
                         if (filteredMusicCount > 0) {
-                            item {
+                            item(key = "folders_filtered_music", contentType = "filtered_banner") {
                                 GlassCard(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -603,7 +603,7 @@ fun LibraryScreen(
                                 }
                             }
                         }
-                        items(folders, key = { it.path }) { folder ->
+                        items(folders, key = { it.path }, contentType = { "folder_row" }) { folder ->
                             GlassCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = { onOpenFolder(folder) }
@@ -640,7 +640,7 @@ fun LibraryScreen(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 120.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        item {
+                        item(key = "playlists_create_btn", contentType = "action") {
                             Button(
                                 onClick = { showCreatePlaylistDialog = true },
                                 modifier = Modifier
@@ -660,7 +660,7 @@ fun LibraryScreen(
                         }
 
                         if (playlists.isEmpty()) {
-                            item {
+                            item(key = "playlists_empty", contentType = "empty") {
                                 EmptyStateCard(
                                     icon = Icons.AutoMirrored.Rounded.QueueMusic,
                                     title = stringResource(R.string.empty_playlists_title),
@@ -668,7 +668,7 @@ fun LibraryScreen(
                                 )
                             }
                         } else {
-                            items(playlists, key = { it.id }) { pl ->
+                            items(playlists, key = { it.id }, contentType = { "playlist_row" }) { pl ->
                                 GlassCard(
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = { onOpenPlaylist(pl.id) }
@@ -730,7 +730,11 @@ fun LibraryScreen(
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 120.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            itemsIndexed(historySongs, key = { _, s -> s.id }) { idx, song ->
+                            itemsIndexed(
+                                items = historySongs,
+                                key = { _, s -> s.id },
+                                contentType = { _, _ -> "song_row" }
+                            ) { idx, song ->
                                 SongRowItem(
                                     song = song,
                                     isCurrent = activeSongId == song.id,
@@ -881,6 +885,16 @@ fun LibraryScreen(
     }
 }
 
+private fun extractIndexLetter(title: String): String {
+    val cleaned = title.trim().dropWhile { ch -> !ch.isLetterOrDigit() }
+    val ch = cleaned.firstOrNull()
+    return when {
+        ch == null -> "#"
+        ch.isDigit() -> "#"
+        else -> ch.uppercaseChar().toString()
+    }
+}
+
 @Composable
 private fun FastScrollNasheedList(
     songs: List<Song>,
@@ -893,23 +907,8 @@ private fun FastScrollNasheedList(
     onMoreClick: (Song) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tokens = LocalKarlukTokens.current
     val originalDirection = LocalLayoutDirection.current
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-
-    fun extractIndexLetter(title: String): String {
-        val cleaned = title.trim().dropWhile { ch ->
-            !ch.isLetterOrDigit()
-        }
-        val ch = cleaned.firstOrNull()
-        return when {
-            ch == null -> "#"
-            ch.isDigit() -> "#"
-            else -> ch.uppercaseChar().toString()
-        }
-    }
 
     // Map distinct starting characters to their first appearance index in the sorted list
     val letterIndexPairs = remember(songs) {
@@ -935,14 +934,86 @@ private fun FastScrollNasheedList(
         }
     }
 
+    val isRtlLocale = originalDirection == LayoutDirection.Rtl
+    val leftEdgeSpace = if (displayLetters.isNotEmpty()) 34.dp else 16.dp
+    val rightEdgeSpace = if (songs.size > 3) 26.dp else 16.dp
+    val listContentPadding = remember(isRtlLocale, leftEdgeSpace, rightEdgeSpace) {
+        PaddingValues(
+            start = if (isRtlLocale) rightEdgeSpace else leftEdgeSpace,
+            end = if (isRtlLocale) leftEdgeSpace else rightEdgeSpace,
+            top = 6.dp,
+            bottom = 120.dp
+        )
+    }
+
+    // Physical LTR outer Box so Alphabet Scroller is ALWAYS on physical LEFT and Scrollbar ALWAYS on physical RIGHT.
+    // Neither FastScrollNasheedList nor LazyColumn reads listState scroll offsets during composition -> zero scroll recompositions!
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier = modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalLayoutDirection provides originalDirection) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("library_nasheed_list"),
+                    contentPadding = listContentPadding,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    itemsIndexed(
+                        items = songs,
+                        key = { _, s -> s.id },
+                        contentType = { _, _ -> "song_row" }
+                    ) { idx, song ->
+                        val selected = song.id in selectedIds
+                        SongRowItem(
+                            song = song,
+                            isCurrent = currentSongId == song.id,
+                            isPlaying = isPlaying,
+                            selectionMode = selectionMode,
+                            isSelected = selected,
+                            onClick = { onSongClick(idx, song) },
+                            onToggleFavorite = { onToggleFavorite(song.id) },
+                            onMoreClick = { onMoreClick(song) }
+                        )
+                    }
+                }
+            }
+
+            if (displayLetters.isNotEmpty()) {
+                AlphabetFastScrollerRail(
+                    songs = songs,
+                    letterIndexPairs = letterIndexPairs,
+                    displayLetters = displayLetters,
+                    listState = listState,
+                    modifier = Modifier.align(Alignment.CenterStart)
+                )
+            }
+
+            if (songs.size > 3) {
+                RightDraggableScrollbar(
+                    totalCount = songs.size,
+                    listState = listState,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlphabetFastScrollerRail(
+    songs: List<Song>,
+    letterIndexPairs: List<Pair<String, Int>>,
+    displayLetters: List<String>,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    modifier: Modifier = Modifier
+) {
+    val tokens = LocalKarlukTokens.current
+    val scope = rememberCoroutineScope()
     var draggingLetter by remember { mutableStateOf<String?>(null) }
     var leftRailHeightPx by remember { mutableIntStateOf(1) }
 
-    var rightTrackHeightPx by remember { mutableIntStateOf(1) }
-    var isDraggingScrollbar by remember { mutableStateOf(false) }
-    var dragScrollFraction by remember { mutableFloatStateOf(0f) }
-
-    val visibleLetter by remember(songs) {
+    val visibleLetter by remember(songs, listState) {
         androidx.compose.runtime.derivedStateOf {
             songs.getOrNull(listState.firstVisibleItemIndex)?.let { extractIndexLetter(it.title) }
         }
@@ -959,218 +1030,177 @@ private fun FastScrollNasheedList(
         }
     }
 
-    fun scrollByRightY(y: Float) {
-        if (songs.isEmpty() || rightTrackHeightPx <= 0) return
-        val fraction = (y / rightTrackHeightPx.toFloat()).coerceIn(0f, 1f)
-        dragScrollFraction = fraction
-        val visibleCount = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
-        val maxFirstIndex = (songs.size - visibleCount).coerceAtLeast(0)
-        val targetIdx = (fraction * maxFirstIndex).roundToInt().coerceIn(0, songs.lastIndex)
-        scope.launch { listState.scrollToItem(targetIdx) }
-    }
+    val highlightedLetter = draggingLetter ?: visibleLetter
 
-    val totalCount = songs.size
-    val currentScrollFraction by remember(totalCount, isDraggingScrollbar, dragScrollFraction) {
-        androidx.compose.runtime.derivedStateOf {
-            if (isDraggingScrollbar) {
-                dragScrollFraction
-            } else {
-                val visibleCount = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
-                if (totalCount <= visibleCount) {
-                    0f
-                } else {
-                    val maxFirstIndex = (totalCount - visibleCount).coerceAtLeast(1)
-                    (listState.firstVisibleItemIndex.toFloat() / maxFirstIndex.toFloat()).coerceIn(0f, 1f)
+    Box(modifier = modifier.fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(start = 2.dp, top = 12.dp, bottom = 112.dp)
+                .width(30.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(
+                    if (draggingLetter != null) tokens.accentPrimary.copy(alpha = 0.18f)
+                    else tokens.glassSurface.copy(alpha = 0.48f)
+                )
+                .border(
+                    width = if (draggingLetter != null) 1.dp else 0.6.dp,
+                    color = if (draggingLetter != null) tokens.accentPrimary.copy(alpha = 0.65f) else tokens.glassBorder.copy(alpha = 0.42f),
+                    shape = RoundedCornerShape(15.dp)
+                )
+                .onSizeChanged { leftRailHeightPx = it.height.coerceAtLeast(1) }
+                .pointerInput(letterIndexPairs) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        jumpByLeftY(down.position.y)
+                        drag(down.id) { change ->
+                            change.consume()
+                            jumpByLeftY(change.position.y)
+                        }
+                        draggingLetter = null
+                    }
+                }
+                .padding(vertical = 4.dp)
+                .testTag("library_left_alphabet_scroller"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly
+        ) {
+            displayLetters.forEach { ch ->
+                val isHighlighted = highlightedLetter == ch
+                Text(
+                    text = ch,
+                    fontSize = if (isHighlighted) 12.sp else 10.sp,
+                    fontWeight = if (isHighlighted) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    color = if (isHighlighted) tokens.accentPrimary else tokens.textSecondary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
+        }
+
+        draggingLetter?.let { ch ->
+            Surface(
+                modifier = Modifier
+                    .padding(start = 42.dp)
+                    .size(58.dp),
+                shape = CircleShape,
+                color = tokens.accentPrimary,
+                shadowElevation = 8.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = ch,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF031126)
+                    )
                 }
             }
         }
     }
+}
 
-    val isRtlLocale = originalDirection == LayoutDirection.Rtl
-    val leftEdgeSpace = if (displayLetters.isNotEmpty()) 34.dp else 16.dp
-    val rightEdgeSpace = if (songs.size > 3) 26.dp else 16.dp
-    val listContentPadding = PaddingValues(
-        start = if (isRtlLocale) rightEdgeSpace else leftEdgeSpace,
-        end = if (isRtlLocale) leftEdgeSpace else rightEdgeSpace,
-        top = 6.dp,
-        bottom = 120.dp
-    )
+@Composable
+private fun RightDraggableScrollbar(
+    totalCount: Int,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    modifier: Modifier = Modifier
+) {
+    val tokens = LocalKarlukTokens.current
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    var rightTrackHeightPx by remember { mutableIntStateOf(1) }
+    var isDraggingScrollbar by remember { mutableStateOf(false) }
+    var dragScrollFraction by remember { mutableFloatStateOf(0f) }
 
-    // Physical LTR outer Box so Alphabet Scroller is ALWAYS on physical LEFT and Scrollbar ALWAYS on physical RIGHT
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(modifier = modifier.fillMaxSize()) {
-            // Keep LazyColumn items in the user's actual locale direction (RTL for Uyghur/Arabic)
-            CompositionLocalProvider(LocalLayoutDirection provides originalDirection) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("library_nasheed_list"),
-                    contentPadding = listContentPadding,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    itemsIndexed(songs, key = { _, s -> s.id }) { idx, song ->
-                        val selected = song.id in selectedIds
-                        SongRowItem(
-                            song = song,
-                            isCurrent = currentSongId == song.id,
-                            isPlaying = isPlaying,
-                            selectionMode = selectionMode,
-                            isSelected = selected,
-                            onClick = { onSongClick(idx, song) },
-                            onToggleFavorite = { onToggleFavorite(song.id) },
-                            onMoreClick = { onMoreClick(song) }
-                        )
+    val thumbHeightDp = 48.dp
+    val thumbHeightPx = with(density) { thumbHeightDp.toPx() }
+
+    fun scrollByRightY(y: Float) {
+        if (totalCount <= 0 || rightTrackHeightPx <= 0) return
+        val fraction = (y / rightTrackHeightPx.toFloat()).coerceIn(0f, 1f)
+        dragScrollFraction = fraction
+        val visibleCount = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+        val maxFirstIndex = (totalCount - visibleCount).coerceAtLeast(0)
+        val targetIdx = (fraction * maxFirstIndex).roundToInt().coerceIn(0, (totalCount - 1).coerceAtLeast(0))
+        scope.launch { listState.scrollToItem(targetIdx) }
+    }
+
+    Box(modifier = modifier.fillMaxHeight(), contentAlignment = Alignment.CenterEnd) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(end = 2.dp, top = 12.dp, bottom = 112.dp)
+                .width(22.dp)
+                .onSizeChanged { rightTrackHeightPx = it.height.coerceAtLeast(1) }
+                .pointerInput(totalCount) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        isDraggingScrollbar = true
+                        scrollByRightY(down.position.y)
+                        drag(down.id) { change ->
+                            change.consume()
+                            scrollByRightY(change.position.y)
+                        }
+                        isDraggingScrollbar = false
                     }
                 }
-            }
-
-            // Physical LEFT edge: Smooth unified tap+drag vertical Alphabet Fast-Scroller
-            if (displayLetters.isNotEmpty()) {
-                val highlightedLetter = draggingLetter ?: visibleLetter
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .fillMaxHeight()
-                        .padding(start = 2.dp, top = 12.dp, bottom = 112.dp)
-                        .width(30.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(
-                            if (draggingLetter != null) tokens.accentPrimary.copy(alpha = 0.18f)
-                            else tokens.glassSurface.copy(alpha = 0.48f)
-                        )
-                        .border(
-                            width = if (draggingLetter != null) 1.dp else 0.6.dp,
-                            color = if (draggingLetter != null) tokens.accentPrimary.copy(alpha = 0.65f) else tokens.glassBorder.copy(alpha = 0.42f),
-                            shape = RoundedCornerShape(15.dp)
-                        )
-                        .onSizeChanged { leftRailHeightPx = it.height.coerceAtLeast(1) }
-                        .pointerInput(letterIndexPairs) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                down.consume()
-                                jumpByLeftY(down.position.y)
-                                drag(down.id) { change ->
-                                    change.consume()
-                                    jumpByLeftY(change.position.y)
-                                }
-                                draggingLetter = null
+                .testTag("library_right_scrollbar"),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(4.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(tokens.glassBorder.copy(alpha = 0.45f))
+            )
+            // Compute thumb offset strictly in the layout phase -> 0 recompositions while scrolling!
+            Box(
+                modifier = Modifier
+                    .offset {
+                        val travelPx = (rightTrackHeightPx - thumbHeightPx).coerceAtLeast(0f)
+                        val fraction = if (isDraggingScrollbar) {
+                            dragScrollFraction
+                        } else {
+                            val visibleCount = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+                            if (totalCount <= visibleCount) {
+                                0f
+                            } else {
+                                val maxFirstIndex = (totalCount - visibleCount).coerceAtLeast(1)
+                                (listState.firstVisibleItemIndex.toFloat() / maxFirstIndex.toFloat()).coerceIn(0f, 1f)
                             }
                         }
-                        .padding(vertical = 4.dp)
-                        .testTag("library_left_alphabet_scroller"),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    displayLetters.forEach { ch ->
-                        val isHighlighted = highlightedLetter == ch
-                        Text(
-                            text = ch,
-                            fontSize = if (isHighlighted) 12.sp else 10.sp,
-                            fontWeight = if (isHighlighted) FontWeight.ExtraBold else FontWeight.SemiBold,
-                            color = if (isHighlighted) tokens.accentPrimary else tokens.textSecondary,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1
-                        )
+                        IntOffset(0, (fraction * travelPx).roundToInt())
                     }
-                }
-            }
-
-            // Floating Alphabet Preview Bubble while dragging on the left rail
-            draggingLetter?.let { ch ->
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 42.dp)
-                        .size(58.dp),
-                    shape = CircleShape,
-                    color = tokens.accentPrimary,
-                    shadowElevation = 8.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = ch,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF031126)
-                        )
-                    }
-                }
-            }
-
-            // Physical RIGHT edge: Smooth unified tap+drag vertical scrollbar track + glowing pill thumb
-            if (songs.size > 3) {
-                val thumbHeightDp = 48.dp
-                val thumbHeightPx = with(density) { thumbHeightDp.toPx() }
-                val travelPx = (rightTrackHeightPx - thumbHeightPx).coerceAtLeast(0f)
-                val thumbOffsetY = (currentScrollFraction * travelPx).roundToInt()
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight()
-                        .padding(end = 2.dp, top = 12.dp, bottom = 112.dp)
-                        .width(22.dp)
-                        .onSizeChanged { rightTrackHeightPx = it.height.coerceAtLeast(1) }
-                        .pointerInput(songs.size) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                down.consume()
-                                isDraggingScrollbar = true
-                                scrollByRightY(down.position.y)
-                                drag(down.id) { change ->
-                                    change.consume()
-                                    scrollByRightY(change.position.y)
-                                }
-                                isDraggingScrollbar = false
-                            }
-                        }
-                        .testTag("library_right_scrollbar"),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    // Visible vertical track rail
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .width(4.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(tokens.glassBorder.copy(alpha = 0.45f))
+                    .width(if (isDraggingScrollbar) 10.dp else 7.dp)
+                    .height(thumbHeightDp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        if (isDraggingScrollbar) tokens.accentPrimary
+                        else tokens.accentPrimary.copy(alpha = 0.88f)
                     )
-                    // Visible glowing draggable scrollbar thumb
-                    Box(
-                        modifier = Modifier
-                            .offset { IntOffset(0, thumbOffsetY) }
-                            .width(if (isDraggingScrollbar) 10.dp else 7.dp)
-                            .height(thumbHeightDp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(
-                                if (isDraggingScrollbar) tokens.accentPrimary
-                                else tokens.accentPrimary.copy(alpha = 0.88f)
-                            )
-                            .border(0.8.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(6.dp))
-                    )
-                }
+                    .border(0.8.dp, Color.White.copy(alpha = 0.48f), RoundedCornerShape(6.dp))
+            )
+        }
 
-                // Floating track index pill while dragging the right scrollbar
-                if (isDraggingScrollbar) {
-                    val approxIdx = (currentScrollFraction * (songs.size - 1)).roundToInt().coerceIn(0, songs.lastIndex) + 1
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 30.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = tokens.accentPrimary,
-                        shadowElevation = 6.dp
-                    ) {
-                        Text(
-                            text = "$approxIdx / ${songs.size}",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF031126),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                }
+        if (isDraggingScrollbar) {
+            val approxIdx = (dragScrollFraction * (totalCount - 1)).roundToInt().coerceIn(0, (totalCount - 1).coerceAtLeast(0)) + 1
+            Surface(
+                modifier = Modifier.padding(end = 30.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = tokens.accentPrimary,
+                shadowElevation = 6.dp
+            ) {
+                Text(
+                    text = "$approxIdx / $totalCount",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF031126),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
             }
         }
     }
@@ -1502,7 +1532,8 @@ fun CollectionDetailScreen(
     title: String,
     songs: List<Song>,
     playlists: List<Playlist>,
-    playbackState: PlaybackState,
+    activeSongId: Long?,
+    isPlaying: Boolean,
     canExcludeFolder: Boolean = false,
     playlistId: Long? = null,
     onBack: () -> Unit,
@@ -1598,11 +1629,15 @@ fun CollectionDetailScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                itemsIndexed(songs, key = { _, s -> s.id }) { idx, song ->
+                itemsIndexed(
+                    items = songs,
+                    key = { _, s -> s.id },
+                    contentType = { _, _ -> "song_row" }
+                ) { idx, song ->
                     SongRowItem(
                         song = song,
-                        isCurrent = playbackState.currentSong?.id == song.id,
-                        isPlaying = playbackState.isPlaying,
+                        isCurrent = activeSongId == song.id,
+                        isPlaying = isPlaying,
                         onClick = { onPlaySongs(songs, idx) },
                         onToggleFavorite = { onToggleFavorite(song.id) },
                         onMoreClick = { optionSong = song }

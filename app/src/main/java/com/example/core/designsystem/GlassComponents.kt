@@ -84,6 +84,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.StateFlow
@@ -204,112 +205,137 @@ fun KarlukBackground(
     content: @Composable BoxScope.() -> Unit
 ) {
     val tokens = LocalKarlukTokens.current
+    val context = LocalContext.current
     val activeBgUri = overrideBackgroundUri?.takeIf { it.isNotBlank() } ?: tokens.customBackgroundUri
     val hasCustomBg = !activeBgUri.isNullOrBlank()
+    val customBgRequest = remember(activeBgUri, context) {
+        if (activeBgUri.isNullOrBlank()) null
+        else ImageRequest.Builder(context)
+            .data(activeBgUri)
+            .size(1080, 1920)
+            .crossfade(false)
+            .build()
+    }
+    val scrimBrush = remember(tokens.isLightTheme, tokens.glassOpacity) {
+        val scrimSpec = resolveGlassAlphaSpec(tokens.glassOpacity, tokens.isLightTheme)
+        Brush.verticalGradient(
+            colors = if (tokens.isLightTheme) {
+                listOf(
+                    Color(0xFFEEF4FF).copy(alpha = scrimSpec.scrimTopAlpha),
+                    Color(0xFFDCE8FC).copy(alpha = scrimSpec.scrimMidAlpha),
+                    Color(0xFFCADBFA).copy(alpha = scrimSpec.scrimBottomAlpha)
+                )
+            } else {
+                listOf(
+                    Color(0xFF040B1F).copy(alpha = scrimSpec.scrimTopAlpha),
+                    Color(0xFF081840).copy(alpha = scrimSpec.scrimMidAlpha),
+                    Color(0xFF040B1F).copy(alpha = scrimSpec.scrimBottomAlpha)
+                )
+            }
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(tokens.bgTop, tokens.bgMiddle, tokens.bgBottom)
-                    )
+            .drawWithCache {
+                val bgBrush = Brush.verticalGradient(
+                    colors = listOf(tokens.bgTop, tokens.bgMiddle, tokens.bgBottom)
                 )
-                if (!tokens.lowPowerMode && !hasCustomBg) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                tokens.accentPrimary.copy(alpha = if (tokens.isLightTheme) 0.14f else 0.18f),
-                                Color.Transparent
-                            ),
-                            center = Offset(size.width * 0.85f, size.height * 0.14f),
-                            radius = size.width * 0.65f
+                val showGlows = !tokens.lowPowerMode && !hasCustomBg
+                val topCenter = Offset(size.width * 0.85f, size.height * 0.14f)
+                val topRadius = (size.width * 0.65f).coerceAtLeast(1f)
+                val topGlow = if (showGlows) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            tokens.accentPrimary.copy(alpha = if (tokens.isLightTheme) 0.14f else 0.18f),
+                            Color.Transparent
                         ),
-                        center = Offset(size.width * 0.85f, size.height * 0.14f),
-                        radius = size.width * 0.65f
+                        center = topCenter,
+                        radius = topRadius
                     )
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                tokens.accentViolet.copy(alpha = if (tokens.isLightTheme) 0.10f else 0.18f),
-                                Color.Transparent
-                            ),
-                            center = Offset(size.width * 0.15f, size.height * 0.72f),
-                            radius = size.width * 0.7f
+                } else null
+                val bottomCenter = Offset(size.width * 0.15f, size.height * 0.72f)
+                val bottomRadius = (size.width * 0.70f).coerceAtLeast(1f)
+                val bottomGlow = if (showGlows) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            tokens.accentViolet.copy(alpha = if (tokens.isLightTheme) 0.10f else 0.18f),
+                            Color.Transparent
                         ),
-                        center = Offset(size.width * 0.15f, size.height * 0.72f),
-                        radius = size.width * 0.7f
+                        center = bottomCenter,
+                        radius = bottomRadius
                     )
+                } else null
+                onDrawBehind {
+                    drawRect(brush = bgBrush)
+                    if (topGlow != null) {
+                        drawCircle(brush = topGlow, center = topCenter, radius = topRadius)
+                    }
+                    if (bottomGlow != null) {
+                        drawCircle(brush = bottomGlow, center = bottomCenter, radius = bottomRadius)
+                    }
                 }
             }
     ) {
-        if (hasCustomBg) {
+        if (customBgRequest != null) {
             AsyncImage(
-                model = activeBgUri,
+                model = customBgRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            val scrimSpec = resolveGlassAlphaSpec(tokens.glassOpacity, tokens.isLightTheme)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = if (tokens.isLightTheme) {
-                                listOf(
-                                    Color(0xFFEEF4FF).copy(alpha = scrimSpec.scrimTopAlpha),
-                                    Color(0xFFDCE8FC).copy(alpha = scrimSpec.scrimMidAlpha),
-                                    Color(0xFFCADBFA).copy(alpha = scrimSpec.scrimBottomAlpha)
-                                )
-                            } else {
-                                listOf(
-                                    Color(0xFF040B1F).copy(alpha = scrimSpec.scrimTopAlpha),
-                                    Color(0xFF081840).copy(alpha = scrimSpec.scrimMidAlpha),
-                                    Color(0xFF040B1F).copy(alpha = scrimSpec.scrimBottomAlpha)
-                                )
-                            }
-                        )
-                    )
+                    .background(scrimBrush)
             )
         }
         content()
     }
 }
 
+private val CardShape16 = RoundedCornerShape(16.dp)
+private val CardShape18 = RoundedCornerShape(18.dp)
+private val CardShape20 = RoundedCornerShape(20.dp)
+private val ThumbShape14 = RoundedCornerShape(14.dp)
+private val BadgeShape6 = RoundedCornerShape(6.dp)
+
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = CardShape20,
     highlighted: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val tokens = LocalKarlukTokens.current
-    val borderBrush = remember(
+    val borderStroke = remember(
         highlighted,
         tokens.accentPrimary,
         tokens.accentViolet,
-        tokens.glassBorder,
-        tokens.glassOpacity
+        tokens.glassBorder
     ) {
-        Brush.linearGradient(
-            colors = if (highlighted) {
-                listOf(tokens.accentPrimary.copy(alpha = 0.85f), tokens.accentViolet.copy(alpha = 0.55f))
-            } else {
-                val tailFactor = if (tokens.glassOpacity < 0.12f) 0.42f else 0.16f
-                listOf(tokens.glassBorder, tokens.glassBorder.copy(alpha = tokens.glassBorder.alpha * tailFactor))
-            }
-        )
+        if (highlighted) {
+            BorderStroke(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        tokens.accentPrimary.copy(alpha = 0.85f),
+                        tokens.accentViolet.copy(alpha = 0.55f)
+                    )
+                )
+            )
+        } else {
+            BorderStroke(width = 0.9.dp, color = tokens.glassBorder.copy(alpha = tokens.glassBorder.alpha * 0.72f))
+        }
     }
 
     Surface(
-        modifier = modifier
-            .clip(shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
         shape = shape,
         color = if (highlighted) tokens.glassSurfaceElevated else tokens.glassSurface,
-        border = BorderStroke(1.dp, borderBrush),
+        border = borderStroke,
         tonalElevation = 0.dp
     ) {
         Box(content = content)
@@ -374,20 +400,27 @@ fun GlowingPlayButton(
     testTag: String = "play_pause_button"
 ) {
     val tokens = LocalKarlukTokens.current
+    val buttonBrush = remember(tokens.accentSecondary, tokens.accentPrimary) {
+        Brush.linearGradient(colors = listOf(tokens.accentSecondary, tokens.accentPrimary))
+    }
     Box(
         modifier = Modifier
             .size(size + 14.dp)
-            .drawBehind {
-                if (!tokens.lowPowerMode) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                tokens.accentPrimary.copy(alpha = if (isPlaying) 0.45f else 0.25f),
-                                Color.Transparent
-                            )
+            .drawWithCache {
+                val glowRadius = (this.size.minDimension / 2f).coerceAtLeast(1f)
+                val glowBrush = if (!tokens.lowPowerMode) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            tokens.accentPrimary.copy(alpha = if (isPlaying) 0.45f else 0.25f),
+                            Color.Transparent
                         ),
-                        radius = this.size.minDimension / 2f
+                        radius = glowRadius
                     )
+                } else null
+                onDrawBehind {
+                    if (glowBrush != null) {
+                        drawCircle(brush = glowBrush, radius = glowRadius)
+                    }
                 }
             },
         contentAlignment = Alignment.Center
@@ -395,13 +428,8 @@ fun GlowingPlayButton(
         Box(
             modifier = Modifier
                 .size(size)
-                .shadow(10.dp, CircleShape, ambientColor = tokens.accentPrimary, spotColor = tokens.accentPrimary)
                 .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(tokens.accentSecondary, tokens.accentPrimary)
-                    )
-                )
+                .background(brush = buttonBrush)
                 .border(1.5.dp, Color.White.copy(alpha = 0.55f), CircleShape)
                 .clickable(onClick = onClick)
                 .testTag(testTag),
@@ -426,6 +454,7 @@ fun SpinningVinylArtwork(
     customBackgroundUri: String? = null
 ) {
     val tokens = LocalKarlukTokens.current
+    val context = LocalContext.current
     val spinAnim = remember { Animatable(0f) }
 
     LaunchedEffect(isPlaying) {
@@ -444,46 +473,76 @@ fun SpinningVinylArtwork(
     val hasCustomDiscBg = !customBackgroundUri.isNullOrBlank()
     var artworkFailed by remember(artworkUri) { mutableStateOf(false) }
 
+    val customDiscRequest = remember(customBackgroundUri, context) {
+        if (customBackgroundUri.isNullOrBlank()) null
+        else ImageRequest.Builder(context)
+            .data(customBackgroundUri)
+            .size(480)
+            .crossfade(false)
+            .build()
+    }
+    val artworkRequest = remember(artworkUri, context) {
+        if (artworkUri.isNullOrBlank()) null
+        else ImageRequest.Builder(context)
+            .data(artworkUri)
+            .size(384)
+            .crossfade(false)
+            .build()
+    }
+    val discAccentBrush = remember(tokens.accentSecondary, tokens.accentViolet) {
+        Brush.linearGradient(colors = listOf(tokens.accentSecondary, tokens.accentViolet))
+    }
+    val vinylSweepBrush = remember {
+        Brush.sweepGradient(
+            colors = listOf(
+                Color(0xFF0A142D),
+                Color(0xFF284F9E),
+                Color(0xFF070F26),
+                Color(0xFF3364BA),
+                Color(0xFF0A142D)
+            )
+        )
+    }
+
     Box(
         modifier = modifier
             .size(size + 26.dp)
-            .drawBehind {
-                if (!tokens.lowPowerMode) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                tokens.accentPrimary.copy(alpha = 0.34f),
-                                tokens.accentViolet.copy(alpha = 0.16f),
-                                Color.Transparent
-                            )
+            .drawWithCache {
+                val glowRadius = (this.size.minDimension / 2f).coerceAtLeast(1f)
+                val glowBrush = if (!tokens.lowPowerMode) {
+                    Brush.radialGradient(
+                        colors = listOf(
+                            tokens.accentPrimary.copy(alpha = 0.34f),
+                            tokens.accentViolet.copy(alpha = 0.16f),
+                            Color.Transparent
                         ),
-                        radius = this.size.minDimension / 2f
+                        radius = glowRadius
                     )
+                } else null
+                onDrawBehind {
+                    if (glowBrush != null) {
+                        drawCircle(brush = glowBrush, radius = glowRadius)
+                    }
                 }
             },
         contentAlignment = Alignment.Center
     ) {
-        if (hasCustomDiscBg) {
+        if (hasCustomDiscBg && customDiscRequest != null) {
             Box(
                 modifier = Modifier
                     .size(size)
                     .graphicsLayer { rotationZ = spinAnim.value }
                     .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(tokens.accentSecondary, tokens.accentViolet)
-                        )
-                    )
+                    .background(discAccentBrush)
                     .border(2.5.dp, tokens.accentPrimary.copy(alpha = 0.85f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
-                    model = customBackgroundUri,
+                    model = customDiscRequest,
                     contentDescription = stringResource(R.string.now_playing_custom_bg),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                // Spinning highlight ring & center spindle so motion is clear
                 Box(
                     modifier = Modifier
                         .size(size * 0.88f)
@@ -503,21 +562,10 @@ fun SpinningVinylArtwork(
                     .size(size)
                     .graphicsLayer { rotationZ = spinAnim.value }
                     .clip(CircleShape)
-                    .background(
-                        Brush.sweepGradient(
-                            colors = listOf(
-                                Color(0xFF0A142D),
-                                Color(0xFF284F9E),
-                                Color(0xFF070F26),
-                                Color(0xFF3364BA),
-                                Color(0xFF0A142D)
-                            )
-                        )
-                    )
+                    .background(vinylSweepBrush)
                     .border(2.5.dp, tokens.accentPrimary.copy(alpha = 0.78f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                // Concentric vinyl grooves with subtle shiny spot
                 Box(
                     modifier = Modifier
                         .size(size * 0.86f)
@@ -528,7 +576,6 @@ fun SpinningVinylArtwork(
                         .size(size * 0.72f)
                         .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
                 )
-                // Visible marker notch on outer vinyl ring so rotation is clearly visible even without album art
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -538,22 +585,17 @@ fun SpinningVinylArtwork(
                         .background(tokens.accentPrimary.copy(alpha = 0.88f))
                 )
 
-                // Center album art or music emblem
                 Box(
                     modifier = Modifier
                         .size(size * 0.56f)
                         .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(tokens.accentSecondary, tokens.accentViolet)
-                            )
-                        )
+                        .background(discAccentBrush)
                         .border(2.dp, Color.White.copy(alpha = 0.50f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (!artworkUri.isNullOrBlank() && !artworkFailed) {
+                    if (artworkRequest != null && !artworkFailed) {
                         AsyncImage(
-                            model = artworkUri,
+                            model = artworkRequest,
                             contentDescription = "Album artwork",
                             contentScale = ContentScale.Crop,
                             onError = { artworkFailed = true },
@@ -740,254 +782,246 @@ fun SpectrumVisualizerCanvas(
     val gold = Color(0xFFFFD45A)
     val isDark = !tokens.isLightTheme
 
-    Canvas(modifier = modifier) {
-        @Suppress("UNUSED_VARIABLE")
-        val tick = animTick
-        val w = size.width
-        val h = size.height
-        if (w <= 0f || h <= 0f) return@Canvas
+    Spacer(
+        modifier = modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) {
+                return@drawWithCache onDrawBehind {}
+            }
 
-        // Clean architectural layout: sky strip for flying bird, luminous bars, horizon, subtle floor reflection
-        val baselineY = h * 0.78f
-        val topPadding = 16.dp.toPx().coerceAtMost(h * 0.30f)
-        val maxUpperH = (baselineY - topPadding).coerceAtLeast(6f)
-        val maxReflectH = (h - baselineY - 2.dp.toPx()).coerceAtLeast(2f)
+            // Precompute layout metrics & Brushes ONCE per size/theme/playing state (0 allocations per frame!)
+            val baselineY = h * 0.78f
+            val topPadding = 16.dp.toPx().coerceAtMost(h * 0.30f)
+            val maxUpperH = (baselineY - topPadding).coerceAtLeast(6f)
+            val maxReflectH = (h - baselineY - 2.dp.toPx()).coerceAtLeast(2f)
 
-        // Cap column width on wide screens/tablets and center horizontally for crisp proportions
-        val maxSlotW = 11.dp.toPx()
-        val slotW = (w / barCount).coerceAtMost(maxSlotW)
-        val totalSpanW = slotW * barCount
-        val startX = (w - totalSpanW) * 0.5f
-        val barW = (slotW * 0.50f).coerceIn(2.2.dp.toPx(), 5.5.dp.toPx())
-        val barOffsetInSlot = (slotW - barW) * 0.5f
-        val cornerRadius = CornerRadius(barW * 0.5f, barW * 0.5f)
-        val minBarH = (barW * 0.75f).coerceAtMost(maxUpperH * 0.14f)
+            val maxSlotW = 11.dp.toPx()
+            val slotW = (w / barCount).coerceAtMost(maxSlotW)
+            val totalSpanW = slotW * barCount
+            val startX = (w - totalSpanW) * 0.5f
+            val barW = (slotW * 0.50f).coerceIn(2.2.dp.toPx(), 5.5.dp.toPx())
+            val barOffsetInSlot = (slotW - barW) * 0.5f
+            val cornerRadius = CornerRadius(barW * 0.5f, barW * 0.5f)
+            val minBarH = (barW * 0.75f).coerceAtMost(maxUpperH * 0.14f)
 
-        val activeAlpha = if (isPlaying) 1f else if (isDark) 0.40f else 0.48f
+            val activeAlpha = if (isPlaying) 1f else if (isDark) 0.40f else 0.48f
 
-        // Single shared vertical gradient: quiet bars glow calm cyan, mids shimmer turquoise, peaks ignite gold
-        val barBrush = Brush.verticalGradient(
-            colorStops = arrayOf(
-                0.00f to gold.copy(alpha = 0.98f * activeAlpha),
-                0.38f to emerald.copy(alpha = 0.95f * activeAlpha),
-                0.78f to cyan.copy(alpha = 0.92f * activeAlpha),
-                1.00f to cyan.copy(alpha = 0.65f * activeAlpha)
-            ),
-            startY = baselineY - maxUpperH,
-            endY = baselineY
-        )
-
-        // Single shared subtle glass floor reflection gradient
-        val reflectBrush = Brush.verticalGradient(
-            colors = listOf(
-                cyan.copy(alpha = if (isPlaying) (if (isDark) 0.24f else 0.18f) else 0.10f),
-                Color.Transparent
-            ),
-            startY = baselineY + 1.dp.toPx(),
-            endY = baselineY + maxReflectH
-        )
-
-        // Subtle luminous horizon hairline tapering smoothly at both edges
-        val horizonBrush = Brush.horizontalGradient(
-            colorStops = arrayOf(
-                0.00f to Color.Transparent,
-                0.15f to cyan.copy(alpha = if (isPlaying) 0.30f else 0.16f),
-                0.50f to gold.copy(alpha = if (isPlaying) 0.42f else 0.20f),
-                0.85f to cyan.copy(alpha = if (isPlaying) 0.30f else 0.16f),
-                1.00f to Color.Transparent
-            ),
-            startX = startX,
-            endX = startX + totalSpanW
-        )
-        drawLine(
-            brush = horizonBrush,
-            start = Offset(startX, baselineY),
-            end = Offset(startX + totalSpanW, baselineY),
-            strokeWidth = 1.dp.toPx()
-        )
-
-        val capHeight = 2.4.dp.toPx()
-        val capGap = 2.8.dp.toPx()
-        val capRadius = CornerRadius(capHeight * 0.5f, capHeight * 0.5f)
-        val reflectGap = 1.5.dp.toPx()
-
-        for (i in 0 until barCount) {
-            val level = displayLevels[i]
-            val x = startX + i * slotW + barOffsetInSlot
-            val barH = (level * maxUpperH).coerceAtLeast(minBarH)
-            val topY = baselineY - barH
-
-            // Main crisp rounded-capsule column
-            drawRoundRect(
-                brush = barBrush,
-                topLeft = Offset(x, topY),
-                size = Size(barW, barH),
-                cornerRadius = cornerRadius
+            val barBrush = Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.00f to gold.copy(alpha = 0.98f * activeAlpha),
+                    0.38f to emerald.copy(alpha = 0.95f * activeAlpha),
+                    0.78f to cyan.copy(alpha = 0.92f * activeAlpha),
+                    1.00f to cyan.copy(alpha = 0.65f * activeAlpha)
+                ),
+                startY = baselineY - maxUpperH,
+                endY = baselineY
+            )
+            val reflectBrush = Brush.verticalGradient(
+                colors = listOf(
+                    cyan.copy(alpha = if (isPlaying) (if (isDark) 0.24f else 0.18f) else 0.10f),
+                    Color.Transparent
+                ),
+                startY = baselineY + 1.dp.toPx(),
+                endY = baselineY + maxReflectH
+            )
+            val horizonBrush = Brush.horizontalGradient(
+                colorStops = arrayOf(
+                    0.00f to Color.Transparent,
+                    0.15f to cyan.copy(alpha = if (isPlaying) 0.30f else 0.16f),
+                    0.50f to gold.copy(alpha = if (isPlaying) 0.42f else 0.20f),
+                    0.85f to cyan.copy(alpha = if (isPlaying) 0.30f else 0.16f),
+                    1.00f to Color.Transparent
+                ),
+                startX = startX,
+                endX = startX + totalSpanW
             )
 
-            // Subtle mirrored reflection below the horizon
-            val refH = (barH * 0.28f).coerceAtMost(maxReflectH - reflectGap)
-            if (refH > 1.5f) {
-                drawRoundRect(
-                    brush = reflectBrush,
-                    topLeft = Offset(x, baselineY + reflectGap),
-                    size = Size(barW, refH),
-                    cornerRadius = cornerRadius
-                )
-            }
+            val horizonStrokePx = 1.dp.toPx()
+            val capHeight = 2.4.dp.toPx()
+            val capGap = 2.8.dp.toPx()
+            val capRadius = CornerRadius(capHeight * 0.5f, capHeight * 0.5f)
+            val reflectGap = 1.5.dp.toPx()
+            val birdScale = (h / 54.dp.toPx()).coerceIn(0.78f, 1.25f) * 1.dp.toPx()
+            val birdMinY = 9.dp.toPx()
+            val birdMaxY = (baselineY - 12.dp.toPx()).coerceAtLeast(birdMinY)
+            val birdOffsetY = 10.dp.toPx()
 
-            // Floating crisp peak-hold micro-cap when audio is actively playing
-            if (isPlaying && !tokens.lowPowerMode) {
-                val peakH = (peakLevels[i] * maxUpperH).coerceAtLeast(minBarH)
-                val peakTop = (baselineY - peakH - capGap - capHeight).coerceAtLeast(topPadding * 0.45f)
-                val capColor = when {
-                    peakLevels[i] > 0.62f -> gold
-                    peakLevels[i] > 0.34f -> emerald
-                    else -> cyan
+            val birdAlpha = if (isPlaying) 1f else if (isDark) 0.78f else 0.85f
+            val wingFarColor = Color(0xFFE6A82E).copy(alpha = 0.92f * birdAlpha)
+            val wingNearColor = (if (isDark) Color(0xFFFFF6D6) else Color(0xFFFFE082)).copy(alpha = 0.98f * birdAlpha)
+            val bodyColor = (if (isDark) Color(0xFFFFD86B) else Color(0xFFF59E0B)).copy(alpha = birdAlpha)
+            val bellyColor = (if (isDark) Color(0xFFFFFFFF) else Color(0xFFFFF8E1)).copy(alpha = 0.92f * birdAlpha)
+            val beakColor = Color(0xFFFF7A2F).copy(alpha = birdAlpha)
+            val eyeColor = Color(0xFF0A1633).copy(alpha = birdAlpha)
+            val wingOutlineStroke = Stroke(width = 0.8f * birdScale, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val wingOutlineColor = gold.copy(alpha = 0.75f * birdAlpha)
+
+            onDrawBehind {
+                @Suppress("UNUSED_VARIABLE")
+                val tick = animTick
+
+                drawLine(
+                    brush = horizonBrush,
+                    start = Offset(startX, baselineY),
+                    end = Offset(startX + totalSpanW, baselineY),
+                    strokeWidth = horizonStrokePx
+                )
+
+                for (i in 0 until barCount) {
+                    val level = displayLevels[i]
+                    val x = startX + i * slotW + barOffsetInSlot
+                    val barH = (level * maxUpperH).coerceAtLeast(minBarH)
+                    val topY = baselineY - barH
+
+                    drawRoundRect(
+                        brush = barBrush,
+                        topLeft = Offset(x, topY),
+                        size = Size(barW, barH),
+                        cornerRadius = cornerRadius
+                    )
+
+                    val refH = (barH * 0.28f).coerceAtMost(maxReflectH - reflectGap)
+                    if (refH > 1.5f) {
+                        drawRoundRect(
+                            brush = reflectBrush,
+                            topLeft = Offset(x, baselineY + reflectGap),
+                            size = Size(barW, refH),
+                            cornerRadius = cornerRadius
+                        )
+                    }
+
+                    if (isPlaying && !tokens.lowPowerMode) {
+                        val peakH = (peakLevels[i] * maxUpperH).coerceAtLeast(minBarH)
+                        val peakTop = (baselineY - peakH - capGap - capHeight).coerceAtLeast(topPadding * 0.45f)
+                        val capColor = when {
+                            peakLevels[i] > 0.62f -> gold
+                            peakLevels[i] > 0.34f -> emerald
+                            else -> cyan
+                        }
+                        drawRoundRect(
+                            color = capColor.copy(alpha = 0.92f),
+                            topLeft = Offset(x, peakTop),
+                            size = Size(barW, capHeight),
+                            cornerRadius = capRadius
+                        )
+                    }
                 }
-                drawRoundRect(
-                    color = capColor.copy(alpha = 0.92f),
-                    topLeft = Offset(x, peakTop),
-                    size = Size(barW, capHeight),
-                    cornerRadius = capRadius
+
+                val dir = birdState[4]
+                val birdX = startX + birdState[1] * totalSpanW
+                val flap = if (isPlaying) sin(birdState[3]) else -0.25f
+                val bobY = if (isPlaying) -flap * 2.2f * birdScale else 0f
+                val birdY = (baselineY - (birdState[2] * maxUpperH) - birdOffsetY + bobY)
+                    .coerceIn(birdMinY, birdMaxY)
+
+                if (isPlaying) {
+                    for (t in 1..3) {
+                        val trailX = birdX - dir * (11f + t * 5.2f) * birdScale
+                        val trailY = birdY + (t * 1.1f + sin(birdState[3] - t * 0.7f) * 1.4f) * birdScale
+                        drawCircle(
+                            color = gold.copy(alpha = (0.48f - t * 0.12f).coerceAtLeast(0.08f)),
+                            radius = (2.1f - t * 0.45f) * birdScale,
+                            center = Offset(trailX, trailY)
+                        )
+                    }
+                }
+
+                val farFlap = if (isPlaying) sin(birdState[3] + 0.42f) else -0.35f
+                val farTipY = birdY - farFlap * 10.5f * birdScale - 2.2f * birdScale
+                val farMidY = birdY - farFlap * 6.0f * birdScale - 1.5f * birdScale
+                birdFarWingPath.reset()
+                birdFarWingPath.moveTo(birdX - dir * 1.0f * birdScale, birdY - 1.2f * birdScale)
+                birdFarWingPath.quadraticTo(
+                    birdX - dir * 5.8f * birdScale,
+                    farMidY,
+                    birdX - dir * 11.2f * birdScale,
+                    farTipY
                 )
-            }
-        }
+                birdFarWingPath.quadraticTo(
+                    birdX - dir * 4.2f * birdScale,
+                    birdY - farFlap * 2.4f * birdScale,
+                    birdX + dir * 2.2f * birdScale,
+                    birdY - 0.6f * birdScale
+                )
+                birdFarWingPath.close()
+                drawPath(path = birdFarWingPath, color = wingFarColor)
 
-        // Draw tiny luminous bird gliding above the frequency columns with unmistakable wing-flapping
-        val birdScale = (h / 54.dp.toPx()).coerceIn(0.78f, 1.25f) * 1.dp.toPx()
-        val dir = birdState[4] // +1 flying right, -1 flying left
-        val birdX = startX + birdState[1] * totalSpanW
-        val flap = if (isPlaying) sin(birdState[3]) else -0.25f
-        val bobY = if (isPlaying) -flap * 2.2f * birdScale else 0f
-        val rawBirdY = baselineY - (birdState[2] * maxUpperH) - 10.dp.toPx() + bobY
-        val birdY = rawBirdY.coerceIn(9.dp.toPx(), (baselineY - 12.dp.toPx()).coerceAtLeast(9.dp.toPx()))
+                birdTailPath.reset()
+                birdTailPath.moveTo(birdX - dir * 5.2f * birdScale, birdY + 0.2f * birdScale)
+                birdTailPath.lineTo(birdX - dir * 10.6f * birdScale, birdY - 2.4f * birdScale)
+                birdTailPath.lineTo(birdX - dir * 8.4f * birdScale, birdY + 0.6f * birdScale)
+                birdTailPath.lineTo(birdX - dir * 10.2f * birdScale, birdY + 2.8f * birdScale)
+                birdTailPath.lineTo(birdX - dir * 4.8f * birdScale, birdY + 1.8f * birdScale)
+                birdTailPath.close()
+                drawPath(path = birdTailPath, color = wingFarColor)
 
-        // Subtle golden flight trail sparkles behind the tail when actively flying
-        if (isPlaying) {
-            for (t in 1..3) {
-                val trailX = birdX - dir * (11f + t * 5.2f) * birdScale
-                val trailY = birdY + (t * 1.1f + sin(birdState[3] - t * 0.7f) * 1.4f) * birdScale
+                birdBodyPath.reset()
+                birdBodyPath.moveTo(birdX + dir * 6.4f * birdScale, birdY - 0.6f * birdScale)
+                birdBodyPath.quadraticTo(
+                    birdX + dir * 1.5f * birdScale,
+                    birdY - 3.6f * birdScale,
+                    birdX - dir * 6.0f * birdScale,
+                    birdY + 0.6f * birdScale
+                )
+                birdBodyPath.quadraticTo(
+                    birdX + dir * 0.5f * birdScale,
+                    birdY + 4.0f * birdScale,
+                    birdX + dir * 6.4f * birdScale,
+                    birdY - 0.6f * birdScale
+                )
+                birdBodyPath.close()
+                drawPath(path = birdBodyPath, color = bodyColor)
+
                 drawCircle(
-                    color = gold.copy(alpha = (0.48f - t * 0.12f).coerceAtLeast(0.08f)),
-                    radius = (2.1f - t * 0.45f) * birdScale,
-                    center = Offset(trailX, trailY)
+                    color = bellyColor,
+                    radius = 2.6f * birdScale,
+                    center = Offset(birdX + dir * 4.8f * birdScale, birdY - 1.2f * birdScale)
                 )
+
+                birdBeakPath.reset()
+                birdBeakPath.moveTo(birdX + dir * 7.0f * birdScale, birdY - 1.8f * birdScale)
+                birdBeakPath.lineTo(birdX + dir * 10.4f * birdScale, birdY - 0.7f * birdScale)
+                birdBeakPath.lineTo(birdX + dir * 6.8f * birdScale, birdY + 0.2f * birdScale)
+                birdBeakPath.close()
+                drawPath(path = birdBeakPath, color = beakColor)
+
+                drawCircle(
+                    color = eyeColor,
+                    radius = 0.85f * birdScale,
+                    center = Offset(birdX + dir * 5.6f * birdScale, birdY - 1.5f * birdScale)
+                )
+
+                val nearTipY = birdY - flap * 12.2f * birdScale - 0.6f * birdScale
+                val nearElbowY = birdY - flap * 7.4f * birdScale - 1.2f * birdScale
+                birdNearWingPath.reset()
+                birdNearWingPath.moveTo(birdX + dir * 1.4f * birdScale, birdY + 0.2f * birdScale)
+                birdNearWingPath.quadraticTo(
+                    birdX - dir * 2.8f * birdScale,
+                    nearElbowY,
+                    birdX - dir * 9.6f * birdScale,
+                    nearTipY
+                )
+                birdNearWingPath.quadraticTo(
+                    birdX - dir * 5.2f * birdScale,
+                    birdY - flap * 2.8f * birdScale + 1.5f * birdScale,
+                    birdX - dir * 2.4f * birdScale,
+                    birdY + 1.6f * birdScale
+                )
+                birdNearWingPath.close()
+                drawPath(path = birdNearWingPath, color = wingNearColor)
+                drawPath(path = birdNearWingPath, color = wingOutlineColor, style = wingOutlineStroke)
             }
         }
-
-        val birdAlpha = if (isPlaying) 1f else if (isDark) 0.78f else 0.85f
-        val wingFarColor = Color(0xFFE6A82E).copy(alpha = 0.92f * birdAlpha)
-        val wingNearColor = (if (isDark) Color(0xFFFFF6D6) else Color(0xFFFFE082)).copy(alpha = 0.98f * birdAlpha)
-        val bodyColor = (if (isDark) Color(0xFFFFD86B) else Color(0xFFF59E0B)).copy(alpha = birdAlpha)
-        val bellyColor = (if (isDark) Color(0xFFFFFFFF) else Color(0xFFFFF8E1)).copy(alpha = 0.92f * birdAlpha)
-        val beakColor = Color(0xFFFF7A2F).copy(alpha = birdAlpha)
-        val eyeColor = Color(0xFF0A1633).copy(alpha = birdAlpha)
-
-        // Far wing (drawn behind body, slight phase lead for natural 3D depth)
-        val farFlap = if (isPlaying) sin(birdState[3] + 0.42f) else -0.35f
-        val farTipY = birdY - farFlap * 10.5f * birdScale - 2.2f * birdScale
-        val farMidY = birdY - farFlap * 6.0f * birdScale - 1.5f * birdScale
-        birdFarWingPath.reset()
-        birdFarWingPath.moveTo(birdX - dir * 1.0f * birdScale, birdY - 1.2f * birdScale)
-        birdFarWingPath.quadraticTo(
-            birdX - dir * 5.8f * birdScale,
-            farMidY,
-            birdX - dir * 11.2f * birdScale,
-            farTipY
-        )
-        birdFarWingPath.quadraticTo(
-            birdX - dir * 4.2f * birdScale,
-            birdY - farFlap * 2.4f * birdScale,
-            birdX + dir * 2.2f * birdScale,
-            birdY - 0.6f * birdScale
-        )
-        birdFarWingPath.close()
-        drawPath(path = birdFarWingPath, color = wingFarColor)
-
-        // Forked tail feathers
-        birdTailPath.reset()
-        birdTailPath.moveTo(birdX - dir * 5.2f * birdScale, birdY + 0.2f * birdScale)
-        birdTailPath.lineTo(birdX - dir * 10.6f * birdScale, birdY - 2.4f * birdScale)
-        birdTailPath.lineTo(birdX - dir * 8.4f * birdScale, birdY + 0.6f * birdScale)
-        birdTailPath.lineTo(birdX - dir * 10.2f * birdScale, birdY + 2.8f * birdScale)
-        birdTailPath.lineTo(birdX - dir * 4.8f * birdScale, birdY + 1.8f * birdScale)
-        birdTailPath.close()
-        drawPath(path = birdTailPath, color = wingFarColor)
-
-        // Streamlined bird body
-        birdBodyPath.reset()
-        birdBodyPath.moveTo(birdX + dir * 6.4f * birdScale, birdY - 0.6f * birdScale)
-        birdBodyPath.quadraticTo(
-            birdX + dir * 1.5f * birdScale,
-            birdY - 3.6f * birdScale,
-            birdX - dir * 6.0f * birdScale,
-            birdY + 0.6f * birdScale
-        )
-        birdBodyPath.quadraticTo(
-            birdX + dir * 0.5f * birdScale,
-            birdY + 4.0f * birdScale,
-            birdX + dir * 6.4f * birdScale,
-            birdY - 0.6f * birdScale
-        )
-        birdBodyPath.close()
-        drawPath(path = birdBodyPath, color = bodyColor)
-
-        // Bright chest/head accent
-        drawCircle(
-            color = bellyColor,
-            radius = 2.6f * birdScale,
-            center = Offset(birdX + dir * 4.8f * birdScale, birdY - 1.2f * birdScale)
-        )
-
-        // Crisp beak pointing in flight direction
-        birdBeakPath.reset()
-        birdBeakPath.moveTo(birdX + dir * 7.0f * birdScale, birdY - 1.8f * birdScale)
-        birdBeakPath.lineTo(birdX + dir * 10.4f * birdScale, birdY - 0.7f * birdScale)
-        birdBeakPath.lineTo(birdX + dir * 6.8f * birdScale, birdY + 0.2f * birdScale)
-        birdBeakPath.close()
-        drawPath(path = birdBeakPath, color = beakColor)
-
-        // Tiny eye
-        drawCircle(
-            color = eyeColor,
-            radius = 0.85f * birdScale,
-            center = Offset(birdX + dir * 5.6f * birdScale, birdY - 1.5f * birdScale)
-        )
-
-        // Primary near wing (bold, unmistakable sweeping upstroke/downstroke wing flap)
-        val nearTipY = birdY - flap * 12.2f * birdScale - 0.6f * birdScale
-        val nearElbowY = birdY - flap * 7.4f * birdScale - 1.2f * birdScale
-        birdNearWingPath.reset()
-        birdNearWingPath.moveTo(birdX + dir * 1.4f * birdScale, birdY + 0.2f * birdScale)
-        birdNearWingPath.quadraticTo(
-            birdX - dir * 2.8f * birdScale,
-            nearElbowY,
-            birdX - dir * 9.6f * birdScale,
-            nearTipY
-        )
-        birdNearWingPath.quadraticTo(
-            birdX - dir * 5.2f * birdScale,
-            birdY - flap * 2.8f * birdScale + 1.5f * birdScale,
-            birdX - dir * 2.4f * birdScale,
-            birdY + 1.6f * birdScale
-        )
-        birdNearWingPath.close()
-        drawPath(path = birdNearWingPath, color = wingNearColor)
-        drawPath(
-            path = birdNearWingPath,
-            color = gold.copy(alpha = 0.75f * birdAlpha),
-            style = Stroke(width = 0.8f * birdScale, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
-    }
+    )
 }
 
 /**
- * Interactive audio progress bar with a custom-drawn cyclist riding across the track
- * whose front & rear bicycle wheels visibly spin as the Nasheed plays or seeks.
+ * Interactive 2D audio progress bar featuring a galloping horseman wielding a raised curved sword (قىلىچ).
+ * Zero allocations per frame and 0% idle CPU when paused.
  */
 @Composable
-fun CyclistProgressBar(
+fun HorsemanProgressBar(
     value: Float,
     isPlaying: Boolean,
     enabled: Boolean = true,
@@ -1000,19 +1034,32 @@ fun CyclistProgressBar(
     val latestOnValueChange by rememberUpdatedState(onValueChange)
     val latestOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
 
-    var wheelAngleRad by remember { mutableFloatStateOf(0f) }
+    var gallopPhase by remember { mutableFloatStateOf(0f) }
     var lastProgress by remember { mutableFloatStateOf(clampedValue) }
 
-    // Rotate bicycle wheels proportionally when user seeks/scrubs
+    // Reusable paths so drawing never allocates on the UI thread
+    val horseBodyPath = remember { Path() }
+    val horseNeckHeadPath = remember { Path() }
+    val manePath = remember { Path() }
+    val tailPath = remember { Path() }
+    val saddlePath = remember { Path() }
+    val capePath = remember { Path() }
+    val hatPath = remember { Path() }
+    val swordBladePath = remember { Path() }
+    val swordEdgePath = remember { Path() }
+    val swordFullerPath = remember { Path() }
+    val swordGuardPath = remember { Path() }
+
+    // Advance gallop stride proportionally when user scrubs
     LaunchedEffect(clampedValue) {
         val delta = clampedValue - lastProgress
         if (kotlin.math.abs(delta) > 0.0005f && kotlin.math.abs(delta) < 0.5f) {
-            wheelAngleRad = (wheelAngleRad + delta * 34f) % (2f * PI.toFloat())
+            gallopPhase = (gallopPhase + delta * 44f) % (2f * PI.toFloat())
         }
         lastProgress = clampedValue
     }
 
-    // Continuous visible wheel spinning while Nasheed is actively playing (0% idle CPU when paused)
+    // Smooth galloping stride while Nasheed plays (0% idle CPU when paused)
     LaunchedEffect(isPlaying, tokens.lowPowerMode) {
         if (!isPlaying) return@LaunchedEffect
         var lastNanos = 0L
@@ -1022,7 +1069,7 @@ fun CyclistProgressBar(
                 if (lastNanos != 0L && (nanos - lastNanos) < minGap) return@withFrameNanos
                 val dt = if (lastNanos == 0L) 0.032f else ((nanos - lastNanos) / 1_000_000_000f).coerceIn(0.01f, 0.08f)
                 lastNanos = nanos
-                wheelAngleRad = (wheelAngleRad + dt * 5.2f) % (2f * PI.toFloat())
+                gallopPhase = (gallopPhase + dt * 9.4f) % (2f * PI.toFloat())
             }
         }
     }
@@ -1033,15 +1080,15 @@ fun CyclistProgressBar(
     val isDark = !tokens.isLightTheme
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Canvas(
+        Spacer(
             modifier = modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(58.dp)
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val insetPx = 20.dp.toPx()
+                        val insetPx = 24.dp.toPx()
                         val trackSpan = (size.width - insetPx * 2f).coerceAtLeast(1f)
                         fun xToFraction(px: Float): Float =
                             ((px - insetPx) / trackSpan).coerceIn(0f, 1f)
@@ -1054,204 +1101,495 @@ fun CyclistProgressBar(
                         latestOnValueChangeFinished()
                     }
                 }
-        ) {
-            val w = size.width
-            val h = size.height
-            if (w <= 0f || h <= 0f) return@Canvas
-
-            val inset = 20.dp.toPx().coerceAtMost(w * 0.12f)
-            val trackStart = inset
-            val trackEnd = (w - inset).coerceAtLeast(trackStart + 1f)
-            val trackSpan = trackEnd - trackStart
-            val roadY = h - 8.5.dp.toPx()
-            val trackHeight = 4.2.dp.toPx()
-            val bikeX = trackStart + trackSpan * clampedValue
-
-            // Base inactive glass road track
-            drawRoundRect(
-                color = if (isDark) Color.White.copy(alpha = 0.16f) else Color(0xFF102A63).copy(alpha = 0.16f),
-                topLeft = Offset(trackStart, roadY - trackHeight * 0.5f),
-                size = Size(trackSpan, trackHeight),
-                cornerRadius = CornerRadius(trackHeight * 0.5f, trackHeight * 0.5f)
-            )
-
-            // Subtle road dash ticks ahead of the cyclist
-            val dashStep = 12.dp.toPx()
-            var dashX = bikeX + 14.dp.toPx()
-            val dashColor = if (isDark) Color.White.copy(alpha = 0.22f) else Color(0xFF102A63).copy(alpha = 0.18f)
-            while (dashX < trackEnd - 4.dp.toPx()) {
-                drawLine(
-                    color = dashColor,
-                    start = Offset(dashX, roadY),
-                    end = Offset((dashX + 4.dp.toPx()).coerceAtMost(trackEnd), roadY),
-                    strokeWidth = 1.2.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-                dashX += dashStep
-            }
-
-            // Luminous active progress trail behind the cyclist
-            val activeW = (bikeX - trackStart).coerceAtLeast(0f)
-            if (activeW > 0.5f) {
-                drawRoundRect(
-                    brush = Brush.horizontalGradient(
+                .drawWithCache {
+                    val w = size.width
+                    val h = size.height
+                    if (w <= 0f || h <= 0f) {
+                        return@drawWithCache onDrawBehind {}
+                    }
+                    val u = 1.dp.toPx()
+                    val inset = (24f * u).coerceAtMost(w * 0.14f)
+                    val trackStart = inset
+                    val trackEnd = (w - inset).coerceAtLeast(trackStart + 1f)
+                    val trackSpan = trackEnd - trackStart
+                    val roadY = h - 6.5f * u
+                    val trackHeight = 4.0f * u
+                    val trackCorner = CornerRadius(trackHeight * 0.5f, trackHeight * 0.5f)
+                    val trackInactiveColor = if (isDark) Color.White.copy(alpha = 0.16f) else Color(0xFF102A63).copy(alpha = 0.16f)
+                    val dashColor = if (isDark) Color.White.copy(alpha = 0.22f) else Color(0xFF102A63).copy(alpha = 0.18f)
+                    val activeTrackBrush = Brush.horizontalGradient(
                         colors = listOf(cyan, emerald, gold),
                         startX = trackStart,
                         endX = trackEnd
-                    ),
-                    topLeft = Offset(trackStart, roadY - trackHeight * 0.5f),
-                    size = Size(activeW, trackHeight),
-                    cornerRadius = CornerRadius(trackHeight * 0.5f, trackHeight * 0.5f)
-                )
-            }
-
-            // --- Draw Cyclist + Bicycle riding right on top of the road at bikeX ---
-            val wheelR = 6.2.dp.toPx()
-            val wheelCenterY = roadY - trackHeight * 0.5f - wheelR - 0.5.dp.toPx()
-            val wheelHalfBase = 10.0.dp.toPx()
-            val rearHub = Offset(bikeX - wheelHalfBase, wheelCenterY)
-            val frontHub = Offset(bikeX + wheelHalfBase, wheelCenterY)
-
-            val rimColor = if (isDark) Color(0xFFE6F4FF) else Color(0xFF0E295E)
-            val spokeColor = if (isDark) cyan.copy(alpha = 0.92f) else Color(0xFF0D7BB5)
-            val frameColor = gold
-            val riderColor = if (isDark) Color(0xFFFFFFFF) else Color(0xFF102A63)
-            val riderAccent = emerald
-            val strokeThin = 1.15.dp.toPx()
-            val strokeFrame = 1.85.dp.toPx()
-            val strokeLimb = 2.05.dp.toPx()
-
-            // Helper to draw a visibly spinning bicycle wheel (4 spokes + bright rotating rim bead)
-            fun drawSpinningWheel(center: Offset) {
-                // Soft aura when actively playing
-                if (isPlaying) {
-                    drawCircle(
-                        color = cyan.copy(alpha = 0.16f),
-                        radius = wheelR + 2.dp.toPx(),
-                        center = center
                     )
+
+                    // Rich high-contrast horseman palette for both Dark & Light themes
+                    val horseMain = if (isDark) Color(0xFFE7A94B) else Color(0xFF2B3E6B)
+                    val horseDeep = if (isDark) Color(0xFF9F6722) else Color(0xFF162547)
+                    val horseHighlight = if (isDark) Color(0xFFFFDF8A) else Color(0xFF47639E)
+                    val maneTailColor = if (isDark) Color(0xFF3E2212) else Color(0xFF0E172E)
+                    val saddleColor = if (isDark) cyan else Color(0xFFD98200)
+                    val riderBodyColor = if (isDark) Color(0xFFF6FAFF) else Color(0xFF0F2557)
+                    val capeColor = if (isDark) Color(0xFF1CC5DC) else Color(0xFF0A85B5)
+                    val hatColor = if (isDark) gold else Color(0xFFC47A00)
+                    val swordSpineColor = if (isDark) Color(0xFFB8CCE6) else Color(0xFF2B4478)
+                    val swordBladeColor = if (isDark) Color(0xFFF6FAFF) else Color(0xFF4C6CA8)
+                    val swordEdgeHighlight = if (isDark) Color(0xFFFFFFFF) else Color(0xFFEAF3FF)
+                    val swordFullerColor = if (isDark) Color(0xFF4A6694) else Color(0xFF17294E)
+                    val swordGleamColor = if (isDark) Color(0xFF7CEEFF) else Color(0xFFFFCF4D)
+                    val hiltColor = if (isDark) Color(0xFFFFCF48) else Color(0xFFC98200)
+                    val hiltDeepGold = if (isDark) Color(0xFFB87914) else Color(0xFF8C5600)
+                    val gripLeatherColor = if (isDark) Color(0xFF472515) else Color(0xFF2D170C)
+                    val guardJewelColor = if (isDark) emerald else Color(0xFF009988)
+                    val reinColor = if (isDark) gold.copy(alpha = 0.80f) else Color(0xFF4B371C)
+
+                    onDrawBehind {
+                        val phase = gallopPhase
+                        val hx = trackStart + trackSpan * clampedValue
+
+                        // Inactive track
+                        drawRoundRect(
+                            color = trackInactiveColor,
+                            topLeft = Offset(trackStart, roadY - trackHeight * 0.5f),
+                            size = Size(trackSpan, trackHeight),
+                            cornerRadius = trackCorner
+                        )
+
+                        // Subtle steppe trail dashes ahead
+                        val dashStep = 12f * u
+                        var dashX = hx + 20f * u
+                        while (dashX < trackEnd - 4f * u) {
+                            drawLine(
+                                color = dashColor,
+                                start = Offset(dashX, roadY),
+                                end = Offset((dashX + 4f * u).coerceAtMost(trackEnd), roadY),
+                                strokeWidth = 1.15f * u,
+                                cap = StrokeCap.Round
+                            )
+                            dashX += dashStep
+                        }
+
+                        // Glowing progress trail behind the galloping horse
+                        val activeW = (hx - trackStart).coerceAtLeast(0f)
+                        if (activeW > 0.5f) {
+                            drawRoundRect(
+                                brush = activeTrackBrush,
+                                topLeft = Offset(trackStart, roadY - trackHeight * 0.5f),
+                                size = Size(activeW, trackHeight),
+                                cornerRadius = trackCorner
+                            )
+                        }
+
+                        // --- 2D Galloping Horseman Wielding a Curved Sword ---
+                        val sinP = if (isPlaying) sin(phase) else 0.25f
+                        val cosP = if (isPlaying) cos(phase) else 0.85f
+                        val bodyBob = if (isPlaying) -sinP * 2.0f * u else 0f
+                        val groundY = roadY - trackHeight * 0.5f
+                        val hy = groundY - 12.6f * u + bodyBob
+
+                        // Trailing hoof dust / golden sparks while galloping
+                        if (isPlaying) {
+                            for (d in 1..3) {
+                                val dustX = hx - (12.5f + d * 4.8f) * u
+                                val dustY = groundY - (1.2f + d * 0.9f + kotlin.math.abs(sin(phase - d * 0.9f)) * 2.2f) * u
+                                drawCircle(
+                                    color = gold.copy(alpha = (0.48f - d * 0.12f).coerceAtLeast(0.08f)),
+                                    radius = (2.0f - d * 0.42f) * u,
+                                    center = Offset(dustX, dustY)
+                                )
+                            }
+                        }
+
+                        // Helper for articulated galloping horse legs
+                        fun drawHorseLeg(
+                            hip: Offset,
+                            swingPhase: Float,
+                            isFront: Boolean,
+                            legColor: Color,
+                            strokeScale: Float
+                        ) {
+                            val swing = if (isPlaying) sin(swingPhase) else if (isFront) 0.42f else -0.42f
+                            val lift = if (isPlaying) cos(swingPhase).coerceAtLeast(0f) else 0.12f
+                            val kneeX = hip.x + (if (isFront) 1.8f + swing * 5.2f else -1.8f + swing * 5.0f) * u
+                            val kneeY = hip.y + (5.8f - lift * 2.1f) * u
+                            val hoofX = kneeX + (if (isFront) swing * 4.6f + 0.8f else swing * 4.2f - 1.0f) * u
+                            val hoofY = (groundY - lift * 2.8f * u).coerceAtMost(groundY)
+
+                            drawLine(legColor, hip, Offset(kneeX, kneeY), strokeWidth = 2.35f * u * strokeScale, cap = StrokeCap.Round)
+                            drawLine(legColor, Offset(kneeX, kneeY), Offset(hoofX, hoofY), strokeWidth = 1.75f * u * strokeScale, cap = StrokeCap.Round)
+                            drawCircle(maneTailColor, radius = 1.15f * u * strokeScale, center = Offset(hoofX, hoofY))
+                        }
+
+                        val hindHip = Offset(hx - 8.2f * u, hy + 0.6f * u)
+                        val frontShoulder = Offset(hx + 7.2f * u, hy + 0.2f * u)
+
+                        // Far legs (behind body for 2.5D depth)
+                        drawHorseLeg(
+                            hip = Offset(hindHip.x + 1.2f * u, hindHip.y),
+                            swingPhase = phase + PI.toFloat() + 0.65f,
+                            isFront = false,
+                            legColor = horseDeep,
+                            strokeScale = 0.88f
+                        )
+                        drawHorseLeg(
+                            hip = Offset(frontShoulder.x - 1.0f * u, frontShoulder.y),
+                            swingPhase = phase + 0.65f,
+                            isFront = true,
+                            legColor = horseDeep,
+                            strokeScale = 0.88f
+                        )
+
+                        // Streaming wind-swept horse tail
+                        val tailWave = if (isPlaying) sin(phase + 1.1f) * 2.4f * u else 0f
+                        tailPath.reset()
+                        tailPath.moveTo(hx - 10.8f * u, hy - 2.2f * u)
+                        tailPath.quadraticTo(
+                            hx - 15.8f * u,
+                            hy - 3.6f * u + tailWave * 0.5f,
+                            hx - 20.5f * u,
+                            hy + 1.6f * u + tailWave
+                        )
+                        tailPath.quadraticTo(
+                            hx - 15.6f * u,
+                            hy + 0.8f * u + tailWave * 0.4f,
+                            hx - 10.6f * u,
+                            hy + 0.4f * u
+                        )
+                        tailPath.close()
+                        drawPath(tailPath, color = maneTailColor)
+
+                        // Sculpted muscular horse torso (hindquarters, back, chest, belly)
+                        horseBodyPath.reset()
+                        horseBodyPath.moveTo(hx - 11.2f * u, hy - 1.2f * u)
+                        horseBodyPath.quadraticTo(hx - 8.5f * u, hy - 5.0f * u, hx - 3.2f * u, hy - 4.0f * u)
+                        horseBodyPath.quadraticTo(hx + 2.2f * u, hy - 3.2f * u, hx + 6.8f * u, hy - 4.4f * u)
+                        horseBodyPath.quadraticTo(hx + 11.2f * u, hy - 3.4f * u, hx + 10.2f * u, hy + 1.2f * u)
+                        horseBodyPath.quadraticTo(hx + 5.2f * u, hy + 3.8f * u, hx - 1.5f * u, hy + 3.2f * u)
+                        horseBodyPath.quadraticTo(hx - 8.4f * u, hy + 3.6f * u, hx - 11.2f * u, hy - 1.2f * u)
+                        horseBodyPath.close()
+                        drawPath(horseBodyPath, color = horseMain)
+
+                        // Arched noble neck + head + muzzle + pointed ears
+                        val headNod = if (isPlaying) cosP * 0.9f * u else 0f
+                        horseNeckHeadPath.reset()
+                        horseNeckHeadPath.moveTo(hx + 5.6f * u, hy - 3.8f * u)
+                        horseNeckHeadPath.quadraticTo(hx + 9.2f * u, hy - 9.4f * u, hx + 12.6f * u, hy - 11.4f * u + headNod)
+                        // Pointed ears
+                        horseNeckHeadPath.lineTo(hx + 13.4f * u, hy - 13.8f * u + headNod)
+                        horseNeckHeadPath.lineTo(hx + 14.4f * u, hy - 11.4f * u + headNod)
+                        // Forehead & muzzle
+                        horseNeckHeadPath.lineTo(hx + 18.8f * u, hy - 8.0f * u + headNod)
+                        horseNeckHeadPath.lineTo(hx + 17.8f * u, hy - 6.0f * u + headNod)
+                        horseNeckHeadPath.lineTo(hx + 14.0f * u, hy - 6.8f * u + headNod)
+                        // Throat curve down to chest
+                        horseNeckHeadPath.quadraticTo(hx + 12.0f * u, hy - 2.6f * u, hx + 9.8f * u, hy + 0.4f * u)
+                        horseNeckHeadPath.close()
+                        drawPath(horseNeckHeadPath, color = horseMain)
+
+                        // Subtle golden neck/chest highlight line
+                        drawLine(
+                            color = horseHighlight.copy(alpha = 0.72f),
+                            start = Offset(hx + 10.2f * u, hy - 1.2f * u),
+                            end = Offset(hx + 14.2f * u, hy - 7.8f * u + headNod),
+                            strokeWidth = 1.1f * u,
+                            cap = StrokeCap.Round
+                        )
+
+                        // Wind-swept flowing mane along neck crest
+                        manePath.reset()
+                        manePath.moveTo(hx + 12.2f * u, hy - 11.2f * u + headNod)
+                        manePath.quadraticTo(
+                            hx + 8.6f * u,
+                            hy - 10.2f * u + tailWave * 0.3f,
+                            hx + 5.2f * u,
+                            hy - 5.2f * u
+                        )
+                        manePath.lineTo(hx + 6.8f * u, hy - 3.8f * u)
+                        manePath.quadraticTo(hx + 9.8f * u, hy - 7.6f * u, hx + 12.4f * u, hy - 9.8f * u + headNod)
+                        manePath.close()
+                        drawPath(manePath, color = maneTailColor)
+
+                        // Bright horse eye
+                        drawCircle(
+                            color = if (isDark) Color(0xFF130B05) else Color(0xFFFFE599),
+                            radius = 0.75f * u,
+                            center = Offset(hx + 15.0f * u, hy - 9.2f * u + headNod)
+                        )
+
+                        // Near legs (foreground galloping pair)
+                        drawHorseLeg(
+                            hip = hindHip,
+                            swingPhase = phase + PI.toFloat(),
+                            isFront = false,
+                            legColor = horseMain,
+                            strokeScale = 1.0f
+                        )
+                        drawHorseLeg(
+                            hip = frontShoulder,
+                            swingPhase = phase,
+                            isFront = true,
+                            legColor = horseMain,
+                            strokeScale = 1.0f
+                        )
+
+                        // Colorful Uyghur saddle blanket (توقۇم)
+                        saddlePath.reset()
+                        saddlePath.moveTo(hx - 4.8f * u, hy - 4.2f * u)
+                        saddlePath.lineTo(hx + 3.0f * u, hy - 3.8f * u)
+                        saddlePath.lineTo(hx + 2.2f * u, hy + 0.2f * u)
+                        saddlePath.lineTo(hx - 5.4f * u, hy - 0.2f * u)
+                        saddlePath.close()
+                        drawPath(saddlePath, color = saddleColor)
+                        drawPath(
+                            saddlePath,
+                            color = gold.copy(alpha = 0.85f),
+                            style = Stroke(width = 0.85f * u, join = StrokeJoin.Round)
+                        )
+
+                        // --- Heroic Rider & Billowing Cape ---
+                        val riderHip = Offset(hx - 1.2f * u, hy - 5.0f * u)
+                        val riderShoulder = Offset(hx + 1.4f * u, hy - 13.8f * u)
+                        val riderHead = Offset(hx + 2.2f * u, hy - 18.0f * u)
+                        val capeWave = if (isPlaying) sin(phase + 0.7f) * 2.5f * u else 0f
+
+                        // Flowing warrior cape billowing dynamically behind the rider
+                        capePath.reset()
+                        capePath.moveTo(riderShoulder.x - 0.8f * u, riderShoulder.y + 0.5f * u)
+                        capePath.quadraticTo(
+                            hx - 6.8f * u,
+                            hy - 14.8f * u + capeWave * 0.5f,
+                            hx - 14.6f * u,
+                            hy - 9.4f * u + capeWave
+                        )
+                        capePath.quadraticTo(
+                            hx - 8.0f * u,
+                            hy - 8.2f * u + capeWave * 0.4f,
+                            riderHip.x - 1.2f * u,
+                            riderHip.y - 1.2f * u
+                        )
+                        capePath.close()
+                        drawPath(capePath, color = capeColor.copy(alpha = 0.90f))
+
+                        // Rein from rider's off-hand to horse's bridle
+                        val bridlePoint = Offset(hx + 16.0f * u, hy - 7.0f * u + headNod)
+                        val reinHand = Offset(hx + 5.8f * u, hy - 10.6f * u)
+                        drawLine(reinColor, reinHand, bridlePoint, strokeWidth = 0.9f * u, cap = StrokeCap.Round)
+                        drawLine(
+                            riderBodyColor.copy(alpha = 0.72f),
+                            riderShoulder,
+                            reinHand,
+                            strokeWidth = 1.65f * u,
+                            cap = StrokeCap.Round
+                        )
+
+                        // Rider torso
+                        drawLine(riderBodyColor, riderHip, riderShoulder, strokeWidth = 3.2f * u, cap = StrokeCap.Round)
+
+                        // Rider booted leg in stirrup
+                        val riderKnee = Offset(hx + 2.0f * u, hy - 1.4f * u)
+                        val riderBoot = Offset(hx - 0.6f * u, hy + 2.5f * u)
+                        drawLine(riderBodyColor, riderHip, riderKnee, strokeWidth = 2.15f * u, cap = StrokeCap.Round)
+                        drawLine(maneTailColor, riderKnee, riderBoot, strokeWidth = 1.95f * u, cap = StrokeCap.Round)
+
+                        // Rider head + Uyghur/Turkic pointed warrior cap/helmet
+                        drawCircle(riderBodyColor, radius = 2.55f * u, center = riderHead)
+                        hatPath.reset()
+                        hatPath.moveTo(riderHead.x - 3.1f * u, riderHead.y - 0.8f * u)
+                        hatPath.lineTo(riderHead.x + 0.2f * u, riderHead.y - 5.2f * u)
+                        hatPath.lineTo(riderHead.x + 3.2f * u, riderHead.y - 0.8f * u)
+                        hatPath.close()
+                        drawPath(hatPath, color = hatColor)
+
+                        // Raised Sword Arm holding ornate curved Shamshir (قىلىچ)
+                        val swordLift = if (isPlaying) sin(phase - 0.4f) * 1.1f * u else 0f
+                        val swordElbow = Offset(hx + 5.0f * u, hy - 16.4f * u + swordLift * 0.4f)
+                        val swordHand = Offset(hx + 8.6f * u, hy - 19.6f * u + swordLift)
+                        drawLine(riderBodyColor, riderShoulder, swordElbow, strokeWidth = 1.95f * u, cap = StrokeCap.Round)
+                        drawLine(riderBodyColor, swordElbow, swordHand, strokeWidth = 1.85f * u, cap = StrokeCap.Round)
+
+                        // Ornate Pommel Finial & Leather-Wrapped Grip with Gold Bands
+                        val pommelPos = Offset(swordHand.x - 2.9f * u, swordHand.y + 1.8f * u)
+                        val guardCenter = Offset(swordHand.x + 1.35f * u, swordHand.y - 1.15f * u)
+                        drawLine(
+                            color = gripLeatherColor,
+                            start = pommelPos,
+                            end = guardCenter,
+                            strokeWidth = 2.0f * u,
+                            cap = StrokeCap.Round
+                        )
+                        // Two golden grip rings
+                        drawCircle(
+                            color = hiltColor,
+                            radius = 0.72f * u,
+                            center = Offset(
+                                pommelPos.x + (guardCenter.x - pommelPos.x) * 0.36f,
+                                pommelPos.y + (guardCenter.y - pommelPos.y) * 0.36f
+                            )
+                        )
+                        drawCircle(
+                            color = hiltColor,
+                            radius = 0.72f * u,
+                            center = Offset(
+                                pommelPos.x + (guardCenter.x - pommelPos.x) * 0.68f,
+                                pommelPos.y + (guardCenter.y - pommelPos.y) * 0.68f
+                            )
+                        )
+                        // Golden teardrop pommel with dark rim
+                        drawCircle(color = hiltDeepGold, radius = 1.45f * u, center = pommelPos)
+                        drawCircle(color = hiltColor, radius = 1.05f * u, center = pommelPos)
+
+                        // Sculpted S-Curved Golden Crossguard (بالداق) with Jewel
+                        val quillonTop = Offset(guardCenter.x - 2.2f * u, guardCenter.y - 2.9f * u)
+                        val quillonBottom = Offset(guardCenter.x + 2.5f * u, guardCenter.y + 2.6f * u)
+                        swordGuardPath.reset()
+                        swordGuardPath.moveTo(quillonTop.x, quillonTop.y)
+                        swordGuardPath.quadraticTo(
+                            guardCenter.x - 0.5f * u,
+                            guardCenter.y - 1.6f * u,
+                            guardCenter.x,
+                            guardCenter.y
+                        )
+                        swordGuardPath.quadraticTo(
+                            guardCenter.x + 0.8f * u,
+                            guardCenter.y + 1.5f * u,
+                            quillonBottom.x,
+                            quillonBottom.y
+                        )
+                        drawPath(
+                            swordGuardPath,
+                            color = hiltDeepGold,
+                            style = Stroke(width = 2.2f * u, cap = StrokeCap.Round)
+                        )
+                        drawPath(
+                            swordGuardPath,
+                            color = hiltColor,
+                            style = Stroke(width = 1.35f * u, cap = StrokeCap.Round)
+                        )
+                        // Quillon golden ball finials
+                        drawCircle(color = hiltColor, radius = 0.95f * u, center = quillonTop)
+                        drawCircle(color = hiltColor, radius = 0.95f * u, center = quillonBottom)
+
+                        // Sweeping Two-Tone Curved Shamshir Blade (قىلىچ) with Yelmen & Fuller
+                        val bladeRootTop = Offset(guardCenter.x + 0.25f * u, guardCenter.y - 1.15f * u)
+                        val bladeRootBottom = Offset(guardCenter.x + 1.35f * u, guardCenter.y + 0.65f * u)
+                        val bladeTip = Offset(hx + 24.4f * u, hy - 29.6f * u + swordLift)
+                        val spineMid = Offset(hx + 16.4f * u, hy - 24.2f * u + swordLift)
+                        val yelmenPoint = Offset(hx + 20.6f * u, hy - 26.8f * u + swordLift)
+                        val edgeMid = Offset(hx + 18.8f * u, hy - 21.6f * u + swordLift)
+
+                        // Full forged steel body (upper spine shadow tone)
+                        swordBladePath.reset()
+                        swordBladePath.moveTo(bladeRootTop.x, bladeRootTop.y)
+                        swordBladePath.quadraticTo(spineMid.x, spineMid.y, yelmenPoint.x, yelmenPoint.y)
+                        swordBladePath.quadraticTo(
+                            hx + 22.8f * u,
+                            hy - 28.4f * u + swordLift,
+                            bladeTip.x,
+                            bladeTip.y
+                        )
+                        swordBladePath.quadraticTo(edgeMid.x, edgeMid.y, bladeRootBottom.x, bladeRootBottom.y)
+                        swordBladePath.close()
+                        drawPath(swordBladePath, color = swordSpineColor)
+
+                        // Luminous polished cutting edge half (creates sharp metallic bevel)
+                        swordEdgePath.reset()
+                        swordEdgePath.moveTo(guardCenter.x + 0.85f * u, guardCenter.y - 0.15f * u)
+                        swordEdgePath.quadraticTo(
+                            hx + 17.6f * u,
+                            hy - 22.8f * u + swordLift,
+                            bladeTip.x,
+                            bladeTip.y
+                        )
+                        swordEdgePath.quadraticTo(edgeMid.x, edgeMid.y, bladeRootBottom.x, bladeRootBottom.y)
+                        swordEdgePath.close()
+                        drawPath(swordEdgePath, color = swordBladeColor)
+
+                        // Curved fuller groove (blood groove / قان يولى) along blade spine
+                        swordFullerPath.reset()
+                        swordFullerPath.moveTo(guardCenter.x + 1.8f * u, guardCenter.y - 0.85f * u)
+                        swordFullerPath.quadraticTo(
+                            hx + 15.8f * u,
+                            hy - 23.3f * u + swordLift,
+                            hx + 20.2f * u,
+                            hy - 26.2f * u + swordLift
+                        )
+                        drawPath(
+                            swordFullerPath,
+                            color = swordFullerColor.copy(alpha = 0.62f),
+                            style = Stroke(width = 0.72f * u, cap = StrokeCap.Round)
+                        )
+
+                        // Crisp gleaming razor cutting edge highlight
+                        swordEdgePath.reset()
+                        swordEdgePath.moveTo(bladeRootBottom.x, bladeRootBottom.y)
+                        swordEdgePath.quadraticTo(edgeMid.x, edgeMid.y, bladeTip.x, bladeTip.y)
+                        drawPath(
+                            swordEdgePath,
+                            color = swordEdgeHighlight.copy(alpha = 0.94f),
+                            style = Stroke(width = 0.95f * u, cap = StrokeCap.Round)
+                        )
+
+                        // Gold collar / locket & turquoise jewel centered over the crossguard
+                        drawCircle(color = hiltDeepGold, radius = 1.35f * u, center = guardCenter)
+                        drawCircle(color = guardJewelColor, radius = 0.82f * u, center = guardCenter)
+
+                        // Animated blade sheen & 4-point star sparkle at sword tip while playing
+                        if (isPlaying) {
+                            val glintT = (phase / (2f * PI.toFloat())).coerceIn(0f, 1f)
+                            val inv = 1f - glintT
+                            val glintX = inv * inv * bladeRootBottom.x + 2f * inv * glintT * edgeMid.x + glintT * glintT * bladeTip.x
+                            val glintY = inv * inv * bladeRootBottom.y + 2f * inv * glintT * edgeMid.y + glintT * glintT * bladeTip.y
+                            drawCircle(
+                                color = swordGleamColor.copy(alpha = 0.78f),
+                                radius = 1.45f * u,
+                                center = Offset(glintX, glintY)
+                            )
+
+                            val pulse = 0.65f + 0.35f * kotlin.math.abs(sin(phase * 1.4f))
+                            val rayLen = (2.6f + 1.2f * pulse) * u
+                            val diagLen = rayLen * 0.48f
+                            drawCircle(
+                                color = gold.copy(alpha = 0.34f * pulse),
+                                radius = 2.8f * u,
+                                center = bladeTip
+                            )
+                            drawLine(
+                                color = Color.White.copy(alpha = 0.92f * pulse),
+                                start = Offset(bladeTip.x - rayLen, bladeTip.y),
+                                end = Offset(bladeTip.x + rayLen, bladeTip.y),
+                                strokeWidth = 0.85f * u,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = Color.White.copy(alpha = 0.92f * pulse),
+                                start = Offset(bladeTip.x, bladeTip.y - rayLen),
+                                end = Offset(bladeTip.x, bladeTip.y + rayLen),
+                                strokeWidth = 0.85f * u,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = gold.copy(alpha = 0.82f * pulse),
+                                start = Offset(bladeTip.x - diagLen, bladeTip.y - diagLen),
+                                end = Offset(bladeTip.x + diagLen, bladeTip.y + diagLen),
+                                strokeWidth = 0.65f * u,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = gold.copy(alpha = 0.82f * pulse),
+                                start = Offset(bladeTip.x - diagLen, bladeTip.y + diagLen),
+                                end = Offset(bladeTip.x + diagLen, bladeTip.y - diagLen),
+                                strokeWidth = 0.65f * u,
+                                cap = StrokeCap.Round
+                            )
+                            drawCircle(
+                                color = Color.White,
+                                radius = 0.95f * u,
+                                center = bladeTip
+                            )
+                        }
+                    }
                 }
-                // Rotating spokes (4 cross diameters = 8 spokes)
-                for (s in 0 until 4) {
-                    val angle = wheelAngleRad + s * (PI.toFloat() / 4f)
-                    val dx = cos(angle) * (wheelR - 0.8.dp.toPx())
-                    val dy = sin(angle) * (wheelR - 0.8.dp.toPx())
-                    drawLine(
-                        color = spokeColor,
-                        start = Offset(center.x - dx, center.y - dy),
-                        end = Offset(center.x + dx, center.y + dy),
-                        strokeWidth = strokeThin,
-                        cap = StrokeCap.Round
-                    )
-                }
-                // Outer tire rim
-                drawCircle(
-                    color = rimColor,
-                    radius = wheelR,
-                    center = center,
-                    style = Stroke(width = 1.8.dp.toPx())
-                )
-                // Bright rotating valve/reflector bead on the tire so wheel spin is immediately obvious
-                val beadX = center.x + cos(wheelAngleRad) * (wheelR - 0.3.dp.toPx())
-                val beadY = center.y + sin(wheelAngleRad) * (wheelR - 0.3.dp.toPx())
-                drawCircle(
-                    color = gold,
-                    radius = 1.65.dp.toPx(),
-                    center = Offset(beadX, beadY)
-                )
-                // Hub
-                drawCircle(
-                    color = frameColor,
-                    radius = 1.5.dp.toPx(),
-                    center = center
-                )
-            }
-
-            drawSpinningWheel(rearHub)
-            drawSpinningWheel(frontHub)
-
-            // Bicycle geometry points
-            val bottomBracket = Offset(bikeX - 1.2.dp.toPx(), wheelCenterY + 0.5.dp.toPx())
-            val seatCluster = Offset(bikeX - 5.2.dp.toPx(), wheelCenterY - 8.2.dp.toPx())
-            val headTop = Offset(bikeX + 5.8.dp.toPx(), wheelCenterY - 9.2.dp.toPx())
-            val handlebarGrip = Offset(bikeX + 8.8.dp.toPx(), wheelCenterY - 10.6.dp.toPx())
-
-            // Diamond bicycle frame
-            drawLine(frameColor, rearHub, bottomBracket, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            drawLine(frameColor, rearHub, seatCluster, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            drawLine(frameColor, bottomBracket, seatCluster, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            drawLine(frameColor, bottomBracket, headTop, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            drawLine(frameColor, seatCluster, headTop, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            // Front fork & handlebar stem
-            drawLine(frameColor, frontHub, headTop, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            drawLine(rimColor, headTop, handlebarGrip, strokeWidth = strokeFrame, cap = StrokeCap.Round)
-            // Saddle
-            drawLine(
-                color = rimColor,
-                start = Offset(seatCluster.x - 2.6.dp.toPx(), seatCluster.y - 1.4.dp.toPx()),
-                end = Offset(seatCluster.x + 2.2.dp.toPx(), seatCluster.y - 1.4.dp.toPx()),
-                strokeWidth = 2.0.dp.toPx(),
-                cap = StrokeCap.Round
-            )
-
-            // Rotating pedal crank + animated pedaling leg
-            val crankR = 3.1.dp.toPx()
-            val pedalAngle = wheelAngleRad * 0.9f
-            val pedalNear = Offset(
-                bottomBracket.x + cos(pedalAngle) * crankR,
-                bottomBracket.y + sin(pedalAngle) * crankR
-            )
-            val pedalFar = Offset(
-                bottomBracket.x - cos(pedalAngle) * crankR,
-                bottomBracket.y - sin(pedalAngle) * crankR
-            )
-
-            val hip = Offset(seatCluster.x - 0.5.dp.toPx(), seatCluster.y - 2.8.dp.toPx())
-            val shoulder = Offset(bikeX + 2.2.dp.toPx(), wheelCenterY - 17.6.dp.toPx())
-            val headCenter = Offset(bikeX + 4.4.dp.toPx(), wheelCenterY - 22.0.dp.toPx())
-
-            // Far leg (slightly dimmer for depth)
-            val farKnee = Offset(
-                (hip.x + pedalFar.x) * 0.5f + 2.6.dp.toPx(),
-                (hip.y + pedalFar.y) * 0.5f - 1.4.dp.toPx()
-            )
-            drawLine(riderColor.copy(alpha = 0.50f), hip, farKnee, strokeWidth = strokeLimb * 0.85f, cap = StrokeCap.Round)
-            drawLine(riderColor.copy(alpha = 0.50f), farKnee, pedalFar, strokeWidth = strokeLimb * 0.85f, cap = StrokeCap.Round)
-
-            // Rider torso (leaning forward dynamically)
-            drawLine(riderAccent, hip, shoulder, strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
-
-            // Near leg actively pedaling
-            val nearKnee = Offset(
-                (hip.x + pedalNear.x) * 0.5f + 3.0.dp.toPx(),
-                (hip.y + pedalNear.y) * 0.5f - 1.6.dp.toPx()
-            )
-            drawLine(riderColor, hip, nearKnee, strokeWidth = strokeLimb, cap = StrokeCap.Round)
-            drawLine(riderColor, nearKnee, pedalNear, strokeWidth = strokeLimb, cap = StrokeCap.Round)
-            // Pedal crank dot
-            drawCircle(color = gold, radius = 1.25.dp.toPx(), center = pedalNear)
-
-            // Arm gripping handlebar
-            val elbow = Offset((shoulder.x + handlebarGrip.x) * 0.5f - 0.4.dp.toPx(), (shoulder.y + handlebarGrip.y) * 0.5f + 1.2.dp.toPx())
-            drawLine(riderColor, shoulder, elbow, strokeWidth = strokeLimb * 0.9f, cap = StrokeCap.Round)
-            drawLine(riderColor, elbow, handlebarGrip, strokeWidth = strokeLimb * 0.9f, cap = StrokeCap.Round)
-
-            // Rider head + bright cap/helmet crown
-            drawCircle(
-                color = riderColor,
-                radius = 2.75.dp.toPx(),
-                center = headCenter
-            )
-            drawArc(
-                color = cyan,
-                startAngle = 195f,
-                sweepAngle = 155f,
-                useCenter = false,
-                topLeft = Offset(headCenter.x - 2.9.dp.toPx(), headCenter.y - 3.1.dp.toPx()),
-                size = Size(5.8.dp.toPx(), 4.6.dp.toPx()),
-                style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round)
-            )
-        }
+        )
     }
 }
 
@@ -1261,20 +1599,21 @@ fun FormatBadge(
     modifier: Modifier = Modifier
 ) {
     val tokens = LocalKarlukTokens.current
-    val badgeColor = when (formatLabel.uppercase()) {
+    val upperLabel = remember(formatLabel) { formatLabel.uppercase() }
+    val badgeColor = when (upperLabel) {
         "FLAC", "WAV" -> tokens.emerald
         "OPUS", "OGG" -> tokens.accentViolet
         else -> tokens.accentPrimary
     }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(BadgeShape6)
             .background(badgeColor.copy(alpha = 0.16f))
-            .border(0.8.dp, badgeColor.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+            .border(0.8.dp, badgeColor.copy(alpha = 0.55f), BadgeShape6)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text(
-            text = formatLabel.uppercase(),
+            text = upperLabel,
             style = MaterialTheme.typography.labelMedium,
             color = badgeColor,
             maxLines = 1
@@ -1307,9 +1646,9 @@ fun SongArtworkThumb(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(ThumbShape14)
             .background(thumbBg)
-            .border(1.dp, tokens.glassBorder, RoundedCornerShape(14.dp)),
+            .border(1.dp, tokens.glassBorder, ThumbShape14),
         contentAlignment = Alignment.Center
     ) {
         if (imageRequest != null && !imageFailed) {
@@ -1344,11 +1683,15 @@ fun SongRowItem(
     modifier: Modifier = Modifier
 ) {
     val tokens = LocalKarlukTokens.current
+    val formattedDuration = remember(song.duration) { FormatUtils.formatDuration(song.duration) }
+    val resolvedArtwork = remember(song.customBackgroundUri, song.artworkUri) {
+        song.customBackgroundUri?.takeIf { it.isNotBlank() } ?: song.artworkUri
+    }
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag("song_item_${song.id}"),
-        shape = RoundedCornerShape(16.dp),
+        shape = CardShape16,
         highlighted = isCurrent || isSelected,
         onClick = onClick
     ) {
@@ -1368,7 +1711,7 @@ fun SongRowItem(
             }
 
             SongArtworkThumb(
-                artworkUri = song.customBackgroundUri?.takeIf { it.isNotBlank() } ?: song.artworkUri,
+                artworkUri = resolvedArtwork,
                 size = 48.dp
             )
 
@@ -1389,7 +1732,7 @@ fun SongRowItem(
                 ) {
                     FormatBadge(formatLabel = song.formatLabel)
                     Text(
-                        text = FormatUtils.formatDuration(song.duration),
+                        text = formattedDuration,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isCurrent && isPlaying) tokens.accentPrimary else tokens.textSecondary
                     )

@@ -1,7 +1,9 @@
 package com.example.domain.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
+@Immutable
 @Serializable
 data class Song(
     val id: Long,
@@ -28,6 +30,7 @@ data class Song(
     val isUserApprovedNasheed: Boolean = false
 )
 
+@Immutable
 data class Album(
     val name: String,
     val artist: String,
@@ -36,6 +39,7 @@ data class Album(
     val totalDuration: Long
 )
 
+@Immutable
 data class Artist(
     val name: String,
     val songCount: Int,
@@ -43,6 +47,7 @@ data class Artist(
     val artworkUri: String?
 )
 
+@Immutable
 data class FolderItem(
     val path: String,
     val name: String,
@@ -50,6 +55,7 @@ data class FolderItem(
     val isSaf: Boolean
 )
 
+@Immutable
 data class Playlist(
     val id: Long,
     val name: String,
@@ -57,11 +63,13 @@ data class Playlist(
     val songs: List<Song> = emptyList()
 )
 
+@Immutable
 data class LyricLine(
     val timestampMs: Long,
     val text: String
 )
 
+@Immutable
 data class LyricsData(
     val songId: Long,
     val rawContent: String,
@@ -90,6 +98,7 @@ enum class RepeatModeOption {
     }
 }
 
+@Immutable
 data class PlaybackState(
     val currentSong: Song? = null,
     val queue: List<Song> = emptyList(),
@@ -107,6 +116,7 @@ data class PlaybackState(
     val sleepAfterCurrentTrack: Boolean = false
 )
 
+@Immutable
 data class AudioBand(
     val index: Int,
     val centerFreqHz: Int,
@@ -136,6 +146,7 @@ enum class EqualizerPreset(
     }
 }
 
+@Immutable
 data class AudioEffectsState(
     val isEqualizerSupported: Boolean = false,
     val isEqualizerEnabled: Boolean = false,
@@ -206,6 +217,7 @@ enum class TextColorOption(val id: String) {
     }
 }
 
+@Immutable
 data class UserSettings(
     val onboardingCompleted: Boolean = false,
     val language: AppLanguage = AppLanguage.UYGHUR,
@@ -228,6 +240,7 @@ data class UserSettings(
     val librarySortOption: SortOption = SortOption.TITLE
 )
 
+@Immutable
 data class AppUpdateInfo(
     val latestVersion: String,
     val currentVersion: String,
@@ -248,6 +261,7 @@ enum class SortOption {
     }
 }
 
+@Immutable
 data class StorageStats(
     val totalTracks: Int = 0,
     val totalSizeBytes: Long = 0L,

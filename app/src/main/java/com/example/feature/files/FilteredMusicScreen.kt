@@ -62,13 +62,13 @@ import com.example.core.designsystem.KarlukTopBar
 import com.example.core.designsystem.LocalKarlukTokens
 import com.example.core.designsystem.SongArtworkThumb
 import com.example.core.designsystem.localizedArtist
-import com.example.domain.model.PlaybackState
 import com.example.domain.model.Song
 
 @Composable
 fun FilteredMusicScreen(
     songs: List<Song>,
-    playbackState: PlaybackState,
+    activeSongId: Long?,
+    isPlaying: Boolean,
     onBack: () -> Unit,
     onPreviewSongs: (List<Song>, Int) -> Unit,
     onApproveMoveToNasheeds: (List<Long>) -> Unit,
@@ -183,7 +183,7 @@ fun FilteredMusicScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    item {
+                    item(key = "filtered_music_banner", contentType = "banner") {
                         GlassCard(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(18.dp),
@@ -218,9 +218,13 @@ fun FilteredMusicScreen(
                         }
                     }
 
-                    itemsIndexed(songs, key = { _, song -> song.id }) { idx, song ->
-                        val isCurrent = playbackState.currentSong?.id == song.id
-                        val isPlaying = isCurrent && playbackState.isPlaying
+                    itemsIndexed(
+                        items = songs,
+                        key = { _, song -> song.id },
+                        contentType = { _, _ -> "filtered_song_row" }
+                    ) { idx, song ->
+                        val isCurrent = activeSongId == song.id
+                        val isCurrentPlaying = isCurrent && isPlaying
                         val isSelected = song.id in selectedIds
 
                         GlassCard(
@@ -299,7 +303,7 @@ fun FilteredMusicScreen(
                                             .testTag("filtered_music_preview_${song.id}")
                                     ) {
                                         Icon(
-                                            imageVector = if (isPlaying) Icons.Rounded.GraphicEq else if (isCurrent) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                            imageVector = if (isCurrentPlaying) Icons.Rounded.GraphicEq else if (isCurrent) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                             contentDescription = stringResource(R.string.action_play),
                                             tint = tokens.accentPrimary
                                         )

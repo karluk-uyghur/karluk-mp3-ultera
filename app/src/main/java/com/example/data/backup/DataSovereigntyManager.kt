@@ -55,8 +55,6 @@ class DataSovereigntyManager(
 
     suspend fun exportToJson(): String = withContext(Dispatchers.IO) {
         val settings = preferencesRepository.userSettingsFlow.first()
-        val bookmarks = preferencesRepository.bookmarkedChaptersFlow.first()
-        val lastRead = preferencesRepository.lastReadChapterIdFlow.first()
         val allSongs = dao.getAllSongsOnce()
         val songById = allSongs.associateBy { it.id }
         val favorites = dao.observeFavorites().first()
@@ -86,12 +84,6 @@ class DataSovereigntyManager(
             put("librarySortOption", settings.librarySortOption.name)
         }
         root.put("settings", settingsObj)
-
-        val qutadghuObj = JSONObject().apply {
-            put("lastReadChapterId", lastRead ?: JSONObject.NULL)
-            put("bookmarkedChapters", JSONArray(bookmarks.sorted()))
-        }
-        root.put("qutadghuBilik", qutadghuObj)
 
         val favUris = JSONArray()
         favorites.forEach { fav ->
@@ -141,8 +133,6 @@ class DataSovereigntyManager(
 
     suspend fun exportToMarkdown(): String = withContext(Dispatchers.IO) {
         val settings = preferencesRepository.userSettingsFlow.first()
-        val bookmarks = preferencesRepository.bookmarkedChaptersFlow.first()
-        val lastRead = preferencesRepository.lastReadChapterIdFlow.first()
         val allSongs = dao.getAllSongsOnce()
         val songById = allSongs.associateBy { it.id }
         val favorites = dao.observeFavorites().first()
@@ -165,18 +155,6 @@ class DataSovereigntyManager(
             appendLine("- Font Scale: `${"%.2f".format(Locale.US, settings.fontScale)}`")
             appendLine("- Glass Opacity: `${"%.2f".format(Locale.US, settings.glassOpacity)}`")
             appendLine("- Library Sort: `${settings.librarySortOption.name}`")
-            appendLine()
-            appendLine("## Qutadghu Bilik Saved Notes")
-            val lastSectionTitle = lastRead ?: "None"
-            appendLine("- Last Read ID: $lastSectionTitle")
-            if (bookmarks.isEmpty()) {
-                appendLine("- Bookmarked IDs: None")
-            } else {
-                appendLine("- Bookmarked IDs (${bookmarks.size}):")
-                bookmarks.sorted().forEach { id ->
-                    appendLine("  - `$id`")
-                }
-            }
             appendLine()
             appendLine("## Favorite Nasheeds (${favorites.size})")
             if (favorites.isEmpty()) {
@@ -314,26 +292,7 @@ class DataSovereigntyManager(
                 restoredSettings = true
             }
 
-            var bookmarksCount = 0
-            root.optJSONObject("qutadghuBilik")?.let { qb ->
-                val lastRead = qb.optString("lastReadChapterId", "").takeIf { it.isNotBlank() && it != "null" }
-                if (lastRead != null) {
-                    preferencesRepository.setLastReadChapterId(lastRead)
-                }
-                val arr = qb.optJSONArray("bookmarkedChapters")
-                val existing = preferencesRepository.getBookmarkedChaptersSync()
-                if (arr != null) {
-                    for (i in 0 until arr.length().coerceAtMost(200)) {
-                        val sectionId = arr.optString(i).trim()
-                        if (sectionId.isNotBlank() && sectionId !in existing) {
-                            preferencesRepository.toggleBookmarkedChapter(sectionId)
-                            bookmarksCount++
-                        } else if (sectionId.isNotBlank()) {
-                            bookmarksCount++
-                        }
-                    }
-                }
-            }
+            val bookmarksCount = 0
 
             val allSongs = dao.getAllSongsOnce()
             val songByUri = allSongs.associateBy { it.uri }
@@ -466,7 +425,7 @@ class DataSovereigntyManager(
 
     /**
      * Securely shreds the AES-256-GCM encrypted vault and clears all personal app history,
-     * search logs, cached artwork, and book progress while keeping external user audio files safe.
+     * search logs, and cached preferences while keeping external user audio files safe.
      */
     suspend fun cleanUninstallWipe(): Boolean = withContext(Dispatchers.IO) {
         val shredded = cryptoVault.secureShredAll()
@@ -475,7 +434,7 @@ class DataSovereigntyManager(
             dao.clearSearchHistory()
             dao.clearAllTrash()
         }
-        preferencesRepository.clearCachedPreferencesAndBookProgress()
+        preferencesRepository.clearCachedPreferences()
         shredded
     }
 

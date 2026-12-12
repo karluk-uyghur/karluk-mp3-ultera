@@ -122,7 +122,7 @@ fun TrashScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        item {
+                        item(key = "trash_header", contentType = "header") {
                             Text(
                                 text = stringResource(R.string.trash_subtitle_count, trashItems.size),
                                 style = MaterialTheme.typography.labelLarge,
@@ -131,7 +131,7 @@ fun TrashScreen(
                             )
                         }
 
-                        items(trashItems, key = { it.trashId }) { item ->
+                        items(trashItems, key = { it.trashId }, contentType = { "trash_row" }) { item ->
                             val isFolder = item.itemType == "FOLDER"
                             GlassCard(
                                 modifier = Modifier

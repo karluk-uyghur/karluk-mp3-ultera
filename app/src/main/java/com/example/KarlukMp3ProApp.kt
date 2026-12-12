@@ -2,10 +2,13 @@ package com.example
 
 import android.app.Application
 import android.content.Context
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import com.example.core.common.KarlukLocalLogger
 import com.example.core.security.KarlukCryptoVault
 import com.example.data.backup.DataSovereigntyManager
-import com.example.data.books.QutadghuWisdomAgent
 import com.example.data.database.KarlukDatabase
 import com.example.data.datastore.UserPreferencesRepository
 import com.example.data.media.MediaScanner
@@ -20,10 +23,6 @@ import com.example.playback.effects.AudioEffectsManager
  */
 class AppContainer(context: Context) {
     val appContext: Context = context.applicationContext
-
-    init {
-        QutadghuWisdomAgent.attachContext(appContext)
-    }
 
     val logger: KarlukLocalLogger by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         KarlukLocalLogger(appContext)
@@ -70,7 +69,7 @@ class AppContainer(context: Context) {
     }
 }
 
-class KarlukMp3ProApp : Application() {
+class KarlukMp3ProApp : Application(), ImageLoaderFactory {
     val container: AppContainer by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         AppContainer(this)
     }
@@ -79,4 +78,21 @@ class KarlukMp3ProApp : Application() {
         super.onCreate()
         // Zero eager DB/network/disk work on Application.onCreate() for fast cold startup
     }
+
+    override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
+        .allowRgb565(true)
+        .crossfade(false)
+        .respectCacheHeaders(false)
+        .memoryCache {
+            MemoryCache.Builder(this)
+                .maxSizePercent(0.18)
+                .build()
+        }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(cacheDir.resolve("karluk_art_cache"))
+                .maxSizeBytes(32L * 1024L * 1024L)
+                .build()
+        }
+        .build()
 }

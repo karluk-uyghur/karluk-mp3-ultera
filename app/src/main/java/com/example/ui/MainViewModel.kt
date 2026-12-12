@@ -162,12 +162,38 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     /**
      * Lightweight playback summary (active songId + isPlaying) that ignores 500ms positionMs ticks,
-     * preventing full-screen recompositions on Library, Favorites, and Collection screens.
+     * preventing full-screen recompositions on Library, Favorites, Search, History, and Collection screens.
      */
     val activeSongState: StateFlow<Pair<Long?, Boolean>> = playbackState
         .map { it.currentSong?.id to it.isPlaying }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null to false)
+
+    /**
+     * Isolated 500ms position/duration pair consumed ONLY by compact seek bar composables,
+     * preventing HomeDashboardScreen and NowPlayingScreen from recomposing on every tick.
+     */
+    val playbackPositionFlow: StateFlow<Pair<Long, Long>> = playbackState
+        .map { it.positionMs to it.durationMs }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L to 0L)
+
+    /**
+     * Playback state with positionMs normalized to 0L so Home/NowPlaying screens only recompose
+     * on real playback metadata/control changes (song, play/pause, shuffle, repeat, speed, error).
+     */
+    val stablePlaybackState: StateFlow<PlaybackState> = playbackState
+        .map { it.copy(positionMs = 0L) }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlaybackState())
+
+    /**
+     * Queue snapshot ignoring positionMs ticks so QueueScreen LazyColumn never recomposes every 500ms.
+     */
+    val queueState: StateFlow<Pair<List<Song>, Int>> = playbackState
+        .map { it.queue to it.currentIndex }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<Song>() to -1)
 
     /**
      * Lightweight sleep-timer summary for Settings so SettingsScreen does not recompose on 500ms playback ticks.
@@ -207,7 +233,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     private val _isDataTransferring = MutableStateFlow(false)
     val isDataTransferring: StateFlow<Boolean> = _isDataTransferring.asStateFlow()
 
-    private val _vaultEncryptedReady = MutableStateFlow(container.cryptoVault.hasEncryptedSnapshot())
+    private val _vaultEncryptedReady = MutableStateFlow(false)
     val vaultEncryptedReady: StateFlow<Boolean> = _vaultEncryptedReady.asStateFlow()
 
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 8)
@@ -216,6 +242,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     private var initialSetupDone = false
     private var lastForegroundScanMs = 0L
     private var mediaObserverDebounceJob: Job? = null
+    private var artworkHydrationJob: Job? = null
     @Volatile
     private var pendingScanAfterCurrent = false
     @Volatile
@@ -278,8 +305,10 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 runScanInternal(silent = true)
                 restoreLastPlaybackIfNeeded(settings)
             }
-            // Keep encrypted-at-rest snapshot synchronized off the main thread
+            // Keep encrypted-at-rest snapshot synchronized well after cold startup settles
             launchSafe(Dispatchers.IO) {
+                _vaultEncryptedReady.value = container.cryptoVault.hasEncryptedSnapshot()
+                delay(3_500L)
                 if (sovereignty.syncEncryptedVaultSnapshot()) {
                     _vaultEncryptedReady.value = true
                 }
@@ -382,16 +411,36 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun rescanMedia() {
+        lastForegroundScanMs = System.currentTimeMillis()
+        launchSafe {
+            runScanInternal(silent = false)
+        }
+    }
+
+    fun onAudioPermissionGranted() {
+        lastForegroundScanMs = System.currentTimeMillis()
         launchSafe {
             runScanInternal(silent = false)
         }
     }
 
     fun onAudioPermissionResumed(transitionedToGranted: Boolean) {
+        val now = System.currentTimeMillis()
         if (transitionedToGranted) {
+            if (_isScanning.value || now - lastForegroundScanMs < 1500L) return
+            lastForegroundScanMs = now
             launchSafe { runScanInternal(silent = false) }
-        } else if (allSongs.value.isEmpty() && userSettings.value.autoScanOnStartup) {
+        } else if (allSongs.value.isEmpty() && userSettings.value.autoScanOnStartup && now - lastForegroundScanMs >= 2000L) {
+            lastForegroundScanMs = now
             launchSafe { runScanInternal(silent = true) }
+        }
+    }
+
+    private fun scheduleArtworkHydration() {
+        artworkHydrationJob?.cancel()
+        artworkHydrationJob = launchSafe(Dispatchers.IO) {
+            delay(450L)
+            repo.hydrateMissingArtworkInBackground()
         }
     }
 
@@ -415,6 +464,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 currentSilent = pendingScanSilent
                 pendingScanSilent = true
             }
+            scheduleArtworkHydration()
         } catch (_: Throwable) {
         } finally {
             _isScanning.value = false
@@ -1040,14 +1090,6 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     fun clearCustomBackground() {
         launchSafe { prefs.clearCustomBackground() }
-    }
-
-    fun toggleBookChapterBookmark(sectionId: String) {
-        launchSafe { prefs.toggleBookmarkedChapter(sectionId) }
-    }
-
-    fun markBookChapterRead(sectionId: String) {
-        launchSafe { prefs.setLastReadChapterId(sectionId) }
     }
 
     override fun onCleared() {

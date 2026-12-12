@@ -14,7 +14,11 @@ import androidx.documentfile.provider.DocumentFile
 import com.example.data.database.LyricsEntity
 import com.example.data.database.SongEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -80,7 +84,6 @@ class MediaScanner(private val context: Context) {
     }
 
     suspend fun scanMediaStore(): List<SongEntity> = withContext(Dispatchers.IO) {
-        pruneArtworkCacheIfNeeded()
         val requiredPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_AUDIO
         } else {
@@ -90,6 +93,8 @@ class MediaScanner(private val context: Context) {
             return@withContext emptyList()
         }
 
+        // Single directory listing for O(1) cache lookups instead of per-file stat / MediaMetadataRetriever I/O
+        val existingArtFiles = runCatching { artworkCacheDir.list()?.toHashSet().orEmpty() }.getOrDefault(emptySet())
         val songs = mutableListOf<SongEntity>()
         val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
@@ -196,7 +201,12 @@ class MediaScanner(private val context: Context) {
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                         id
                     )
-                    val artworkUri = resolveMediaStoreEmbeddedArtwork(contentUri, id)
+                    val cachedArtName = "art_ms_${id}.jpg"
+                    val artworkUri = if (cachedArtName in existingArtFiles) {
+                        Uri.fromFile(File(artworkCacheDir, cachedArtName)).toString()
+                    } else {
+                        null
+                    }
 
                     val relPath = if (relPathCol >= 0) cursor.getString(relPathCol) else null
                     val folderPath = when {
@@ -479,6 +489,54 @@ class MediaScanner(private val context: Context) {
         }
     }
 
+    /**
+     * Extracts embedded cover artwork for MediaStore tracks lazily in the background
+     * AFTER the track list is already visible to the user, yielding between tracks so UI & playback never stall.
+     */
+    suspend fun extractMissingArtworkForBatch(
+        candidates: List<Pair<Long, String>>,
+        onBatchReady: suspend (List<Pair<Long, String>>) -> Unit
+    ) = withContext(Dispatchers.IO) {
+        if (candidates.isEmpty()) return@withContext
+        val existingFiles = runCatching { artworkCacheDir.list()?.toHashSet().orEmpty() }.getOrDefault(emptySet())
+        val pendingUpdates = ArrayList<Pair<Long, String>>(8)
+        var extractedCount = 0
+
+        for ((id, uriStr) in candidates) {
+            currentCoroutineContext().ensureActive()
+            val artName = "art_ms_${id}.jpg"
+            val noArtName = "noart_ms_${id}.flag"
+            if (artName in existingFiles) {
+                val artFile = File(artworkCacheDir, artName)
+                if (artFile.length() > 0L) {
+                    pendingUpdates.add(id to Uri.fromFile(artFile).toString())
+                }
+                continue
+            }
+            if (noArtName in existingFiles) continue
+
+            val resolved = resolveMediaStoreEmbeddedArtwork(Uri.parse(uriStr), id)
+            if (resolved != null) {
+                pendingUpdates.add(id to resolved)
+            }
+            extractedCount++
+            if (pendingUpdates.size >= 6) {
+                onBatchReady(pendingUpdates.toList())
+                pendingUpdates.clear()
+            }
+            // Yield gently so foreground UI, Room reads, and audio decoding stay completely smooth
+            if (extractedCount % 4 == 0) {
+                delay(18L)
+            } else {
+                yield()
+            }
+        }
+        if (pendingUpdates.isNotEmpty()) {
+            onBatchReady(pendingUpdates.toList())
+        }
+        pruneArtworkCacheIfNeeded()
+    }
+
     private fun resolveMediaStoreEmbeddedArtwork(contentUri: Uri, id: Long): String? {
         val artFile = File(artworkCacheDir, "art_ms_${id}.jpg")
         if (artFile.exists() && artFile.length() > 0L) {
@@ -505,6 +563,7 @@ class MediaScanner(private val context: Context) {
                 null
             }
         } catch (_: Exception) {
+            runCatching { FileOutputStream(noArtFlag).use { it.write(1) } }
             null
         } finally {
             runCatching { retriever.release() }

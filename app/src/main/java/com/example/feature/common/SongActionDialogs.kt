@@ -91,7 +91,7 @@ fun SongOptionsDialog(
     val tokens = LocalKarlukTokens.current
     var pickingShareTarget by remember(song.id) { mutableStateOf(false) }
     var telegramClients by remember(song.id) {
-        mutableStateOf(AppUpdateChecker.getInstalledTelegramClients(context))
+        mutableStateOf<List<AppUpdateChecker.TelegramClientOption>>(emptyList())
     }
 
     AlertDialog(
@@ -620,7 +620,7 @@ fun AddToPlaylistDialog(
                             .height(200.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        items(playlists, key = { it.id }) { pl ->
+                        items(playlists, key = { it.id }, contentType = { "playlist_picker_row" }) { pl ->
                             GlassCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(14.dp),

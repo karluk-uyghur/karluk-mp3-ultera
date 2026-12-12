@@ -80,7 +80,8 @@ import com.example.feature.common.SongOptionsDialog
 
 @Composable
 fun QueueScreen(
-    playbackState: PlaybackState,
+    queue: List<Song>,
+    currentIndex: Int,
     onBack: () -> Unit,
     onSkipToIndex: (Int) -> Unit,
     onMoveItem: (Int, Int) -> Unit,
@@ -103,7 +104,7 @@ fun QueueScreen(
                     title = stringResource(R.string.queue_title),
                     onBack = onBack,
                     actions = {
-                        if (playbackState.queue.isNotEmpty()) {
+                        if (queue.isNotEmpty()) {
                             IconButton(
                                 onClick = { showSaveDialog = true },
                                 modifier = Modifier.minimumInteractiveComponentSize().testTag("queue_save_playlist_btn")
@@ -120,7 +121,7 @@ fun QueueScreen(
                     }
                 )
 
-                if (playbackState.queue.isEmpty()) {
+                if (queue.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         EmptyStateCard(
                             icon = Icons.AutoMirrored.Rounded.QueueMusic,
@@ -133,8 +134,12 @@ fun QueueScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        itemsIndexed(playbackState.queue) { index, song ->
-                            val isCurrent = index == playbackState.currentIndex
+                        itemsIndexed(
+                            items = queue,
+                            key = { idx, s -> "${s.id}_$idx" },
+                            contentType = { _, _ -> "queue_row" }
+                        ) { index, song ->
+                            val isCurrent = index == currentIndex
                             GlassCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
@@ -175,8 +180,8 @@ fun QueueScreen(
                                         Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = tokens.textSecondary)
                                     }
                                     IconButton(
-                                        onClick = { if (index < playbackState.queue.lastIndex) onMoveItem(index, index + 1) },
-                                        enabled = index < playbackState.queue.lastIndex,
+                                        onClick = { if (index < queue.lastIndex) onMoveItem(index, index + 1) },
+                                        enabled = index < queue.lastIndex,
                                         modifier = Modifier.minimumInteractiveComponentSize()
                                     ) {
                                         Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = tokens.textSecondary)
@@ -214,7 +219,7 @@ fun QueueScreen(
             confirmButton = {
                 TextButton(onClick = {
                     if (name.isNotBlank()) {
-                        onSaveQueueAsPlaylist(name, playbackState.queue.map { it.id })
+                        onSaveQueueAsPlaylist(name, queue.map { it.id })
                     }
                     showSaveDialog = false
                 }) {
@@ -234,7 +239,8 @@ fun QueueScreen(
 fun HistoryScreen(
     historySongs: List<Song>,
     playlists: List<Playlist>,
-    playbackState: PlaybackState,
+    activeSongId: Long?,
+    isPlaying: Boolean,
     initialSelectionMode: Boolean = false,
     onBack: () -> Unit,
     onClearHistory: () -> Unit,
@@ -382,12 +388,16 @@ fun HistoryScreen(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        itemsIndexed(uniqueHistory, key = { _, s -> s.id }) { idx, song ->
+                        itemsIndexed(
+                            items = uniqueHistory,
+                            key = { _, s -> s.id },
+                            contentType = { _, _ -> "song_row" }
+                        ) { idx, song ->
                             val isSelected = selectedIds.contains(song.id)
                             SongRowItem(
                                 song = song,
-                                isCurrent = playbackState.currentSong?.id == song.id,
-                                isPlaying = playbackState.isPlaying,
+                                isCurrent = activeSongId == song.id,
+                                isPlaying = isPlaying,
                                 selectionMode = selectionMode,
                                 isSelected = isSelected,
                                 onClick = {

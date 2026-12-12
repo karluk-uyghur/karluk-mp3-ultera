@@ -56,6 +56,15 @@ interface KarlukDao {
     @Query("UPDATE songs SET isFilteredMusic = 0 WHERE id = :songId AND isUserApprovedNasheed = 0")
     suspend fun unmarkSongAsFilteredMusic(songId: Long)
 
+    @Query("UPDATE songs SET isFilteredMusic = 1 WHERE id IN (:songIds) AND isUserApprovedNasheed = 0")
+    suspend fun markSongsAsFilteredMusicBatch(songIds: List<Long>)
+
+    @Query("UPDATE songs SET isFilteredMusic = 0 WHERE id IN (:songIds) AND isUserApprovedNasheed = 0")
+    suspend fun unmarkSongsAsFilteredMusicBatch(songIds: List<Long>)
+
+    @Query("UPDATE songs SET artworkUri = :artworkUri WHERE id = :songId")
+    suspend fun updateSongArtworkUri(songId: Long, artworkUri: String)
+
     // Favorites
     @Query("SELECT * FROM favorites ORDER BY addedAt DESC")
     fun observeFavorites(): Flow<List<FavoriteEntity>>

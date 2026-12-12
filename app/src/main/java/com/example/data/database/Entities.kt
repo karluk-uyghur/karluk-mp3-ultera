@@ -1,5 +1,6 @@
 package com.example.data.database
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -99,6 +100,7 @@ data class SearchHistoryEntity(
     val searchedAt: Long = System.currentTimeMillis()
 )
 
+@Immutable
 @Entity(tableName = "saf_folders")
 data class SafFolderEntity(
     @PrimaryKey val treeUri: String,
@@ -106,6 +108,7 @@ data class SafFolderEntity(
     val addedAt: Long = System.currentTimeMillis()
 )
 
+@Immutable
 @Entity(tableName = "excluded_folders")
 data class ExcludedFolderEntity(
     @PrimaryKey val folderPath: String,
@@ -127,6 +130,7 @@ data class SongCustomTitleEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
+@Immutable
 @Entity(tableName = "trash_items")
 data class TrashItemEntity(
     @PrimaryKey(autoGenerate = true) val trashId: Long = 0,

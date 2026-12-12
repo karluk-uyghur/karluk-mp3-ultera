@@ -498,7 +498,7 @@ class MainActivityLaunchRobolectricTest {
     }
 
     @Test
-    fun `home idkah 50-wisdom card filters across 3 categories and rotates cleanly without full book screens`() {
+    fun `restored home screen shows hero mp3 player and quick shortcuts with zero qutadghu content`() {
         val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
         app.container.preferencesRepository.setOnboardingCompletedSync(true)
@@ -507,30 +507,24 @@ class MainActivityLaunchRobolectricTest {
             composeRule.waitForIdle()
             advancePastSplash("main_horizontal_pager")
 
-            composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_qutadghu_card"))
-            composeRule.onNodeWithTag("home_qutadghu_card").assertExists()
-            composeRule.onNodeWithTag("qb_carousel_counter_label").assertExists()
-            composeRule.onNodeWithTag("qb_carousel_active_title").assertExists()
+            composeRule.onNodeWithTag("home_hero_player_card").assertExists()
+            composeRule.onNodeWithTag("home_seek_slider").assertExists()
+            composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_quick_library"))
+            composeRule.onNodeWithTag("home_quick_library").assertExists()
+            composeRule.onNodeWithTag("home_quick_favorites").assertExists()
+            composeRule.onNodeWithTag("home_quick_equalizer").assertExists()
+            composeRule.onNodeWithTag("home_quick_add_files").assertExists()
 
-            // No full-book reader buttons or center book tab
+            // Verify zero Qutadghu Bilik / Id Kah book elements remain
+            assertTrue(composeRule.onAllNodesWithTag("home_qutadghu_card").fetchSemanticsNodes().isEmpty())
+            assertTrue(composeRule.onAllNodesWithTag("qb_carousel_next_btn").fetchSemanticsNodes().isEmpty())
             assertTrue(composeRule.onAllNodesWithTag("qb_home_open_btn").fetchSemanticsNodes().isEmpty())
             assertTrue(composeRule.onAllNodesWithTag("nav_idkah").fetchSemanticsNodes().isEmpty())
 
-            // Filter by each of the 3 curated wisdom categories
-            composeRule.onNodeWithTag("wisdom_cat_ethics").performScrollTo().performClick()
+            // Quick shortcut jumps smoothly to Nasheeds library
+            composeRule.onNodeWithTag("home_quick_library").performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithTag("qb_carousel_next_btn").performScrollTo().performClick()
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag("wisdom_cat_statecraft").performScrollTo().performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("qb_carousel_prev_btn").performScrollTo().performClick()
-            composeRule.waitForIdle()
-
-            composeRule.onNodeWithTag("wisdom_cat_social").performScrollTo().performClick()
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("qb_carousel_pause_btn").performScrollTo().performClick()
-            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("library_more_menu_btn").assertExists()
         }
     }
 
