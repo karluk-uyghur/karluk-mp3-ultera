@@ -136,6 +136,25 @@ class KarlukPlaybackService : MediaSessionService() {
                 KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                val activePlaying = isEffectivelyPlaying(player)
+                if (!activePlaying) {
+                    runCatching { container.audioProcessor.resetSpectrum() }
+                    stopWidgetTicker()
+                } else {
+                    startWidgetTicker()
+                }
+                syncServiceSnapshot(player, container, explicitPlaying = activePlaying)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
+            }
+
+            override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                val activePlaying = isEffectivelyPlaying(player)
+                if (activePlaying) startWidgetTicker() else stopWidgetTicker()
+                syncServiceSnapshot(player, container, explicitPlaying = activePlaying)
+                KarlukPlayerWidgetProvider.requestUpdate(this@KarlukPlaybackService, forceFull = true)
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 refreshSessionCustomLayout()
                 syncServiceSnapshot(player, container)
@@ -338,8 +357,12 @@ class KarlukPlaybackService : MediaSessionService() {
     }
 
     private fun isEffectivelyPlaying(player: Player): Boolean {
-        return player.isPlaying ||
-            (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING && player.mediaItemCount > 0)
+        if (player.mediaItemCount <= 0) return false
+        if (player.isPlaying) return true
+        return player.playWhenReady &&
+            player.playbackState != Player.STATE_ENDED &&
+            player.playbackState != Player.STATE_IDLE &&
+            player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
     }
 
     private fun syncServiceSnapshot(

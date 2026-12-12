@@ -174,7 +174,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val activeSongState: StateFlow<Pair<Long?, Boolean>> = playbackState
         .map { it.currentSong?.id to it.isPlaying }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null to false)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            player.playbackState.value.let { it.currentSong?.id to it.isPlaying }
+        )
 
     /**
      * Isolated 500ms position/duration pair directly from PlaybackController (zero PlaybackState copies or queue scans).
@@ -188,7 +192,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val stablePlaybackState: StateFlow<PlaybackState> = playbackState
         .map { it.copy(positionMs = 0L) }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlaybackState())
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            player.playbackState.value.copy(positionMs = 0L)
+        )
 
     /**
      * Queue snapshot ignoring positionMs ticks so QueueScreen LazyColumn never recomposes every 500ms.
@@ -196,7 +204,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val queueState: StateFlow<Pair<List<Song>, Int>> = playbackState
         .map { it.queue to it.currentIndex }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<Song>() to -1)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            player.playbackState.value.let { it.queue to it.currentIndex }
+        )
 
     /**
      * Lightweight sleep-timer summary for Settings so SettingsScreen does not recompose on 500ms playback ticks.
@@ -204,7 +216,11 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val sleepTimerState: StateFlow<Pair<Long, Boolean>> = playbackState
         .map { it.sleepTimerRemainingMs to it.sleepAfterCurrentTrack }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L to false)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            player.playbackState.value.let { it.sleepTimerRemainingMs to it.sleepAfterCurrentTrack }
+        )
 
     val currentLyrics: StateFlow<LyricsData?> = playbackState
         .map { it.currentSong?.id }
@@ -1077,6 +1093,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun setLanguage(language: AppLanguage, onApplied: () -> Unit = {}) {
+        prefs.setLanguageSync(language)
         launchSafe {
             prefs.setLanguage(language)
             onApplied()

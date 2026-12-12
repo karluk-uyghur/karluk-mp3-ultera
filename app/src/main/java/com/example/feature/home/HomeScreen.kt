@@ -164,17 +164,20 @@ fun HomeDashboardScreen(
     var deleteHeroTarget by remember { mutableStateOf<Song?>(null) }
     var heroPencilMenuOpen by remember { mutableStateOf(false) }
     var speedMenuOpen by remember { mutableStateOf(false) }
-    var recentEditMode by remember { mutableStateOf(false) }
+    var selectedRecentSongId by remember { mutableStateOf<Long?>(null) }
 
-    // Exit wiggle/edit mode cleanly if user navigates away or empties recent list
-    LaunchedEffect(visibleRecents.isEmpty(), isHomeActive) {
-        if (visibleRecents.isEmpty() || !isHomeActive) {
-            recentEditMode = false
+    // Exit single-card selection cleanly if user navigates away or removes the selected card
+    LaunchedEffect(visibleRecents, isHomeActive) {
+        if (visibleRecents.isEmpty() ||
+            !isHomeActive ||
+            (selectedRecentSongId != null && visibleRecents.none { it.id == selectedRecentSongId })
+        ) {
+            selectedRecentSongId = null
         }
     }
 
-    BackHandler(enabled = recentEditMode) {
-        recentEditMode = false
+    BackHandler(enabled = selectedRecentSongId != null) {
+        selectedRecentSongId = null
     }
 
     val isLight = tokens.isLightTheme
@@ -596,9 +599,9 @@ fun HomeDashboardScreen(
                                 color = tokens.textPrimary,
                                 fontWeight = FontWeight.Bold
                             )
-                            if (recentEditMode) {
+                            if (selectedRecentSongId != null) {
                                 Surface(
-                                    onClick = { recentEditMode = false },
+                                    onClick = { selectedRecentSongId = null },
                                     shape = EditDonePillShape,
                                     color = tokens.accentPrimary.copy(alpha = 0.22f),
                                     border = BorderStroke(1.dp, tokens.accentPrimary.copy(alpha = 0.75f)),
@@ -653,10 +656,16 @@ fun HomeDashboardScreen(
                             recentSongs = visibleRecents,
                             currentSongId = currentSong?.id,
                             isPlaying = playbackState.isPlaying,
-                            editMode = recentEditMode,
-                            onEnterEditMode = { recentEditMode = true },
+                            selectedSongId = selectedRecentSongId,
+                            onSelectSong = { songId -> selectedRecentSongId = songId },
+                            onClearSelection = { selectedRecentSongId = null },
                             onPlayIndex = { idx -> onPlaySong(visibleRecents, idx) },
-                            onRemoveFromHistory = { songId -> onDeleteRecentSong(songId) },
+                            onRemoveFromHistory = { songId ->
+                                if (selectedRecentSongId == songId) {
+                                    selectedRecentSongId = null
+                                }
+                                onDeleteRecentSong(songId)
+                            },
                             onMoveRecentSong = onMoveRecentSong
                         )
                     }
@@ -687,16 +696,17 @@ fun HomeDashboardScreen(
 
 /**
  * Horizontal carousel of up to 5 square Recently Played nasheed cards.
- * Long-pressing any card activates wiggle/edit mode with a history-only trash button
- * (never deletes files from the device) and swap/reorder arrows.
+ * Long-pressing a card selects ONLY that card with wiggle animation, a history-only trash button
+ * (never deletes files from the device), and swap/reorder arrows.
  */
 @Composable
 private fun HomeRecentSquareCarousel(
     recentSongs: List<Song>,
     currentSongId: Long?,
     isPlaying: Boolean,
-    editMode: Boolean,
-    onEnterEditMode: () -> Unit,
+    selectedSongId: Long?,
+    onSelectSong: (Long) -> Unit,
+    onClearSelection: () -> Unit,
     onPlayIndex: (Int) -> Unit,
     onRemoveFromHistory: (Long) -> Unit,
     onMoveRecentSong: (Long, Int) -> Unit
@@ -704,8 +714,8 @@ private fun HomeRecentSquareCarousel(
     val tokens = LocalKarlukTokens.current
     val haptic = LocalHapticFeedback.current
 
-    // Single shared GPU wiggle animation that runs ONLY while editMode is active (0% idle CPU)
-    val wiggleAngle: Float = if (editMode && !tokens.reducedMotion) {
+    // Single shared GPU wiggle animation that runs ONLY while one card is selected (0% idle CPU)
+    val wiggleAngle: Float = if (selectedSongId != null && !tokens.reducedMotion) {
         val infinite = rememberInfiniteTransition(label = "recent_wiggle")
         val anim by infinite.animateFloat(
             initialValue = -2.35f,
@@ -734,23 +744,26 @@ private fun HomeRecentSquareCarousel(
             contentType = { _, _ -> "recent_square_card" }
         ) { idx, song ->
             val isActive = currentSongId == song.id
-            val cardWiggle = if (idx % 2 == 0) wiggleAngle else -wiggleAngle
+            val isCardSelected = selectedSongId == song.id
+            val cardWiggle = if (isCardSelected) wiggleAngle else 0f
             RecentSquareSongCard(
                 song = song,
                 isActive = isActive,
                 isPlaying = isActive && isPlaying,
-                editMode = editMode,
+                isSelected = isCardSelected,
                 wiggleDeg = cardWiggle,
                 canMovePrev = idx > 0,
                 canMoveNext = idx < recentSongs.lastIndex,
                 onTap = {
-                    if (!editMode) {
+                    if (selectedSongId != null) {
+                        onClearSelection()
+                    } else {
                         onPlayIndex(idx)
                     }
                 },
                 onLongPress = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onEnterEditMode()
+                    onSelectSong(song.id)
                 },
                 onTrashFromHistory = { onRemoveFromHistory(song.id) },
                 onMovePrev = { onMoveRecentSong(song.id, -1) },
@@ -766,7 +779,7 @@ private fun RecentSquareSongCard(
     song: Song,
     isActive: Boolean,
     isPlaying: Boolean,
-    editMode: Boolean,
+    isSelected: Boolean,
     wiggleDeg: Float,
     canMovePrev: Boolean,
     canMoveNext: Boolean,
@@ -817,11 +830,11 @@ private fun RecentSquareSongCard(
                     onLongClick = onLongPress
                 ),
             shape = RecentSquareCardShape,
-            color = if (isActive || editMode) tokens.glassSurfaceElevated else tokens.glassSurface,
+            color = if (isActive || isSelected) tokens.glassSurfaceElevated else tokens.glassSurface,
             border = BorderStroke(
-                width = if (isActive || editMode) 1.25.dp else 0.9.dp,
+                width = if (isActive || isSelected) 1.25.dp else 0.9.dp,
                 color = when {
-                    editMode -> Color(0xFFFF6E8A).copy(alpha = 0.78f)
+                    isSelected -> Color(0xFFFF6E8A).copy(alpha = 0.78f)
                     isActive -> tokens.accentPrimary.copy(alpha = 0.88f)
                     else -> tokens.glassBorder.copy(alpha = 0.72f)
                 }
@@ -874,7 +887,7 @@ private fun RecentSquareSongCard(
                     )
 
                     // Format pill in top-start corner (hidden while edit buttons are shown to keep tile clean)
-                    if (!editMode) {
+                    if (!isSelected) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopStart)
@@ -885,7 +898,7 @@ private fun RecentSquareSongCard(
                     }
 
                     // Live playing indicator pill
-                    if (isPlaying && !editMode) {
+                    if (isPlaying && !isSelected) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -904,8 +917,8 @@ private fun RecentSquareSongCard(
                         }
                     }
 
-                    // Edit mode controls: History-only Trash badge + Swap/Move arrows
-                    if (editMode) {
+                    // Selection controls: History-only Trash badge + Swap/Move arrows
+                    if (isSelected) {
                         // Top-end Red Trash button (deletes ONLY from play history, never from phone storage)
                         Box(
                             modifier = Modifier

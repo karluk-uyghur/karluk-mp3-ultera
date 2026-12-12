@@ -37,6 +37,7 @@ import java.io.FileOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -592,8 +593,8 @@ class MusicRepository(
 
     suspend fun moveRecentSong(songId: Long, delta: Int) {
         val trashedIds = dao.getTrashItemsOnce().filter { it.itemType == "SONG" }.map { it.refId }.toHashSet()
-        val excludedPaths = dao.getAllSongsOnce().let { _ -> emptySet<String>() }
-        val visibleSongIds = allSongsForOrdering()
+        val excludedPaths = dao.observeExcludedFolders().first().map { it.folderPath }.toHashSet()
+        val visibleSongIds = allSongsForOrdering(excludedPaths)
         val currentHistory = dao.getHistoryOnce()
             .filter { it.songId !in trashedIds && it.songId in visibleSongIds }
             .toMutableList()
@@ -620,8 +621,11 @@ class MusicRepository(
         dao.updateHistoryTimestamp(entryB.songId, entryA.lastPlayedAt)
     }
 
-    private suspend fun allSongsForOrdering(): Set<Long> {
-        return dao.getAllSongsOnce().map { it.id }.toHashSet()
+    private suspend fun allSongsForOrdering(excludedPaths: Set<String>): Set<Long> {
+        return dao.getAllSongsOnce()
+            .filter { !it.isFilteredMusic && it.folderPath !in excludedPaths }
+            .map { it.id }
+            .toHashSet()
     }
 
     suspend fun clearHistory() {

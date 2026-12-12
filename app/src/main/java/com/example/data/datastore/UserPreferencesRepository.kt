@@ -320,6 +320,10 @@ class UserPreferencesRepository(private val context: Context) {
         )
     }
 
+    fun setLanguageSync(language: AppLanguage) {
+        runCatching { localeMirrorPrefs.edit().putString("lang_code", language.code).apply() }
+    }
+
     suspend fun setLanguage(language: AppLanguage) {
         persistSetting(
             mirrorEdit = { it.putString("lang_code", language.code) },

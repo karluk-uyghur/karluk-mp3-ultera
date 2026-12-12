@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageInfo
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasScrollAction
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -482,11 +484,31 @@ class KarlukV2QualityAndSecurityTest {
             composeRule.onNodeWithTag("home_recent_card_9007").assertExists()
             assertTrue(composeRule.onAllNodesWithTag("home_recent_card_9001").fetchSemanticsNodes().isEmpty())
 
-            // Long-press a square card to enter wiggle edit mode with trash & reorder controls
+            // Long-press a single square card to select ONLY that card with trash & reorder controls
             composeRule.onNodeWithTag("home_recent_card_9007").performTouchInput { longClick() }
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag("home_recent_edit_done_btn").assertExists()
+            composeRule.onNodeWithTag("recent_card_trash_9007").assertExists()
+            // Other cards MUST remain unselected (no trash or move buttons shown on sibling cards)
+            assertTrue(composeRule.onAllNodesWithTag("recent_card_trash_9006").fetchSemanticsNodes().isEmpty())
+            assertTrue(composeRule.onAllNodesWithTag("recent_card_move_next_9006").fetchSemanticsNodes().isEmpty())
+
+            // Long-pressing another card switches selection exclusively to that card
+            composeRule.onNodeWithTag("home_recent_card_9006").performTouchInput { longClick() }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("recent_card_trash_9006").assertExists()
+            assertTrue(composeRule.onAllNodesWithTag("recent_card_trash_9007").fetchSemanticsNodes().isEmpty())
+
+            // Tapping another card clears selection cleanly
+            composeRule.onNodeWithTag("home_recent_card_9005").performClick()
+            composeRule.waitForIdle()
+            assertTrue(composeRule.onAllNodesWithTag("home_recent_edit_done_btn").fetchSemanticsNodes().isEmpty())
+            assertTrue(composeRule.onAllNodesWithTag("recent_card_trash_9006").fetchSemanticsNodes().isEmpty())
+
+            // Long-press 9007 again and delete only its history entry
+            composeRule.onNodeWithTag("home_recent_card_9007").performTouchInput { longClick() }
+            composeRule.waitForIdle()
             composeRule.onNodeWithTag("recent_card_trash_9007").assertExists().performClick()
             composeRule.waitForIdle()
 
@@ -500,6 +522,120 @@ class KarlukV2QualityAndSecurityTest {
                 assertTrue("Song must be removed from history", dao.getHistoryForSong(9007L) == null)
                 assertTrue("Song must NEVER be deleted from songs table", dao.getSongById(9007L) != null)
             }
+        }
+    }
+
+    @Test
+    fun `playback play pause button syncs reliably across home and now playing screens`() {
+        val app = ApplicationProvider.getApplicationContext<KarlukMp3ProApp>()
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        val prefs = app.container.preferencesRepository
+        prefs.setOnboardingCompletedSync(true)
+        val wavFile = File(app.cacheDir, "test_nasheed_9101.wav").apply {
+            val sampleRate = 8000
+            val dataSize = sampleRate * 2 * 2 // 2 seconds 16-bit mono PCM
+            val header = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+                put("RIFF".toByteArray(Charsets.US_ASCII))
+                putInt(36 + dataSize)
+                put("WAVE".toByteArray(Charsets.US_ASCII))
+                put("fmt ".toByteArray(Charsets.US_ASCII))
+                putInt(16)
+                putShort(1)
+                putShort(1)
+                putInt(sampleRate)
+                putInt(sampleRate * 2)
+                putShort(2)
+                putShort(16)
+                put("data".toByteArray(Charsets.US_ASCII))
+                putInt(dataSize)
+            }.array()
+            writeBytes(header + ByteArray(dataSize))
+        }
+        runBlocking {
+            prefs.setInitialScanCompleted(true)
+            prefs.setAutoScanOnStartup(false)
+            val dao = app.container.database.karlukDao()
+            val song = SongEntity(
+                id = 9101L,
+                title = "قارلۇق نەشىدى",
+                artist = "قارلۇق",
+                album = "تاللانما",
+                duration = 2_000L,
+                uri = android.net.Uri.fromFile(wavFile).toString(),
+                mimeType = "audio/wav",
+                formatLabel = "WAV",
+                artworkUri = null,
+                fileSize = wavFile.length(),
+                dateAdded = 1700000100L,
+                trackNumber = 1,
+                genre = null,
+                folderPath = wavFile.parent ?: app.cacheDir.absolutePath,
+                folderName = "cache",
+                isSafTrack = false
+            )
+            dao.upsertSongs(listOf(song))
+            dao.upsertHistory(HistoryEntity(songId = song.id, playCount = 1, lastPlayedAt = 2_500_000L))
+        }
+
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                composeRule.waitForIdle()
+                advancePastSplash("main_horizontal_pager")
+
+                // Trigger playback of a nasheed from Recently Played
+                composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_recent_cards_row"))
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("home_recent_card_9101").performClick()
+                composeRule.waitForIdle()
+
+                // Verify Home hero Play/Pause reflects active play-intent (Pause icon)
+                composeRule.onNodeWithTag("home_lazy_column").performScrollToNode(hasTestTag("home_play_pause_button"))
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("home_play_pause_button")
+                    .assertExists()
+                    .assertContentDescriptionEquals("Pause")
+
+                // Switch to Library tab where MiniPlayerBarHost is shown and verify Pause icon stays synced
+                composeRule.onNodeWithTag("nav_library").performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("mini_player_play_pause")
+                    .assertExists()
+                    .assertContentDescriptionEquals("Pause")
+
+                // Navigate to Now Playing via MiniPlayer and verify Pause icon stays synced
+                composeRule.onNodeWithTag("mini_player_bar").assertExists()
+                composeRule.onNodeWithTag("mini_player_track_info", useUnmergedTree = true).performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("now_playing_play_pause")
+                    .assertExists()
+                    .performScrollTo()
+                    .assertContentDescriptionEquals("Pause")
+
+                // Toggle Pause on Now Playing -> flips cleanly to Play icon and propagates back to MiniPlayer and Home
+                composeRule.onNodeWithTag("now_playing_play_pause").performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("now_playing_play_pause")
+                    .assertContentDescriptionEquals("Play")
+
+                composeRule.onNodeWithTag("top_bar_back_button").performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("mini_player_play_pause")
+                    .assertContentDescriptionEquals("Play")
+
+                composeRule.onNodeWithTag("nav_home").performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("home_play_pause_button")
+                    .performScrollTo()
+                    .assertContentDescriptionEquals("Play")
+
+                // Toggle Play again from Home hero button -> flips cleanly back to Pause icon
+                composeRule.onNodeWithTag("home_play_pause_button").performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag("home_play_pause_button")
+                    .assertContentDescriptionEquals("Pause")
+            }
+        } finally {
+            wavFile.delete()
         }
     }
 }

@@ -227,9 +227,11 @@
   ],
   "keyFileChecksumsSha256": {
     "app/build.gradle.kts": "303e9dbcc347ca24012e599b420b3a8784f796412936d26feeda40fec6f06f49",
-    "app/src/main/AndroidManifest.xml": "517d7b34b9543db809e8ebf7fd1f65ff99644c1448500f7e95967b55ea0aa97c",
+    "app/src/main/AndroidManifest.xml": "0290487ca2441249c79628fb0124629f2e1e8d8cb4461a37a9353427ec73635d",
     "app/src/main/java/com/example/core/common/KarlukLocalLogger.kt": "30fd6a59339ab24d718df231320d393e716b06b3ef2ef2d882e510b14de3fc2e",
-    "app/src/main/java/com/example/ui/MainViewModel.kt": "33e387d4c4d8a6bf0c3be718307af1a37acf6c2182132ead745c32bce68fa90e",
-    "app/src/main/java/com/example/feature/books/IdKahWisdomScreen.kt": "3e48b569d29605fc905e8fcfe21ab1b3b4c25648660e529aec7aa9bf97fa9a3a"
+    "app/src/main/java/com/example/ui/MainViewModel.kt": "4643d929131e7f1254079dc263dbf5a83a9f713a6763cea61828a1c24dcfaaa3",
+    "app/src/main/java/com/example/feature/home/HomeScreen.kt": "75bac05fb8b943a026592883c7152d7dd5773818625732a22f498e99be23f144",
+    "app/src/main/java/com/example/feature/nowplaying/NowPlayingScreen.kt": "ea86cb16d6eaf5ee28502b7a88442ab0f3d94f0c253f6ff839351470d7968fee",
+    "app/src/main/java/com/example/playback/controller/PlaybackController.kt": "d2feac2671b9a9cbece531be6716f7b44bacb44ec8434f7c4dc9f1b3759fe871"
   }
 }

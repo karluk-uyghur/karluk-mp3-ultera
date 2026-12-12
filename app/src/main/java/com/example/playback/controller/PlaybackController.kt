@@ -87,6 +87,15 @@ class PlaybackController(
     fun hasActiveQueueInService(): Boolean =
         mediaController?.let { it.isConnected && it.mediaItemCount > 0 } == true
 
+    private fun isEffectivelyPlaying(player: Player): Boolean {
+        if (player.mediaItemCount <= 0) return false
+        if (player.isPlaying) return true
+        return player.playWhenReady &&
+            player.playbackState != Player.STATE_ENDED &&
+            player.playbackState != Player.STATE_IDLE &&
+            player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+    }
+
     fun connect() {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             scope.launch { connect() }
@@ -96,7 +105,7 @@ class PlaybackController(
         if (existing != null) {
             if (existing.isConnected) {
                 syncFromPlayer(existing)
-                if (existing.isPlaying) {
+                if (isEffectivelyPlaying(existing)) {
                     startProgressLoop()
                 } else {
                     stopProgressLoop()
@@ -164,7 +173,7 @@ class PlaybackController(
                     } else {
                         syncFromPlayer(controller)
                     }
-                    if (controller.isPlaying) {
+                    if (isEffectivelyPlaying(controller)) {
                         startProgressLoop()
                     } else {
                         stopProgressLoop()
@@ -226,9 +235,28 @@ class PlaybackController(
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) startProgressLoop() else stopProgressLoop()
+                val activePlaying = isPlaying || isEffectivelyPlaying(player)
+                if (activePlaying) startProgressLoop() else stopProgressLoop()
                 syncFromPlayer(player)
-                if (!isPlaying) persistCurrentPosition(player, saveQueue = false)
+                if (!activePlaying) persistCurrentPosition(player, saveQueue = false)
+                KarlukPlayerWidgetProvider.requestUpdate(context)
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                val activePlaying = isEffectivelyPlaying(player)
+                if (activePlaying) {
+                    startProgressLoop()
+                } else {
+                    stopProgressLoop()
+                    persistCurrentPosition(player, saveQueue = false)
+                }
+                syncFromPlayer(player)
+                KarlukPlayerWidgetProvider.requestUpdate(context)
+            }
+
+            override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                if (isEffectivelyPlaying(player)) startProgressLoop() else stopProgressLoop()
+                syncFromPlayer(player)
                 KarlukPlayerWidgetProvider.requestUpdate(context)
             }
 
@@ -276,7 +304,7 @@ class PlaybackController(
         })
     }
 
-    private fun syncFromPlayer(player: Player) {
+    private fun syncFromPlayer(player: Player, pendingAutoPlay: Boolean? = null) {
         runCatching {
             val count = player.mediaItemCount.coerceAtLeast(0)
             val queue = (0 until count).mapNotNull { idx ->
@@ -287,10 +315,24 @@ class PlaybackController(
             val currentSong = player.currentMediaItem?.mediaId?.toLongOrNull()?.let { songMap[it] }
                 ?: queue.getOrNull(currentIdx)
 
+            val transitioningToPlay = count > 0 &&
+                player.playbackState == Player.STATE_IDLE &&
+                _playbackState.value.status != PlaybackStatus.ERROR &&
+                (pendingAutoPlay == true || (pendingAutoPlay == null && player.playWhenReady && _playbackState.value.isPlaying))
+
+            val activePlaying = when (pendingAutoPlay) {
+                false -> false
+                else -> transitioningToPlay || isEffectivelyPlaying(player)
+            }
+
             val status = when (player.playbackState) {
-                Player.STATE_IDLE -> if (_playbackState.value.status == PlaybackStatus.ERROR) PlaybackStatus.ERROR else PlaybackStatus.IDLE
+                Player.STATE_IDLE -> when {
+                    transitioningToPlay -> PlaybackStatus.BUFFERING
+                    _playbackState.value.status == PlaybackStatus.ERROR -> PlaybackStatus.ERROR
+                    else -> PlaybackStatus.IDLE
+                }
                 Player.STATE_BUFFERING -> PlaybackStatus.BUFFERING
-                Player.STATE_READY -> if (player.isPlaying) PlaybackStatus.PLAYING else if (currentSong != null) PlaybackStatus.PAUSED else PlaybackStatus.READY
+                Player.STATE_READY -> if (activePlaying) PlaybackStatus.PLAYING else if (currentSong != null) PlaybackStatus.PAUSED else PlaybackStatus.READY
                 Player.STATE_ENDED -> PlaybackStatus.ENDED
                 else -> PlaybackStatus.IDLE
             }
@@ -304,9 +346,6 @@ class PlaybackController(
             val posMs = player.currentPosition.coerceAtLeast(0L)
             val durMs = player.duration.takeIf { d -> d > 0 } ?: (currentSong?.duration ?: 0L)
             _playbackPositionFlow.value = posMs to durMs
-
-            val activePlaying = player.isPlaying ||
-                (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING && count > 0)
 
             _playbackState.update {
                 it.copy(
@@ -425,11 +464,12 @@ class PlaybackController(
         if (mediaItems.isEmpty()) return
         val boundedIndex = safeIndex.coerceIn(0, mediaItems.lastIndex)
         withController { player ->
+            player.playWhenReady = autoPlay
             player.setMediaItems(mediaItems, boundedIndex, clampedStart)
             player.prepare()
-            player.playWhenReady = autoPlay
             _playbackState.update { it.copy(errorMessage = null) }
-            syncFromPlayer(player)
+            syncFromPlayer(player, pendingAutoPlay = autoPlay)
+            if (autoPlay) startProgressLoop() else stopProgressLoop()
             scheduleCurrentArtworkEnrichment(force = true)
             KarlukPlayerWidgetProvider.requestUpdate(context)
             if (autoPlay) {
@@ -467,7 +507,7 @@ class PlaybackController(
         if (controller != null && controller.isConnected && controller.mediaItemCount > 0) {
             if (cur.currentSong == null || cur.queue.size != controller.mediaItemCount) {
                 syncFromPlayer(controller)
-                if (controller.isPlaying) startProgressLoop()
+                if (isEffectivelyPlaying(controller)) startProgressLoop()
             } else if (changedById.isNotEmpty()) {
                 val activeIdx = controller.currentMediaItemIndex
                 val lang = preferencesRepository.getSavedLanguageSync()
@@ -624,19 +664,82 @@ class PlaybackController(
     }
 
     fun togglePlayPause() {
+        val current = mediaController
+        if (current != null && current.isConnected) {
+            withController { player ->
+                if (!ensureQueuePrepared(player)) return@withController
+                val shouldPause = isEffectivelyPlaying(player) ||
+                    (_playbackState.value.isPlaying && player.playWhenReady && player.playbackState != Player.STATE_ENDED)
+                if (shouldPause) {
+                    player.pause()
+                    stopProgressLoop()
+                    syncFromPlayer(player, pendingAutoPlay = false)
+                } else {
+                    if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
+                        player.prepare()
+                    }
+                    if (player.playbackState == Player.STATE_ENDED) {
+                        player.seekTo(0, 0L)
+                    }
+                    _playbackState.update { it.copy(errorMessage = null) }
+                    player.play()
+                    startProgressLoop()
+                    syncFromPlayer(player, pendingAutoPlay = true)
+                }
+                KarlukPlayerWidgetProvider.requestUpdate(context)
+            }
+            return
+        }
+
+        // Controller is still connecting: update UI immediately and queue exact target play intent
+        val snapshot = _playbackState.value
+        if (snapshot.currentSong == null && snapshot.queue.isEmpty()) {
+            withController { player ->
+                if (!ensureQueuePrepared(player)) return@withController
+                if (isEffectivelyPlaying(player)) {
+                    player.pause()
+                    stopProgressLoop()
+                    syncFromPlayer(player, pendingAutoPlay = false)
+                } else {
+                    if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) player.prepare()
+                    if (player.playbackState == Player.STATE_ENDED) player.seekTo(0, 0L)
+                    player.play()
+                    startProgressLoop()
+                    syncFromPlayer(player, pendingAutoPlay = true)
+                }
+                KarlukPlayerWidgetProvider.requestUpdate(context)
+            }
+            return
+        }
+
+        val targetPlay = !snapshot.isPlaying
+        _playbackState.update {
+            it.copy(
+                isPlaying = targetPlay,
+                status = if (targetPlay) PlaybackStatus.BUFFERING else PlaybackStatus.PAUSED,
+                errorMessage = if (targetPlay) null else it.errorMessage
+            )
+        }
+        KarlukPlayerWidgetProvider.requestUpdate(context)
         withController { player ->
             if (!ensureQueuePrepared(player)) return@withController
-            if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
-                player.prepare()
-            }
-            if (player.isPlaying) {
+            if (!targetPlay) {
                 player.pause()
+                stopProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = false)
             } else {
+                if (player.playbackState == Player.STATE_IDLE && player.mediaItemCount > 0) {
+                    player.prepare()
+                }
                 if (player.playbackState == Player.STATE_ENDED) {
                     player.seekTo(0, 0L)
                 }
+                _playbackState.update { it.copy(errorMessage = null) }
                 player.play()
+                startProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = true)
             }
+            KarlukPlayerWidgetProvider.requestUpdate(context)
         }
     }
 
@@ -666,9 +769,13 @@ class PlaybackController(
             if (player.hasNextMediaItem()) {
                 player.seekToNextMediaItem()
                 player.play()
+                startProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = true)
             } else if (player.mediaItemCount > 0) {
                 player.seekTo(0, 0L)
                 player.play()
+                startProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = true)
             }
         }
     }
@@ -681,6 +788,8 @@ class PlaybackController(
             } else if (player.hasPreviousMediaItem()) {
                 player.seekToPreviousMediaItem()
                 player.play()
+                startProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = true)
             } else {
                 player.seekTo(0L)
             }
@@ -693,6 +802,8 @@ class PlaybackController(
             if (index in 0 until player.mediaItemCount) {
                 player.seekTo(index, 0L)
                 player.play()
+                startProgressLoop()
+                syncFromPlayer(player, pendingAutoPlay = true)
             }
         }
     }
@@ -838,6 +949,7 @@ class PlaybackController(
             if (player.mediaItemCount == 0) {
                 player.clearMediaItems()
                 player.stop()
+                stopProgressLoop()
                 clearSavedPlayback()
             } else {
                 persistCurrentPosition(player)
@@ -850,6 +962,7 @@ class PlaybackController(
         withController { player ->
             player.clearMediaItems()
             player.stop()
+            stopProgressLoop()
             clearSavedPlayback()
             syncFromPlayer(player)
             KarlukPlayerWidgetProvider.requestUpdate(context)
@@ -862,6 +975,8 @@ class PlaybackController(
             _playbackState.update { it.copy(errorMessage = null) }
             player.prepare()
             player.play()
+            startProgressLoop()
+            syncFromPlayer(player, pendingAutoPlay = true)
         }
     }
 
@@ -927,16 +1042,25 @@ class PlaybackController(
                 _playbackPositionFlow.value = safePos to safeDur
             }
         }
+        val controllerStartingPlay = mediaController?.let {
+            it.isConnected && it.playWhenReady && it.playbackState == Player.STATE_IDLE && it.mediaItemCount > 0
+        } == true
+        val effectiveIncomingPlaying = if (isPlaying == false && controllerStartingPlay) {
+            true
+        } else {
+            isPlaying
+        }
         val needsSongUpdate = songChanged && mappedSong != null
-        val needsPlayUpdate = isPlaying != null && _playbackState.value.isPlaying != isPlaying
+        val needsPlayUpdate = effectiveIncomingPlaying != null && _playbackState.value.isPlaying != effectiveIncomingPlaying
         if (needsSongUpdate || needsPlayUpdate) {
             _playbackState.update { state ->
-                val resolvedPlaying = isPlaying ?: state.isPlaying
+                val resolvedPlaying = effectiveIncomingPlaying ?: state.isPlaying
                 val resolvedSong = if (needsSongUpdate) mappedSong else state.currentSong
                 state.copy(
                     currentSong = resolvedSong,
                     isPlaying = resolvedPlaying,
                     status = when {
+                        state.status == PlaybackStatus.BUFFERING && resolvedPlaying -> PlaybackStatus.BUFFERING
                         resolvedPlaying -> PlaybackStatus.PLAYING
                         resolvedSong != null -> PlaybackStatus.PAUSED
                         else -> PlaybackStatus.IDLE

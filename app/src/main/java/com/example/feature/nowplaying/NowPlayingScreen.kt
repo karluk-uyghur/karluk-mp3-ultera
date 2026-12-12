@@ -517,17 +517,36 @@ fun NowPlayingScreen(
                                     tint = if (playbackState.shuffleEnabled) tokens.accentPrimary else tokens.textSecondary
                                 )
                             }
-                            IconButton(onClick = onSkipPrev, modifier = Modifier.minimumInteractiveComponentSize()) {
-                                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", tint = tokens.textPrimary, modifier = Modifier.size(36.dp))
+                            IconButton(
+                                onClick = onSkipPrev,
+                                enabled = song != null,
+                                modifier = Modifier.minimumInteractiveComponentSize()
+                            ) {
+                                Icon(
+                                    Icons.Rounded.SkipPrevious,
+                                    contentDescription = "Previous",
+                                    tint = if (song != null) tokens.textPrimary else tokens.textSecondary.copy(alpha = 0.4f),
+                                    modifier = Modifier.size(36.dp)
+                                )
                             }
                             GlowingPlayButton(
                                 isPlaying = playbackState.isPlaying,
                                 onClick = onTogglePlayPause,
                                 size = 72.dp,
+                                enabled = song != null,
                                 testTag = "now_playing_play_pause"
                             )
-                            IconButton(onClick = onSkipNext, modifier = Modifier.minimumInteractiveComponentSize()) {
-                                Icon(Icons.Rounded.SkipNext, contentDescription = "Next", tint = tokens.textPrimary, modifier = Modifier.size(36.dp))
+                            IconButton(
+                                onClick = onSkipNext,
+                                enabled = song != null,
+                                modifier = Modifier.minimumInteractiveComponentSize()
+                            ) {
+                                Icon(
+                                    Icons.Rounded.SkipNext,
+                                    contentDescription = "Next",
+                                    tint = if (song != null) tokens.textPrimary else tokens.textSecondary.copy(alpha = 0.4f),
+                                    modifier = Modifier.size(36.dp)
+                                )
                             }
                             IconButton(onClick = onCycleRepeat, modifier = Modifier.minimumInteractiveComponentSize()) {
                                 val icon = if (playbackState.repeatMode == RepeatModeOption.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat

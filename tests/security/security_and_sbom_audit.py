@@ -230,7 +230,9 @@ def build_sbom(out_path: Path) -> dict:
         "app/src/main/AndroidManifest.xml",
         "app/src/main/java/com/example/core/common/KarlukLocalLogger.kt",
         "app/src/main/java/com/example/ui/MainViewModel.kt",
-        "app/src/main/java/com/example/feature/books/IdKahWisdomScreen.kt",
+        "app/src/main/java/com/example/feature/home/HomeScreen.kt",
+        "app/src/main/java/com/example/feature/nowplaying/NowPlayingScreen.kt",
+        "app/src/main/java/com/example/playback/controller/PlaybackController.kt",
     ]:
         p = ROOT / rel
         sbom["keyFileChecksumsSha256"][rel] = hashlib.sha256(p.read_bytes()).hexdigest()

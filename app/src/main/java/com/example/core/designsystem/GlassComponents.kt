@@ -402,6 +402,7 @@ fun GlowingPlayButton(
     isPlaying: Boolean,
     onClick: () -> Unit,
     size: Dp = 68.dp,
+    enabled: Boolean = true,
     testTag: String = "play_pause_button"
 ) {
     val tokens = LocalKarlukTokens.current
@@ -413,7 +414,7 @@ fun GlowingPlayButton(
             .size(size + 14.dp)
             .drawWithCache {
                 val glowRadius = (this.size.minDimension / 2f).coerceAtLeast(1f)
-                val glowBrush = if (!tokens.lowPowerMode) {
+                val glowBrush = if (enabled && !tokens.lowPowerMode) {
                     Brush.radialGradient(
                         colors = listOf(
                             tokens.accentPrimary.copy(alpha = if (isPlaying) 0.45f else 0.25f),
@@ -434,16 +435,16 @@ fun GlowingPlayButton(
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(brush = buttonBrush)
-                .border(1.5.dp, Color.White.copy(alpha = 0.55f), CircleShape)
-                .clickable(onClick = onClick)
+                .background(brush = buttonBrush, alpha = if (enabled) 1f else 0.42f)
+                .border(1.5.dp, Color.White.copy(alpha = if (enabled) 0.55f else 0.28f), CircleShape)
+                .clickable(enabled = enabled, onClick = onClick)
                 .testTag(testTag),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = if (isPlaying) "Pause" else "Play",
-                tint = Color.White,
+                tint = Color.White.copy(alpha = if (enabled) 1f else 0.6f),
                 modifier = Modifier.size(size * 0.52f)
             )
         }
@@ -2252,7 +2253,11 @@ fun MiniPlayerBar(
                     isPlaying = isPlaying
                 )
                 Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("mini_player_track_info")
+                ) {
                     Text(
                         text = song.title,
                         style = MaterialTheme.typography.titleMedium,

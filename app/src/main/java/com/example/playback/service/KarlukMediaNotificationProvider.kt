@@ -152,7 +152,14 @@ class KarlukMediaNotificationProvider(
             ?: mediaMetadata.extras?.getString(ExternalMediaMetadataHelper.EXTRA_FORMAT_LABEL)?.takeIf { it.isNotBlank() }
             ?: "MP3"
 
-        val isPlaying = player.isPlaying
+        val isPlaying = player.mediaItemCount > 0 && (
+            player.isPlaying || (
+                player.playWhenReady &&
+                    player.playbackState != Player.STATE_ENDED &&
+                    player.playbackState != Player.STATE_IDLE &&
+                    player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                )
+            )
         val posMs = player.currentPosition.coerceAtLeast(0L)
         val durMs = player.duration.takeIf { it > 0L }
             ?: currentSong?.duration?.takeIf { it > 0L }
